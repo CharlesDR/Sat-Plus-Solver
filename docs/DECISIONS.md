@@ -1,0 +1,128 @@
+# Decisions
+
+One line per decision or assumption, by id: what was decided, why where it isn't plain, and the section of [`ARCHITECTURE.md`](ARCHITECTURE.md) that says how it works today. Ids are stable and used as tags in code, tests and docs. The next free id is **A115**.
+
+- A new decision gets its line here and its rule in the section it changes, in the same commit. What is still open also gets a row in §10.
+- A replaced decision keeps its line and names the one that replaced it.
+- Rows up to A114 were longer. Their full text, with measurements and rejected options, is in [`archive/DECISIONS-full.md`](archive/DECISIONS-full.md); read it only for that history.
+
+## Assumptions and decisions
+
+- **A1** 2026-10-01: `AveragePower` is a variable-power recipe's draw; some rows have it swapped with `MinPower`, which the report lists. §2.2
+- **A2** 2026-10-01: `IgnoreInputMultiplier` and `SpaceElevatorMultiplier` are ignored, meaning unknown. §2.2, §10
+- **A3** 2026-10-01: the Smelter Module's malus is 0.5, like the Crusher's. §2.3, §10
+- **A4** 2026-10-01: a Crusher or Smelter Module may be combined with a fluid on every ore. §2.3, §10
+- **A5** 2026-10-01: impure Sulfur Powder gangue keeps the dataset's 20, not the formula's 15. §2.3
+- **A6** 2026-10-01: a fracking site gives 1500 m³/min at most. §2.3, §10
+- **A7** 2026-10-01: a lexicographic stage takes 10 to 100 ms; measured in M2. §5
+- **A8** 2026-10-01: the whole save is one power grid. §4.5, §10
+- **A9** 2026-10-01: node use over the map's count is flagged, not prevented, because enforcing it needs a joint solve. §4.4, §10
+- **A10** 2026-10-01: pipes carry 300 and 600 m³/min, since the dataset has no pipe capacities. §4.5, §10
+- **A11** 2026-10-01: Smelter with fluid uses the Fluid-Crusher machine's power, since the dataset has no such machine. §2.3, §10
+- **A12** 2026-10-01: an Alien Power Augmenter is its 500 MW base only; the grid-wide boost isn't linear. §2.2, §10
+- **A13** 2026-10-01: Water, Crude Oil and Molten Tin are marked as fluids by hand. §2.2
+- **A14** 2026-10-01: Well Water is left out, because its extractor draws 0 MW in the dataset and water would be free. §2.2
+- **A15** 2026-10-01: a lexicographic lock has an absolute floor of 1e-6, so an optimum of 0 still leaves room. §3.3
+- **A16** 2026-10-01: minimizing power never starts production to offset draw; turbines earn credit only when power isn't the first objective, up to the count the stage before runs. §3.3
+- **A17** 2026-10-01 (Charles): heaters burn full fuel per whole machine; only the boiler side varies. §2.2, §3.2, §3.4
+- **A18** 2026-10-01 (Charles): an unassigned import costs what making it costs at the rate imported, because heaters make cost a step function of rate. §3.3
+- **A19** 2026-10-01: a linked import costs its producer's marginal cost, the dual of the item's balance row with integers fixed. §3.3
+- **A20** 2026-10-01: a consumer draws on fixed links first, then pull links in equal shares, then unassigned imports. §4.2
+- **A21** 2026-10-01: a link always adds to its producer's demand, so all surplus is what nobody asked for. §4.2
+- **A22** 2026-10-01: a factory whose solve fails delivers nothing, and its consumers are solved as if it did. §4.3
+- **A23** 2026-10-01: tiers order major first; `0-0` means no milestone, and the max tier is a hard limit. §2.4, §3.6
+- **A24** 2026-10-01: flowchart lines come from filling consumers from producers in order; a drawing choice, not a routing plan. §12.1
+- **A25** 2026-10-01: ELK runs in its own worker with a fixed seed and estimated text sizes, so layout is deterministic. §12.3
+- **A26** 2026-10-01: the world graph draws open groups as frames, collapsed ones as a node with its descendants' links; its stubs went with A80. §12.5
+- **A27** 2026-10-01: every edit resolves the whole world, with factory solves memoized. §4.3, §11.6
+- **A28** 2026-10-01: a save carries the model's hash and warns when it differs; since AR-10 (2026-12-22) that hash covers the built model without its areas. §6, §11.4
+- **A29** 2026-10-01: sharing one factory turns its links into targets and import caps, so it plans what it planned in the world. §11.4
+- **A30** 2026-10-01: each diagnostic shows a headline, the solver's message and one-click fixes that are ordinary edits. §11.2
+- **A31** 2026-10-01: `main` deploys to GitHub Pages after every check; the accessibility bar is axe-clean WCAG 2.1 A/AA. §8, §11.5
+- **A32** 2026-10-02 (Charles): LP plans are polished like MILP plans, so a factory never turns a free capped import into surplus. §3.4
+- **A33** 2026-10-05 (Charles): a factory limits raw resources by rate, in place of node budgets; scarcity became the default objective. §3.2, §4.4
+- **A34** 2026-10-06 (Charles): objectives are scaled to a largest cost of 1, and recipes under 1% of a machine are dropped when the plan can do without them. §3.3
+- **A35** 2026-10-06: a factory keeps an ordered list of tweaks (ban, swap, import), which is also its undo history. §3.6, §11.2
+- **A36** 2026-10-06 (Charles): manual mode freezes a factory's plan and computes it by arithmetic, labelled "not solver-checked". §4.7
+- **A37** 2026-10-06 (Charles): Satisfactory Modeler files are read and written by name; its code is never used. §4.10
+- **A38** 2026-10-06 (Charles): top bar, settings sidebar, headline strip, sortable tables, themes, and Modeler's icons for personal use. §11.1, §11.5
+- **A39** 2026-10-06 (Charles): no fluid may be left over except Steam, Flue Gas and Energetic Dark Matter; on by default. §3.6
+- **A40** 2026-10-06 (Charles): flowchart nodes are hexagons with inputs left and the main product at the right vertex. Style replaced by A93, then A101; ports by A93. §12.2
+- **A41** 2026-10-07 (Charles): numbers round up to 4 decimals, with the exact fraction in tables. §11.5
+- **A42** 2026-10-07 (Charles): the view is a path of factories, and Esc steps back one thing at a time. §11.1
+- **A43** 2026-10-07: a layout score over fixed plans guards the flowchart; a worse number needs Charles's OK. §12.3
+- **A44** 2026-10-07 (Charles): a factory can be marked as built, and every solve compares the plan with the mark. §4.8
+- **A45** 2026-10-07 (Charles): a factory can sit inside another, to any depth; each is still solved on its own. §4.9
+- **A46** 2026-10-07: raw inputs in a band along the top. Replaced by A47 and A48.
+- **A47** 2026-10-07 (Charles): raw inputs are laid out like any node; one that feeds several stages carries a badge. §12.2
+- **A48** 2026-10-07 (Charles): lines are coloured by form and weighted by rate; hover dims the rest, a click opens exact values. Labels, tray and dashes replaced by A93. §12.2
+- **A49** 2026-10-08: nesting's fields and edits (World v10); removing a parent moves its sub-factories up. §4.9
+- **A50** 2026-10-08: nesting adds marked pull links, and what a sub-factory sends counts toward its own target. §4.9
+- **A51** 2026-10-08: a parent may use its sub-factories' leftovers without a link. §4.9
+- **A52** 2026-10-08: a parent's result carries totals and the worst build state of everything below it. §4.9
+- **A53** 2026-10-08: a parent's flowchart draws each sub-factory as one box; the world canvas draws a frame. §4.9
+- **A55** 2026-10-08: ELK's settings depend on plan size (60 nodes), each kept only because it lowered a layout score. §12.3
+- **A56** 2026-10-08: a Modeler import sizes the nodes Modeler leaves open, with one LP over the save. §4.10, §10
+- **A57** 2026-10-08: an imported Outpost is a manual factory marked as built; items between Outposts are pull links. §4.10
+- **A58** 2026-10-08: an exported factory is an Outpost, with our exact counts in an extra `Sps` field. §4.10, §10
+- **A59** 2026-10-08 (Charles): an export gives a `Max` only to the machines Modeler's Manual calculator needs. §4.10
+- **A62** 2026-10-08 (Charles): `data/areas.json` gives every part a flowchart area. §2.7
+- **A63** 2026-10-08: plans of 15 or more boxes are drawn in framed areas, each laid out on its own. §12.4
+- **A64** 2026-10-08: a factory can turn areas off, rename them and move boxes (World v11); collapsing isn't saved. §12.4
+- **A68** 2026-10-08 (Charles): flows under 0.001/min are dropped when that costs at most 1% on any objective. §3.3
+- **A69** 2026-10-08 (Charles): which fluids miners may use, and whether they are made here or supplied from outside at cost (World v12). §3.3
+- **A70** 2026-10-08 (Charles): New world replaces the open one, which becomes the backup; worlds have names (World v13). §11.4
+- **A71** 2026-10-08 (Charles): one click makes a Miner support factory for fluids supplied from outside. §11.3
+- **A72** 2026-10-08 (Charles): simple mode is a second page with one factory and its own saves. §11.1
+- **A73** 2026-10-10 (Charles): slivers and small steps go when doing without them costs at most 1% on every objective (World v14). §3.3
+- **A74** 2026-10-09 (Charles): breeding loops that keep themselves going can run, but only when a wanted item needs them; the plan names the starter. §3.6
+- **A75** 2026-10-10 (Charles): an untouched factory is `empty`, and one chip sums up the world. §11.3
+- **A76** 2026-10-10 (Charles): a collapsed area is laid out as its own block, and the world canvas fits to ELK's bounds. §12.4, §12.5
+- **A77** 2026-10-10 (Charles): the factory view puts results first, with panels that open while in use and an Advanced settings block. §11.2
+- **A78** 2026-10-10 (Charles): plan stats, then recipes in production order; quiet numbers with exact ones on hover. §11.2, §11.5
+- **A79** 2026-10-10 (Charles): a new world starts with no factory; the Factories table is read-only with a menu per row. §11.3
+- **A80** 2026-10-10 (Charles): world cards have a port per part, bundled lines between two cards, and a 75% zoom floor. Output order replaced by A96. §12.5
+- **A81** 2026-10-11 (Charles): "Stats for" picks which factories the plan stats sum over. §11.2
+- **A82** 2026-10-10 (Charles): alternates show how they are unlocked and from which tier, from the SF+ wiki schematics. §2.4
+- **A83** 2026-10-13 (Charles): 63 recipe tiers follow the wiki's milestones instead of the dataset. §2.4
+- **A84** 2026-10-12 (Charles): a Space Elevator phase target is a rate of its most-demanded part. §2.2
+- **A85** 2026-10-12 (Charles): scarcity weighs each resource by its likely use as well as its map total; the values are weights v3 of 2026-10-16. §3.3
+- **A86** 2026-10-12 (Charles): recipes run only for a byproduct are dropped when that costs at most 10% (5% before 2026-10-15). §3.3
+- **A87** 2026-10-14 (Charles): areas come from the plan's own pinch points by default (World v15). §12.4
+- **A88** 2026-10-14 (Charles): areas run left to right without wrapping, and the layout score counts lines heading back. §12.3
+- **A89** 2026-10-14 (Charles): a new plan of more than 40 recipes opens with its big areas collapsed. §12.4
+- **A90** 2026-10-14 (Charles): factory solves and import costs are kept in the browser across reloads. §11.6
+- **A91** 2026-10-14 (Charles): up to three parts worth importing are suggested under a plan. §11.2
+- **A92** 2026-10-15 (Charles): a target has For links and Kept rates, and a built factory holds its size by default (World v16). §4.2
+- **A93** 2026-10-18 (Charles): solid nodes with white text, ports spread along the sides, one label per line. §12.2
+- **A94** 2026-10-19: HiGHS gets the model as arrays instead of text, which was most of each solve's time. §5
+- **A95** 2026-10-19: the Targets picker lists what standard recipes can make at the max tier. §11.2
+- **A96** 2026-10-29 (Charles): a card's outputs run in bands: parts for links, byproducts, Kept only. §12.5
+- **A97** 2026-10-21 (Charles): the File menu shows the build's commit and date. §11.5
+- **A98** 2026-10-28 (Charles): miners use the best drill the factory's max tier unlocks; world totals count shares of the best drill's output. §2.3, §10
+- **A99** 2026-10-29 (Charles): what a fixed link ships is free to its consumer, since it ships anyway. §3.3
+- **A100** 2026-10-28 (Charles): plans list the buildings and materials to place. §2.5, §11.2, §10
+- **A101** 2026-10-30 (Charles): flowchart nodes are hexagons again, in A93's style. §12.2
+- **A102** 2026-10-29 (Charles): a new link of a part with some to spare starts fixed at that amount. §11.3
+- **A103** 2026-11-01 (Charles): on a laptop window each view's own controls are on the first screen; a weekly sweep checks it. §11.7
+- **A104** 2026-11-01 (Charles): a fixed link can't take more than a built factory makes without asking. §4.2, §11.3
+- **A105** 2026-11-01 (Charles): a Spare tab lists what no link takes. §11.3
+- **A106** 2026-11-01 (Charles): objectives in a folding card, one heading row for targets, and an Alternates filter. §11.2
+- **A107** 2026-11-03 (Charles): ore work gets its own band and the rest splits by product line. §12.4
+- **A108** 2026-11-03 (Charles): share links use the browser's own deflate, half as long; old links still open. §11.4
+- **A109** 2026-11-03 (Charles): opening a copy of the open world asks which to keep (World v17). §11.4
+- **A110** 2026-11-03 (Charles): one solver object holds a model's indexes and import costs. Running the branch prune only on the kept plan was left out, since it moved 42 plans. §5, §11.6
+- **A111** 2026-11-05 (Charles): several mod versions side by side, one per world (World v18). §2.6, §11.4, §10
+- **A112** 2026-12-22 (Charles): a MILP's costs are scaled up by 1e4 and its ties are settled afterwards, because HiGHS lost costs of about 1e-5, called worse plans optimal and left spare machines in them. §3.3
+- **A113** 2026-12-22 (Charles): tests run on the app's own settings, on Charles's save and on every version's parts. §9
+- **A114** 2026-12-22 (Charles): a version's folder holds its corrections and what was read in game on it. §2.6, §10
+
+## Risks
+
+- **R1** 2026-10-01: the booster module's power draw is unknown and counted as 0. §10
+- **R2** 2026-10-01: node counts may lag the mod's map. §10
+- **R3** 2026-10-01: node use is fractional unless whole machines is on. §3.4, §10
+- **R4** 2026-10-01: pull cycles may not settle. §4.3, §10
+- **R5** 2026-10-01: big plans are hard to read; answered by areas (A63, A87, A107) and collapsing (A89).
+- **R6** 2026-10-01: a large save doesn't fit in a link. §11.4
+- **R7** 2026-10-01: ties could turn a free import into surplus. Resolved by A32.
