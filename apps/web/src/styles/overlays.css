@@ -1,0 +1,254 @@
+/*
+ * What opens over the page: toasts, dialogs, quick search and hover help, with
+ * the panel transitions.
+ */
+
+/* ---------- Dialogs ---------- */
+.palette-dialog.new-world {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+}
+.new-world h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.new-world label:not(.check) {
+  display: grid;
+  gap: 4px;
+}
+.dialog-actions {
+  justify-content: flex-end;
+}
+
+/* A109: opening a copy of the open world. */
+.palette-dialog.copy-dialog {
+  display: grid;
+  gap: 10px;
+  width: min(480px, 100%);
+  padding: 18px;
+}
+.copy-dialog h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.copy-dialog p {
+  margin: 0;
+}
+.copy-times {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+.copy-times dt {
+  font-weight: 600;
+}
+.copy-times dd {
+  margin: 0;
+}
+.copy-dialog .row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* ---------- Toasts ---------- */
+/* Top right, just under the top bar, clear of the plan's tables and flowchart (B11).
+   Above a fullscreen flowchart (1000), like quick search (DF-6). */
+.toasts {
+  position: fixed;
+  right: 16px;
+  top: calc(var(--topbar-h) + 8px);
+  z-index: 1050;
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 380px;
+  padding: 10px 8px 10px 14px;
+  color: var(--surface);
+  background: var(--fg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  font-size: 14px;
+  pointer-events: auto;
+  animation: toast-in 0.18s ease-out;
+}
+.toast .icon-button {
+  color: inherit;
+  opacity: 0.75;
+}
+.toast .icon-button:hover {
+  background: color-mix(in srgb, var(--surface) 15%, transparent);
+  color: inherit;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+/* ---------- Panel transitions ---------- */
+/* Sections that open and panes that appear ease in, so the eye goes to what changed. */
+@keyframes pane-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.pane-in,
+.world > .panel,
+.world-raw,
+.world-more-list,
+.menu-panel,
+details[open] > :not(summary) {
+  animation: pane-in 0.18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pane-in,
+  .world > .panel,
+  .world-raw,
+  .world-more-list,
+  .menu-panel,
+  details[open] > :not(summary) {
+    animation: none;
+  }
+}
+
+/* Sections close as they open (R5): their content grows and fades in, then
+   shrinks and fades out, where the browser can animate <details>; elsewhere
+   they keep the fade on open. Menus are <details> too, but their panels hang
+   outside the box, so they keep their own pane-in and close at once. */
+@supports selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root {
+      interpolate-size: allow-keywords;
+    }
+    details:not(.menu)::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      transition:
+        block-size 0.18s ease-out,
+        opacity 0.18s ease-out,
+        content-visibility 0.18s allow-discrete;
+    }
+    details:not(.menu)[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+    details:not(.menu)[open] > :not(summary) {
+      animation: none;
+    }
+  }
+}
+
+/* ---------- Quick search ---------- */
+/* Ctrl+K works over a fullscreen flowchart (z-index 1000) too (DF-6). */
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding: 12vh 16px 16px;
+  background: rgb(10 12 16 / 45%);
+}
+.palette-dialog {
+  width: min(600px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.palette-dialog > input {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+.palette-dialog ul {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.palette-dialog li[role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.palette-dialog li[aria-selected='true'] {
+  background: var(--accent-soft);
+}
+.palette-dialog li.hint {
+  padding: 12px;
+}
+.palette-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.palette-label {
+  flex: 1;
+  font-weight: 500;
+}
+.palette-hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+.palette-keys {
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+}
+
+/* Hover help: one tip for the page, fading in after a short delay. */
+.help-tip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 280px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  border-color: var(--line-strong);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.help-tip.shown {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .help-tip {
+    transition: none;
+  }
+}

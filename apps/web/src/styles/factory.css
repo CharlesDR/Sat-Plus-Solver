@@ -1,0 +1,377 @@
+/* The factory view: its layout, mode switch, toolbar panels and headline numbers. */
+.factory-view {
+  display: grid;
+  grid-template-columns: 500px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.factory-view.sidebar-closed {
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+.sidebar {
+  position: sticky;
+  top: calc(var(--topbar-h) + 16px);
+  max-height: calc(100vh - var(--topbar-h) - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding-right: 4px;
+}
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.sidebar-head h2 {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.frozen-note {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--manual-bg);
+  color: var(--fg);
+  border: 1px solid color-mix(in srgb, var(--manual) 40%, transparent);
+}
+.plan-pane {
+  min-width: 0;
+}
+.plan-toolbar {
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.plan-toolbar.manual {
+  border: 2px solid var(--manual);
+  background: var(--manual-bg);
+}
+.factory-view.manual .plan-pane {
+  padding: 12px;
+  border: 2px solid var(--manual);
+  border-radius: calc(var(--radius) + 4px);
+}
+.factory-view.manual .plan-toolbar.manual {
+  border-width: 1px;
+}
+
+/* Mode switch (A36): Solver or Manual, the most visible control on the page. */
+.mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.mode-switch {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+}
+.mode-switch button {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+.mode-switch button:hover:not(:disabled) {
+  background: var(--surface);
+}
+.mode-switch button[aria-checked='true'] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  box-shadow: var(--shadow-sm);
+}
+.mode-bar.manual .mode-switch button[aria-checked='true'] {
+  background: var(--manual);
+  color: var(--manual-fg);
+}
+.mode-note {
+  margin: 0;
+  flex: 1 1 240px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.mode-bar.manual .mode-note {
+  color: var(--fg);
+}
+
+/* Plan tweaks (A35) and manual edits (A36), inside the toolbar. */
+.tweaks,
+.manual-panel {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.plan-toolbar.manual .manual-panel {
+  border-top-color: color-mix(in srgb, var(--manual) 30%, transparent);
+}
+.tweak-bar,
+.node-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tweak-bar > strong {
+  font-size: 14px;
+}
+.tweak-bar .hint {
+  font-size: 14px;
+}
+.node-actions {
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+.manual-panel .node-actions {
+  border-color: var(--manual);
+  background: var(--surface);
+}
+.node-actions .node-name {
+  font-weight: 600;
+}
+.node-actions label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg);
+  font-size: 14px;
+}
+.manual-panel input[type='number'] {
+  width: 8em;
+}
+.palette label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg);
+}
+.palette input[type='search'] {
+  min-width: 18em;
+}
+.tweak-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.swap-list {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.swap-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.swap-list .meta,
+.swap-list .effect {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Headline numbers: one line (UX-2). */
+.stats-scope {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 0.9em;
+}
+.plan-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin: 0 0 8px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.stat dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.stat dd {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.stat-value {
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.stat-value .status-chip {
+  font-size: 13px;
+}
+.stat-detail {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Empty factory. */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 56px 24px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+}
+.empty-state h2 {
+  font-size: 18px;
+}
+.empty-state p {
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+/* Build marks (A44): the bar in the plan toolbar, its flags, and the world count. */
+.build-bar {
+  display: grid;
+  gap: 6px;
+}
+.build-bar:not(:has(.build-head)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.build-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.build-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.build-flags {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.build-flags > li {
+  padding: 6px 10px;
+  border-left: 3px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.build-flags > li.error {
+  border-left-color: var(--error);
+  background: var(--error-soft);
+}
+.build-flags > li.warning {
+  border-left-color: var(--warn);
+  background: var(--warn-soft);
+}
+.build-flags ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}
+
+/* Sub-factories in the factory view (A49-A53). */
+.nest-bar {
+  display: grid;
+  gap: 6px;
+}
+.nest-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.nest-children {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nest-children li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.toolbar-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.toolbar-toggle .toggle-state {
+  color: var(--muted);
+  font-weight: 400;
+}
+.toolbar-toggle .chevron {
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.toolbar-toggle[aria-expanded='true'] {
+  background: var(--surface-2);
+}
+.toolbar-toggle[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+.view-switch {
+  margin-left: auto;
+}
+.plan-toolbar > .build-bar,
+.plan-toolbar > .nest-bar {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}

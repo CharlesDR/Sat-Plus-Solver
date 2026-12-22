@@ -1,0 +1,428 @@
+/* The factory flowchart. */
+.flowchart {
+  margin: 0 0 12px;
+}
+.flow-canvas {
+  height: 520px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  --xy-background-color: var(--surface);
+  --xy-background-pattern-dots-color-default: var(--line-strong);
+  --xy-node-boxshadow-selected: 0 0 0 2px var(--accent);
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--surface-2);
+  --xy-controls-button-color: var(--fg);
+  --xy-controls-button-color-hover: var(--fg);
+  --xy-controls-button-border-color: var(--line);
+  --xy-controls-box-shadow: var(--shadow-md);
+}
+.flow-canvas .react-flow__controls {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.factory-flowchart .flow-canvas {
+  min-height: 360px;
+}
+.factory-flowchart .flow-title,
+.factory-flowchart .flow-detail {
+  white-space: pre;
+}
+.flow-node {
+  --fill: var(--flow-recipe);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  /* A solid hexagon in its kind's colour, white text, no border or shadow
+     (A93, DF-2): the fill is drawn by ::before, the text kept clear of the
+     slanted sides. */
+  padding: 4px calc(var(--slant, 0px) + 7px);
+  isolation: isolate;
+  color: var(--flow-node-fg);
+  font-size: 14px;
+  line-height: 17px;
+  cursor: pointer;
+}
+.flow-node::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fill);
+  clip-path: polygon(
+    var(--slant, 0px) 0,
+    calc(100% - var(--slant, 0px)) 0,
+    100% 50%,
+    calc(100% - var(--slant, 0px)) 100%,
+    var(--slant, 0px) 100%,
+    0 50%
+  );
+}
+.flow-node:hover {
+  filter: brightness(1.08);
+}
+.flow-node.resource {
+  --fill: var(--flow-resource);
+}
+.flow-node.import {
+  --fill: var(--flow-import);
+}
+.flow-node.target {
+  --fill: var(--flow-target);
+}
+.flow-node.byproduct {
+  --fill: var(--flow-byproduct);
+}
+.flow-node.sub-factory {
+  /* A sub-factory box (A53): opens on double-click. */
+  --fill: var(--flow-sub-factory);
+  cursor: zoom-in;
+}
+.flow-node.missing {
+  --fill: var(--flow-missing);
+}
+
+/* The selection ring follows the hexagon, 2px off it and 2.5px wide (DF-2):
+   two hexagons, 5px and 2.5px out, cut even-odd. Growing the box by e moves
+   a slanted side's top end in by e × (1 − tan 30°) ≈ 0.42e. */
+.react-flow__node.selected .flow-node::after {
+  content: '';
+  position: absolute;
+  inset: -4.5px;
+  z-index: -1;
+  background: var(--accent);
+  clip-path: polygon(
+    evenodd,
+    calc(var(--slant, 0px) - 1.9px) 0,
+    calc(100% - var(--slant, 0px) + 1.9px) 0,
+    100% 50%,
+    calc(100% - var(--slant, 0px) + 1.9px) 100%,
+    calc(var(--slant, 0px) - 1.9px) 100%,
+    0 50%,
+    calc(var(--slant, 0px) - 1.9px) 0,
+    calc(var(--slant, 0px) + 1.65px) 2.5px,
+    2.5px 50%,
+    calc(var(--slant, 0px) + 1.65px) calc(100% - 2.5px),
+    calc(100% - var(--slant, 0px) - 1.65px) calc(100% - 2.5px),
+    calc(100% - 2.5px) 50%,
+    calc(100% - var(--slant, 0px) - 1.65px) 2.5px,
+    calc(var(--slant, 0px) + 1.65px) 2.5px
+  );
+}
+.flow-node .react-flow__handle {
+  opacity: 0;
+}
+.flow-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.flow-icon.placeholder {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.2);
+  color: var(--flow-node-fg);
+  font-weight: 700;
+  font-size: 15px;
+}
+.flow-text {
+  min-width: 0;
+}
+.flow-title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.flow-detail {
+  color: color-mix(in srgb, var(--flow-node-fg) 85%, transparent);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lines take their item's form colour (A48); the focus takes the accent. */
+.flow-edge {
+  --form: var(--form-solid);
+  stroke: var(--form) !important;
+  transition: opacity 120ms;
+}
+.form-fluid {
+  --form: var(--form-fluid);
+}
+.form-gas {
+  --form: var(--form-gas);
+}
+
+/* Byproducts and other secondary outputs: solid but lighter, drawn behind (A93). */
+.flow-edge.secondary {
+  opacity: 0.75;
+}
+.flow-edge.active {
+  stroke: var(--accent) !important;
+  opacity: 1;
+}
+.flow-edge.dim,
+.flow-edge-label.dim,
+.flow-node.dim {
+  opacity: 0.18;
+}
+
+/* Labels sit on their lines (A93), so they go over every line, the raised ones too. */
+.flow-canvas .react-flow__edgelabel-renderer {
+  z-index: 3;
+}
+.flow-edge-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 14px;
+  line-height: 17px;
+  padding-inline: 3px;
+  white-space: pre;
+  color: var(--muted);
+  background: var(--surface);
+  /* On its line (A93): a thin frame keeps it apart from the line it sits on. */
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  transition: opacity 120ms;
+}
+.flow-edge-label.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+.flow-item-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.flow-item-icon.placeholder {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--form, var(--muted)) 18%, transparent);
+  color: var(--form, var(--muted));
+  font-size: 10px;
+  font-weight: 700;
+}
+.flow-node .num,
+.flow-edge-label .num,
+.flow-tooltip .num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A raw input used at several stages of the plan (A47): a badge on its box's top edge. */
+.flow-stages {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--flow-multi);
+  color: var(--surface);
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The click tooltip (A48), at screen size whatever the zoom. */
+.flow-tooltip {
+  position: fixed;
+  z-index: 50;
+  min-width: 200px;
+  max-width: 320px;
+  padding: 8px 10px;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  font-size: 13px;
+  line-height: 18px;
+}
+.flow-tooltip ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-tooltip li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.flow-tip-title {
+  font-weight: 600;
+}
+.flow-tip-head {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.flow-tip-stages {
+  color: var(--flow-multi);
+}
+.flow-tip-action {
+  margin-top: 8px;
+}
+.flow-tip-area {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Area frames (A64): a light tint behind the boxes; only the title bar takes the pointer. */
+.react-flow__node-frame {
+  pointer-events: none !important;
+}
+.flow-area {
+  --tone: var(--area-0);
+  width: 100%;
+  height: 100%;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--tone) var(--area-fill), transparent);
+}
+.flow-area.tone-1 {
+  --tone: var(--area-1);
+}
+.flow-area.tone-2 {
+  --tone: var(--area-2);
+}
+.flow-area.tone-3 {
+  --tone: var(--area-3);
+}
+.flow-area.tone-4 {
+  --tone: var(--area-4);
+}
+.flow-area.tone-5 {
+  --tone: var(--area-5);
+}
+.flow-area-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 10px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: color-mix(in srgb, var(--tone) var(--area-head), transparent);
+  color: var(--fg);
+  font-size: 13px;
+  pointer-events: all;
+  cursor: default;
+}
+.flow-area-name {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+input.flow-area-name {
+  min-width: 0;
+  max-width: 220px;
+  padding: 1px 4px;
+  font: inherit;
+  font-weight: 600;
+}
+.flow-area-stats {
+  flex: 1;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.flow-area-flows {
+  flex: none;
+}
+.flow-area-toggle {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+}
+.flow-area-toggle:hover,
+.flow-area-toggle:focus-visible {
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+.flow-area-toggle path {
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* A collapsed area: one box with what crosses its border. */
+.flow-node.area {
+  --fill: var(--flow-area);
+  cursor: zoom-in;
+}
+
+/* Shown while the pointer is over the canvas, or it has the focus. */
+.flow-canvas {
+  position: relative;
+}
+.flow-expand-all {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.flow-canvas:hover .flow-expand-all,
+.flow-expand-all:focus-within {
+  opacity: 1;
+}
+.flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.flow-legend-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.flow-legend-entry line {
+  stroke-width: 3;
+}
+.flow-legend-multi {
+  width: 14px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--flow-multi);
+}
+.factory-flowchart.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  margin: 0;
+  padding: 8px;
+  background: var(--bg);
+}

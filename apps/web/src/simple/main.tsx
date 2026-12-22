@@ -10,7 +10,7 @@ import { NEWEST_VERSION } from '../solver/versions';
 import { createWorldStore } from '../store';
 import { applyTheme, readTheme } from '../ui/prefs';
 import { SimpleApp } from './SimpleApp';
-import '../styles.css';
+import '../styles/index.css';
 
 // The saved theme applies before the first paint; it is shared with the full planner.
 applyTheme(readTheme());

@@ -1,0 +1,380 @@
+/*
+ * Shared controls: buttons, fields, segmented switches, cards, chips and tabs.
+ * The bare elements have zero specificity, so any component class wins.
+ */
+:where(button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  padding: 6px 12px;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s,
+    box-shadow 0.12s;
+}
+:where(button:hover:not(:disabled)) {
+  background: var(--surface-2);
+  border-color: var(--muted);
+}
+:where(button:disabled) {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: none;
+}
+:where(button.primary) {
+  color: var(--accent-fg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+:where(button.primary:hover:not(:disabled)) {
+  background: color-mix(in srgb, var(--accent) 88%, var(--fg));
+  border-color: color-mix(in srgb, var(--accent) 88%, var(--fg));
+}
+:where(button.ghost) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--accent);
+  padding-inline: 8px;
+}
+:where(button.ghost:hover:not(:disabled)) {
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+:where(button.danger) {
+  color: var(--error);
+  border-color: var(--error);
+}
+:where(button.icon-button) {
+  padding: 6px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+:where(button.icon-button:hover:not(:disabled)) {
+  background: var(--surface-2);
+  border-color: transparent;
+  color: var(--fg);
+}
+:where(
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+  select,
+  textarea
+) {
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  padding: 6px 10px;
+  color: var(--fg);
+  background-color: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
+}
+:where(select) {
+  appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23808898' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+}
+:where(input, select, textarea):hover:not(:disabled):not(:focus) {
+  border-color: var(--muted);
+}
+:where(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+:where(input[type='checkbox'], input[type='radio']) {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+:where(input[type='file']) {
+  font: inherit;
+  font-size: 14px;
+}
+:where(input, select, textarea, button):disabled {
+  opacity: 0.55;
+}
+input[aria-invalid='true'] {
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 18%, transparent);
+}
+button.link,
+button.link-button {
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+}
+
+/* Segmented control: a row of radio buttons sharing one pill. */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.segmented > button,
+.segmented > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.segmented > label {
+  position: relative;
+}
+
+/* The radio covers its label, invisibly, so a click lands on it. */
+.segmented > label input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segmented > label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.segmented > button[aria-checked='true'],
+.segmented > label.checked {
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--shadow-sm);
+}
+.segmented.icon-only > button {
+  padding: 5px 8px;
+}
+
+/* Cards: the one surface style for panels, fieldsets and tables. */
+fieldset,
+.card {
+  margin: 0 0 12px;
+  padding: 12px 14px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 10px;
+  font-weight: 600;
+  font-size: 14px;
+}
+legend ~ * {
+  clear: both;
+}
+fieldset.plain {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+details.card {
+  padding: 0;
+}
+details.card > summary {
+  padding: 11px 14px;
+}
+details.card[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+details.card > :not(summary) {
+  margin-inline: 14px;
+}
+details.card[open] > :last-child {
+  margin-bottom: 14px;
+}
+details.card > :nth-child(2) {
+  margin-top: 12px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--radius);
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+  flex: none;
+}
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+.badge {
+  display: inline-block;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.badge.tweak {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+}
+
+/* Status chips: always text, colour only reinforces it. */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 9px 1px 7px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  vertical-align: baseline;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+.status-chip::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status-chip.ok {
+  color: var(--ok);
+  background: var(--ok-soft);
+}
+.status-chip.warn {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+.status-chip.error {
+  color: var(--error);
+  background: var(--error-soft);
+}
+.status-chip.manual {
+  color: var(--manual);
+  background: var(--manual-bg);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs [role='tab'] {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  padding: 8px 14px;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+.tabs [role='tab']:hover {
+  color: var(--fg);
+  background: none;
+}
+.tabs [aria-selected='true'] {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+.tab-count {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  color: var(--muted);
+}
+.tabs [aria-selected='true'] .tab-count {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+.tabs-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.tabs-row > .tabs {
+  flex: 1;
+}
+.tabs-collapse {
+  margin-bottom: 4px;
+  font-size: 13px;
+}

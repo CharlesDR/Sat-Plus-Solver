@@ -1,0 +1,225 @@
+/* The settings sidebar: targets, imports, recipes, nodes and objectives. */
+.controls label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.controls label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 400;
+}
+.controls .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 10px;
+}
+.field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+label.inline {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.objectives ol {
+  margin: 0 0 6px;
+  padding-left: 1.5em;
+}
+.objectives li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 2px 0;
+}
+.objectives li span {
+  flex: 1;
+  min-width: 0;
+}
+.objectives li button {
+  padding: 2px 7px;
+  box-shadow: none;
+}
+
+/* Kept and For links share one width; the item field takes the rest (T2).
+   Rows sit 4 px apart under the first row's column labels (DF-9). */
+.targets .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px 90px auto;
+  align-items: end;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.targets .row > label {
+  display: flex;
+}
+.imports .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px auto;
+  align-items: end;
+  gap: 8px;
+}
+.imports .row .hint,
+.targets .row .hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+}
+
+/* What the Max tier leaves out of the picker (R2). */
+.targets > .hint {
+  margin: 4px 0 8px;
+  font-size: 13px;
+}
+.recipe-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 420px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+}
+.recipe-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.recipe-list li.off .name {
+  color: var(--muted);
+}
+.recipe-list .meta {
+  color: var(--muted);
+  font-size: 13px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.nodes table {
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 8px;
+  width: 100%;
+}
+
+/* The sidebar scrolls on its own: the headers stick to its top (DF-7). */
+.nodes thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+.nodes td,
+.nodes th {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.nodes td input[type='number'] {
+  width: 5.5em;
+}
+.nodes .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.nodes .text {
+  text-align: left;
+}
+.nodes .unit {
+  display: inline-block;
+  min-width: 3.6em;
+  text-align: left;
+  color: var(--muted);
+}
+.nodes tr.off td {
+  color: var(--muted);
+}
+.setting > .setting-badge,
+.setting > .setting-reset {
+  order: 2;
+  margin-left: auto;
+}
+.setting > .hint {
+  order: 3;
+  flex-basis: 100%;
+}
+.setting-badge {
+  font-size: 11px;
+}
+.setting-reset {
+  padding: 0 7px;
+  font-size: 13px;
+  line-height: 20px;
+  border-radius: 999px;
+  box-shadow: none;
+}
+details.advanced {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+details.advanced > summary {
+  font-size: 13px;
+}
+.changed-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.recent-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.recent-targets .chip {
+  cursor: pointer;
+  box-shadow: none;
+}
+
+/* Suggested imports (A91). */
+.suggested-imports {
+  margin: 8px 0;
+  font-size: 13px;
+}
+.suggested-imports summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.suggested-imports ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.suggested-imports li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+}
