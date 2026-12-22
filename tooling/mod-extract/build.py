@@ -3,7 +3,9 @@ sys.path.insert(0, sys.argv[0].rsplit('/',1)[0])
 from uasset import Pkg, R
 import uasset
 import yaml
+from mods import installed, mods_root, patch_properties
 RAW, MODS, STJ, GD, OUT = sys.argv[1:6]
+MODS = mods_root(MODS)
 ST = json.load(open(STJ))
 
 def objpath(f):
@@ -66,10 +68,11 @@ for f in yml_files:
     if not isinstance(y, dict) or y.get('type') != 'cdo': continue
     for pt in y.get('patches') or []:
         t = pt.get('target')
-        if t is None: skipped_queries.append((f[len(MODS):], pt.get('ofClass'), [p.get('path') for p in pt.get('properties', [])])); continue
+        props = patch_properties(pt)
+        if t is None: skipped_queries.append((f[len(MODS):], pt.get('ofClass'), [p for p, _ in props])); continue
         for tgt in (t if isinstance(t, list) else [t]):
-            for pr in pt.get('properties') or []:
-                PATCHED.setdefault(tgt, []).append((f[len(MODS):], pr['path'], pr.get('value')))
+            for path, value in props:
+                PATCHED.setdefault(tgt, []).append((f[len(MODS):], path, value))
 
 def final(op):
     base = resolved(op) if op in CDO else {}
@@ -95,11 +98,12 @@ LEARNED = json.load(open(OUT + '/learned-names.json')) if os.path.exists(OUT + '
 def dname(op):
     p = final(op); return text(p.get('mDisplayName')) or (vanilla_name(op) if op.startswith('/Game/') else None) or LEARNED.get(op)
 
-VANILLA_FLUIDS = {'Desc_Water','Desc_LiquidOil','Desc_HeavyOilResidue','Desc_LiquidFuel','Desc_LiquidTurboFuel','Desc_LiquidBiofuel','Desc_AluminaSolution','Desc_SulfuricAcid','Desc_NitricAcid','Desc_NitrogenGas','Desc_RocketFuel','Desc_IonizedFuel','Desc_DarkEnergy','Desc_QuantumEnergy','Desc_DissolvedSilica'}
+# Fluids whose own asset is not in the mod files: the game's, and Ficsit Farming's Nutrient Mixture when that mod is left out.
+FLUIDS_ELSEWHERE = {'Desc_FF_Fertilizer','Desc_Water','Desc_LiquidOil','Desc_HeavyOilResidue','Desc_LiquidFuel','Desc_LiquidTurboFuel','Desc_LiquidBiofuel','Desc_AluminaSolution','Desc_SulfuricAcid','Desc_NitricAcid','Desc_NitrogenGas','Desc_RocketFuel','Desc_IonizedFuel','Desc_DarkEnergy','Desc_QuantumEnergy','Desc_DissolvedSilica'}
 def is_fluid(op):
     p = final(op); f = p.get('mForm')
     if f: return 'LIQUID' in str(f) or 'GAS' in str(f)
-    return op.rsplit('.',1)[1][:-2] in VANILLA_FLUIDS
+    return op.rsplit('.',1)[1][:-2] in FLUIDS_ELSEWHERE
 
 from fractions import Fraction
 def f32str(x):
@@ -146,6 +150,7 @@ for op in sorted(all_targets):
     recipes.append(r)
 os.makedirs(OUT, exist_ok=True)
 json.dump(recipes, open(OUT + '/extracted-recipes.json', 'w'), indent=1, ensure_ascii=False)
+json.dump({'mods': installed(MODS), 'queryPatches': len(skipped_queries)}, open(OUT + '/source.json', 'w'), indent=1)
 print('production recipes', len(recipes), 'missing names', len(names_missing))
 print(sorted(names_missing)[:60])
 print('query patches skipped', len(skipped_queries))
