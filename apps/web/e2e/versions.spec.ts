@@ -18,8 +18,8 @@ test('switch a world between SF+ versions', async ({ page }) => {
   await expect(page.getByTestId('plan-status')).toContainText('Status: ok');
   await expect.poll(async () => JSON.stringify(await autosaved(page))).toContain('"zinc-plates"');
 
-  // Cobalt Plates takes 30 ingots a minute per constructor since 2026.4.651, 60 in 2026.3.489;
-  // four recipes further up its chain changed too.
+  // Cobalt Plates takes 30 ingots a minute per constructor since 2026.4.651, 60 in 2026.3.489.
+  // Eight recipes further up its chain changed too, the miners and Water only in power (A115).
   await page.getByLabel('Target item').fill('Cobalt Plates');
   await expect(page.getByTestId('plan-status')).toContainText('Status: ok');
   await page
@@ -35,7 +35,7 @@ test('switch a world between SF+ versions', async ({ page }) => {
   await expect(chip).toHaveValue('2026.3.489');
   const note = page.getByRole('region', { name: 'Manual plan' }).locator('.version-note');
   await expect(note).toContainText(
-    'SF+ 2026.3.489 changed 5 recipes in this plan: Apple, Cobalt Plates, Cotton, Molten Cobalt, Mycelia (fertilized).',
+    'SF+ 2026.3.489 changed 9 recipes in this plan: Apple, Cobalt Plates, Cotton, Loam (impure) → Loam with Water, Montanion Ore (impure) → Montanion Ore with Muriatic Acid, Molten Cobalt, Mycelia (fertilized), Tailings Slurry Filtrator, Water.',
   );
   await expect
     .poll(
