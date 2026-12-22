@@ -1,7 +1,7 @@
 import type { Issues } from './issues';
 import type { Item, Recipe } from './model';
 import { eq, isNegative, isZero, parseRational } from './rational';
-import type { CorrectionsConfig, RawGameData } from './raw';
+import type { CorrectionsConfig, RawGameData, RawMachine } from './raw';
 
 /**
  * The game data with one mod version's corrections applied (A114). A
@@ -58,7 +58,88 @@ export function correctGameData(
     }
     recipes[recipes.indexOf(recipe)] = { ...recipe, Parts: flows };
   }
-  return { ...data, Parts: parts, Recipes: recipes };
+
+  for (const { tier, recipes: names } of corrections.recipeTiers)
+    for (const name of names) {
+      const where = `corrections.recipeTiers: "${name}"`;
+      // The dataset gives a few pairs of heater rows one name; both unlock with the heater.
+      const named = recipes.filter((r) => r.Name === name);
+      if (!named.length)
+        issues.error('correction.unknownRecipe', `${where} is not a recipe in game_data.json`);
+      else if (named.every((r) => r.Tier === tier))
+        issues.error('correction.redundant', `${where} is already tier ${tier}`);
+      else for (const r of named) recipes[recipes.indexOf(r)] = { ...r, Tier: tier };
+    }
+
+  return {
+    ...data,
+    Parts: parts,
+    Recipes: recipes,
+    Machines: correctMachines(data.Machines, corrections, issues),
+  };
+}
+
+function correctMachines(
+  dataset: RawMachine[],
+  corrections: CorrectionsConfig,
+  issues: Issues,
+): RawMachine[] {
+  const machines = [...dataset];
+  for (const [name, { powerMW }] of Object.entries(corrections.machinePower)) {
+    const where = `corrections.machinePower: "${name}"`;
+    const at = machines.findIndex((m) => m.Name === name);
+    const machine = machines[at];
+    if (!machine) {
+      issues.error('correction.unknownMachine', `${where} is not a machine in game_data.json`);
+      continue;
+    }
+    // The dataset signs power the other way: negative is drawn.
+    if (Number(machine.AveragePower) === -powerMW)
+      issues.error('correction.redundant', `${where} already has ${powerMW} MW`);
+    machines[at] = { ...machine, AveragePower: String(-powerMW) };
+  }
+
+  for (const [name, cost] of Object.entries(corrections.buildCosts?.costs ?? {})) {
+    const where = `corrections.buildCosts: "${name}"`;
+    const now = Object.entries(cost).map(([Part, n]) => ({ Part, Amount: String(n) }));
+    let found = false;
+    let changed = false;
+    machines.forEach((machine, at) => {
+      const { before, own, after } = costOf(machine, name);
+      if (!own?.length) return;
+      found = true;
+      const was = own.map((c) => `${c.Part} ${c.Amount.replace(/^-/, '')}`).sort();
+      if (
+        was.join() ===
+        now
+          .map((c) => `${c.Part} ${c.Amount}`)
+          .sort()
+          .join()
+      )
+        return;
+      changed = true;
+      machines[at] = { ...machine, Cost: [...before, ...now, ...after] };
+    });
+    if (!found)
+      issues.error('correction.unknownMachine', `${where} is not a machine or a part of one`);
+    else if (!changed) issues.error('correction.redundant', `${where} already costs that`);
+  }
+  return machines;
+}
+
+/** Splits a machine's cost around what `name` costs in it: the machine itself, or a labelled part. */
+function costOf(machine: RawMachine, name: string) {
+  const isLabel = (c: { Amount: string }) => {
+    const amount = parseRational(c.Amount);
+    return amount !== undefined && isZero(amount);
+  };
+  const cost = machine.Cost;
+  const start =
+    machine.Name === name ? 0 : cost.findIndex((c) => c.Part === name && isLabel(c)) + 1;
+  if (start === 0 && machine.Name !== name) return { before: [], own: null, after: [] };
+  const next = cost.findIndex((c, i) => i >= start && isLabel(c));
+  const end = next < 0 ? cost.length : next;
+  return { before: cost.slice(0, start), own: cost.slice(start, end), after: cost.slice(end) };
 }
 
 /**

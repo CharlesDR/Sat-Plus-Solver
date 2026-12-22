@@ -527,7 +527,7 @@ describe('dataHash (AR-10)', () => {
   });
 });
 
-describe('corrections for one mod version (A114)', () => {
+describe('corrections for one mod version (A114, A115)', () => {
   const build = (corrections: object) =>
     buildModel({ ...inputs, corrections: JSON.stringify(corrections) });
   const codes = (r: BuildResult) => errorsOf(r).map((i) => i.code);
@@ -558,6 +558,46 @@ describe('corrections for one mod version (A114)', () => {
     expect(renderReport(r)).toContain('Iron Plate: Iron Ingot -6 per batch');
   });
 
+  test('change tiers, building power and what a machine part costs', () => {
+    const r = build({
+      recipeTiers: [
+        { tier: '4-4', recipes: ['Coal - Coal Generator'], reason: 'sooner' },
+        // Two rows of the dataset share this name: one makes steam, one energizes slug slime.
+        {
+          tier: '3-3',
+          recipes: ['Solid Biomass Heater Mk.1 (Packaged Liquid Biofuel)'],
+          reason: 'with the heater',
+        },
+      ],
+      machinePower: {
+        Smelter: { powerMW: 5, reason: 'more' },
+        'Coal-Powered Generator': { powerMW: -250, reason: 'more' },
+      },
+      buildCosts: { costs: { 'Modular Miner Smelter Module': { Cable: 7 } }, reason: 'less' },
+    });
+    expect(errorsOf(r)).toEqual([]);
+    const m = r.model!;
+    const recipe = (id: string) => m.recipes.find((x) => x.id === id)!;
+    expect(recipe('coal-coal-generator')).toMatchObject({ tier: '4-4' });
+    expect(recipe('coal-coal-generator').outputs).toContainEqual({ item: 'mw', rate: 250 });
+    expect(
+      m.recipes.filter((x) => x.name.startsWith('Solid Biomass Heater Mk.1 (Packaged Liquid')),
+    ).toEqual([expect.objectContaining({ tier: '3-3' }), expect.objectContaining({ tier: '3-3' })]);
+    expect(recipe('iron-ingot').powerMW).toBe(5);
+    // The module's part of the cost changes on every miner that has it; the rest of the miner stays.
+    const cable = (from: Model, name: string) =>
+      from.machines.find((x) => x.name === name)!.buildCost!.find((c) => c.item === 'cable')
+        ?.amount;
+    for (const mk of [2, 3]) {
+      const plain = cable(m, `Modular Miner Mk.${mk}`)!;
+      expect(plain).toBe(cable(model, `Modular Miner Mk.${mk}`));
+      expect(cable(m, `Modular Miner Mk.${mk} (Smelter Module)`)).toBe(plain + 7);
+    }
+    expect(renderReport(r)).toContain('Tier 4-4: Coal - Coal Generator');
+    expect(renderReport(r)).toContain('Smelter: 5 MW');
+    expect(renderReport(r)).toContain('Modular Miner Smelter Module costs Cable 7');
+  });
+
   test.each([
     [{ recipes: { 'Iron Plate': { amounts: { 'Iron Ingot': '-3' }, reason: '-' } } }, 'redundant'],
     [{ recipes: { 'Iron Plate': { amounts: { 'Iron Ingot': '6' }, reason: '-' } } }, 'amount'],
@@ -565,6 +605,25 @@ describe('corrections for one mod version (A114)', () => {
     [{ recipes: { Nonesuch: { amounts: { Water: '-6' }, reason: '-' } } }, 'unknownRecipe'],
     [{ parts: { Nonesuch: { sinkPoints: 5, reason: '-' } } }, 'unknownPart'],
     [{ parts: { 'Iron Rod': { shownAs: 'Iron Plate', reason: '-' } } }, 'name'],
+    [{ recipeTiers: [{ tier: '5-0', recipes: ['Nonesuch'], reason: '-' }] }, 'unknownRecipe'],
+    [
+      { recipeTiers: [{ tier: '8-3', recipes: ['Coal - Coal Generator'], reason: '-' }] },
+      'redundant',
+    ],
+    // overrides.json sets this one for every version.
+    [{ recipeTiers: [{ tier: '5-0', recipes: ['Tin Ingot'], reason: '-' }] }, 'overridden'],
+    [{ machinePower: { Nonesuch: { powerMW: 5, reason: '-' } } }, 'unknownMachine'],
+    [{ machinePower: { Smelter: { powerMW: 4, reason: '-' } } }, 'redundant'],
+    [{ buildCosts: { costs: { Nonesuch: { Cable: 5 } }, reason: '-' } }, 'unknownMachine'],
+    [
+      {
+        buildCosts: {
+          costs: { Constructor: { Cable: 2, 'Iron Plate': 10, Screws: 10 } },
+          reason: '-',
+        },
+      },
+      'redundant',
+    ],
   ])('%j fails the build', (corrections, code) => {
     expect(codes(build(corrections))).toContain(`correction.${code}`);
   });

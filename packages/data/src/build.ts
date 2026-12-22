@@ -222,6 +222,11 @@ export function buildModel(inputs: BuildInputs): BuildResult {
         'override.redundant',
         `overrides.recipeTiers: "${name}" is already tier ${o.tier}`,
       );
+    if (corrections.recipeTiers.some((c) => c.recipes.includes(name)))
+      issues.error(
+        'correction.overridden',
+        `corrections.recipeTiers: overrides.json already sets the tier of "${name}"`,
+      );
   }
 
   const drafts: DraftRecipe[] = normalizeDatasetRecipes(ctx);

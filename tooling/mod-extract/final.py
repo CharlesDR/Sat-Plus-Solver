@@ -73,6 +73,9 @@ for r in ex:
         else: merged[k] = dict(p)
     r['Parts'] = list(merged.values())
 pairs, used = do_pairs()
+# fields.py goes by these: which mod recipe is which dataset recipe, and the dataset's name for a part
+json.dump([[ex_live[j]['_class'], G[i]['Name'], G[i]['Machine'], i] for j, i in pairs.items()], open(OUT + '/pairs.json', 'w'))
+json.dump(PMAP, open(OUT + '/part-names.json', 'w'), indent=1, ensure_ascii=False)
 def rate(a, bt): return q(a) * 60 / q(bt)
 def fmt(x):
     x = abs(x); return str(int(x)) if x.denominator == 1 else (f'{float(x):.4g}')

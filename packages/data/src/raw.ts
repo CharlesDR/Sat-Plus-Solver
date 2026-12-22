@@ -217,6 +217,31 @@ export const CorrectionsConfig = z.strictObject({
       }),
     )
     .default({}),
+  /** Milestone tiers (A115). `overrides.json` `recipeTiers` holds the ones Charles chose for every version. */
+  recipeTiers: z
+    .array(
+      z.strictObject({
+        tier: z.string().regex(/^\d+-\d+$/),
+        recipes: z.array(z.string()).min(1),
+        reason: z.string().min(1),
+      }),
+    )
+    .default([]),
+  /** By machine name in game_data.json: MW drawn, negative = generated (A115). */
+  machinePower: z
+    .record(z.string(), z.strictObject({ powerMW: z.number().finite(), reason: z.string().min(1) }))
+    .default({}),
+  /**
+   * What each building costs (A115), by machine name, or by the part of a
+   * machine that a zero amount labels in its dataset cost ("Modular Miner
+   * Smelter Module"); it then holds for every machine with that part.
+   */
+  buildCosts: z
+    .strictObject({
+      costs: z.record(z.string(), z.record(z.string(), z.number().int().positive())),
+      reason: z.string().min(1),
+    })
+    .optional(),
 });
 export type CorrectionsConfig = z.infer<typeof CorrectionsConfig>;
 

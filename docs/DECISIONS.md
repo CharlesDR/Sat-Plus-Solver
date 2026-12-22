@@ -1,6 +1,6 @@
 # Decisions
 
-One line per decision or assumption, by id: what was decided, why where it isn't plain, and the section of [`ARCHITECTURE.md`](ARCHITECTURE.md) that says how it works today. Ids are stable and used as tags in code, tests and docs. The next free id is **A115**.
+One line per decision or assumption, by id: what was decided, why where it isn't plain, and the section of [`ARCHITECTURE.md`](ARCHITECTURE.md) that says how it works today. Ids are stable and used as tags in code, tests and docs. The next free id is **A116**.
 
 - A new decision gets its line here and its rule in the section it changes, in the same commit. What is still open also gets a row in §10.
 - A replaced decision keeps its line and names the one that replaced it.
@@ -116,6 +116,7 @@ One line per decision or assumption, by id: what was decided, why where it isn't
 - **A112** 2026-12-22 (Charles): a MILP's costs are scaled up by 1e4 and its ties are settled afterwards, because HiGHS lost costs of about 1e-5, called worse plans optimal and left spare machines in them. §3.3
 - **A113** 2026-12-22 (Charles): tests run on the app's own settings, on Charles's save and on every version's parts. §9
 - **A114** 2026-12-22 (Charles): a version's folder holds its corrections and what was read in game on it. §2.6, §10
+- **A115** 2026-12-22 (Charles): building power, costs, tiers and miner rows are checked against each version's mod files, and corrected per version. §2.6
 
 ## Risks
 

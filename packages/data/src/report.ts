@@ -240,10 +240,18 @@ export function renderReport(result: BuildResult, extra: ReportSection[] = []): 
         ].join(', '),
         v.reason,
       ]),
+      ...c.recipeTiers.map((t) => [`Tier ${t.tier}: ${t.recipes.join(', ')}`, t.reason]),
+      ...Object.entries(c.machinePower).map(([k, v]) => [`${k}: ${v.powerMW} MW`, v.reason]),
+      ...Object.entries(c.buildCosts?.costs ?? {}).map(([k, cost]) => [
+        `${k} costs ${Object.entries(cost)
+          .map(([part, n]) => `${part} ${n}`)
+          .join(', ')}`,
+        c.buildCosts!.reason,
+      ]),
     ];
     s.push(
       '',
-      '## Corrections to this version’s game data (corrections.json, A114)',
+      '## Corrections to this version’s game data (corrections.json, A114, A115)',
       '',
       corrected.length ? table(['Correction', 'Reason'], corrected) : '_None._',
     );

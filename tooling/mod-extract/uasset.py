@@ -88,6 +88,9 @@ class R:
         if tn == 'ArrayProperty':
             n = self.i32(); inner = params[0]
             return [self.value(inner, None, 0) for _ in range(n)]
+        if tn == 'MapProperty':
+            for _ in range(self.i32()): self.value(params[0], None, 0)  # keys removed from the parent's map
+            n = self.i32(); return [(self.value(params[0], None, 0), self.value(params[1], None, 0)) for _ in range(n)]
         if tn == 'StructProperty':
             sname = params[0][0] if params else '?'
             if sname == 'GameplayTagContainer':
