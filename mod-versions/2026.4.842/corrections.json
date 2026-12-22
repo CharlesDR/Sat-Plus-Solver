@@ -1,0 +1,88 @@
+{
+  "$comment": "What game_data.json has wrong for this version (A114). Miner modules, generators and sink points are copied from an older dataset, because the mod files read by tooling/mod-extract/ don't hold them. Each entry says where its value comes from. An entry that no longer changes anything fails the build.",
+  "recipes": {
+    "Dirt - Crushed Gangue (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Loam - Crushed Gangue (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Peat - Crushed Gangue (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Siterite - Iron Ingot (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Aurovite - Caterium Ingot (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Callanite - Copper Ingot (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Larrussite - Zinc Ingot (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Turbine Generator Super HV (Slug Slime)": {
+      "amounts": {
+        "Energized Slug Slime": "-96",
+        "Spent Slug Slime": "80"
+      },
+      "reason": "2026.4.842 patch notes: 96 Energized Slug Slime in, 80 Spent Slug Slime out. The dataset has 120 and 48. Not yet checked in game."
+    }
+  },
+  "parts": {
+    "Slug DNA - Blue": {
+      "sinkPoints": 20,
+      "reason": "2026.4.842 patch notes. The dataset has 0."
+    },
+    "Slug DNA - Yellow": {
+      "sinkPoints": 40,
+      "reason": "2026.4.842 patch notes. The dataset has 0."
+    },
+    "Slug DNA - Purple": {
+      "sinkPoints": 60,
+      "reason": "2026.4.842 patch notes. The dataset has 0."
+    },
+    "Zinc Plates": {
+      "shownAs": "Zinc Coil",
+      "reason": "Renamed in 2026.4.842; same item and recipe in the mod files."
+    },
+    "Small FaxIT Disk": {
+      "shownAs": "Server Blade Mk.1",
+      "reason": "Renamed in 2026.4.842; same item and recipe in the mod files."
+    },
+    "Medium FaxIT Disk": {
+      "shownAs": "Server Blade Mk.2",
+      "reason": "Renamed in 2026.4.842; same item and recipe in the mod files."
+    },
+    "Large FaxIT Disk": {
+      "shownAs": "Server Blade Mk.3",
+      "reason": "Renamed in 2026.4.842; same item and recipe in the mod files."
+    },
+    "Huge FaxIT Disk": {
+      "shownAs": "Server Blade Mk.4",
+      "reason": "Renamed in 2026.4.842; same item and recipe in the mod files."
+    }
+  }
+}

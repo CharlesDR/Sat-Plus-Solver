@@ -361,6 +361,20 @@ describe('writing a Modeler save (A58)', () => {
     expect(x.InteriorInputs).toEqual([[[raw.Data.findIndex((n) => n.Title === 'Y'), 0]]]);
   });
 
+  test('names a mod version shows are read, and the dataset’s are written (A114)', async () => {
+    const shown = <T extends { name: string }>(x: T): T =>
+      x.name === 'Screw' ? { ...x, name: 'Bolt', datasetName: 'Screw' } : x;
+    const renamed = { ...model, items: model.items.map(shown), recipes: model.recipes.map(shown) };
+    const text = writeModeler(world(), sheets, renamed);
+    expect(text).toBe(writeModeler(world(), sheets, model));
+    for (const t of [text, text.replaceAll('"Screw"', '"Bolt"')]) {
+      const save = parseModeler(t);
+      const sizing = await sizeNetwork(modelerNetwork(save, renamed), backend);
+      const r = importModeler(empty(), save, renamed, { sizing });
+      expect(plan(r.world, 'Screws').map((e) => e.recipe)).toEqual(['screw']);
+    }
+  });
+
   test('one factory is one Outpost', async () => {
     const text = writeModeler(world(), sheets.slice(0, 1), model);
     const raw = JSON.parse(text) as { Data: Record<string, unknown>[] };

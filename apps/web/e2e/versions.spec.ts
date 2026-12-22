@@ -9,12 +9,17 @@ import { autosaved, openFactory } from './helpers';
 test('switch a world between SF+ versions', async ({ page }) => {
   await openFactory(page);
   const chip = page.getByRole('combobox', { name: 'SF+ mod version' });
-  await expect(chip).toHaveValue('2026.4.651');
-  await expect(chip.locator('option:checked')).toHaveText('2026.4.651 (newest)');
+  await expect(chip).toHaveValue('2026.4.842');
+  await expect(chip.locator('option:checked')).toHaveText('2026.4.842 (newest)');
 
-  // Cobalt Plates takes 30 ingots a minute per constructor in 2026.4.651, 60 in 2026.3.489;
-  // four recipes further up its chain changed too.
+  // A part renamed in this version goes by its new name, and is the same part (A114).
   await page.getByLabel('Per minute').fill('30');
+  await page.getByLabel('Target item').fill('Zinc Coil');
+  await expect(page.getByTestId('plan-status')).toContainText('Status: ok');
+  await expect.poll(async () => JSON.stringify(await autosaved(page))).toContain('"zinc-plates"');
+
+  // Cobalt Plates takes 30 ingots a minute per constructor since 2026.4.651, 60 in 2026.3.489;
+  // four recipes further up its chain changed too.
   await page.getByLabel('Target item').fill('Cobalt Plates');
   await expect(page.getByTestId('plan-status')).toContainText('Status: ok');
   await page
@@ -47,8 +52,8 @@ test('switch a world between SF+ versions', async ({ page }) => {
   await expect(note).toHaveCount(0);
 
   // Switching back is one undo step from its toast.
-  await chip.selectOption('2026.4.651');
-  await expect(toast).toContainText('Now on SF+ 2026.4.651');
+  await chip.selectOption('2026.4.842');
+  await expect(toast).toContainText('Now on SF+ 2026.4.842');
   await toast.getByRole('button', { name: 'Undo' }).last().click();
   await expect(chip).toHaveValue('2026.3.489');
 });

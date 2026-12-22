@@ -1,0 +1,59 @@
+{
+  "$comment": "What Charles read in game on this version (AR-4), as rates per minute at 100% clock: items, or m³ for fluids, negative = used. `pnpm test` compares each with the built model, so a wrong dataset or correction shows up here.",
+  "checks": [
+    {
+      "recipe": "Washed Iron",
+      "checked": "2026-11-05",
+      "perMin": {
+        "Siterite Ore": -40,
+        "Water": -40,
+        "Crushed Iron": 60,
+        "Tailings Slurry": 20
+      }
+    },
+    {
+      "recipe": "Diamond Power Fragment",
+      "checked": "2026-11-05",
+      "batchSeconds": 30
+    },
+    {
+      "recipe": "Packaged Air",
+      "checked": "2026-11-05",
+      "perMin": {
+        "Air": -120
+      }
+    },
+    {
+      "recipe": "Unpacked Air",
+      "checked": "2026-11-05",
+      "perMin": {
+        "Air": 120
+      }
+    },
+    {
+      "recipe": "Universal Paint (Copper Slug)",
+      "checked": "2026-11-05",
+      "machine": "Particle Accelerator"
+    },
+    {
+      "recipe": "Universal Paint (Golden Slug)",
+      "checked": "2026-11-05",
+      "machine": "Particle Accelerator"
+    },
+    {
+      "recipe": "Universal Paint (Iron Slug)",
+      "checked": "2026-11-05",
+      "machine": "Particle Accelerator"
+    },
+    {
+      "recipe": "Universal Paint (Orange Slug)",
+      "checked": "2026-11-05",
+      "machine": "Particle Accelerator"
+    },
+    {
+      "recipe": "Strange Universal Matter - Alpha",
+      "checked": "2026-11-05",
+      "machine": "Wet Washer"
+    }
+  ]
+}
