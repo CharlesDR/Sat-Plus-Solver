@@ -23,10 +23,12 @@ test('each decision has one line, in order, and the next free id is named', () =
 });
 
 test('every id used in the repo has its line', () => {
-  const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-  })
+  // CI's container runs as another user than the checkout's owner, which git refuses unless told.
+  const files = execFileSync(
+    'git',
+    ['-c', `safe.directory=${ROOT}`, 'ls-files', '--cached', '--others', '--exclude-standard'],
+    { cwd: ROOT, encoding: 'utf8' },
+  )
     .split('\n')
     .filter(
       (f) =>
