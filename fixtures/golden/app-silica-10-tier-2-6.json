@@ -1,0 +1,34 @@
+{
+  "name": "app-silica-10-tier-2-6",
+  "modVersion": "2026.4.651",
+  "description": "Silica 10/min with a new world's settings at max tier 2-6 (DQ-4). The farm cap (10%, A86) keeps the 2-recipe plan, 9.4% dearer than the 8-recipe one.",
+  "model": "sfplus",
+  "newWorld": {
+    "targets": [
+      {
+        "item": "silica",
+        "rate": 10
+      }
+    ],
+    "defaults": {
+      "maxTier": "2-6"
+    }
+  },
+  "expected": {
+    "status": "ok",
+    "recipes": {
+      "crushed-silica": 0.16666666666666666,
+      "mine:kyalite:impure:raw:dry:mk1": 0.04761904761904761
+    },
+    "imports": {},
+    "surplus": {
+      "sand": 6.666666666666666
+    },
+    "objectiveValue": 0.0002645502645502645,
+    "power": {
+      "consumptionMW": 1.0238095238095237,
+      "generationMW": 0,
+      "netMW": 1.0238095238095237
+    }
+  }
+}

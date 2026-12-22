@@ -1,0 +1,55 @@
+{
+  "name": "app-modular-frame-5",
+  "modVersion": "2026.4.651",
+  "description": "Modular Frame 5/min with a new world's settings (DQ-4). The simplicity cap (1%, A73) drops 3 recipes for 0.6% more scarcity.",
+  "model": "sfplus",
+  "newWorld": {
+    "targets": [
+      {
+        "item": "modular-frame",
+        "rate": 5
+      }
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "recipes": {
+      "bronze-beam": 0.8333333333333334,
+      "bronze-ingot": 0.4166666666666667,
+      "cast-copper-ingot": 0.08333333333333333,
+      "cast-iron-ingot": 0.20833333333333334,
+      "cast-tin-ingot": 0.1388888888888889,
+      "iron-plate": 0.625,
+      "iron-rod": 1.25,
+      "mine:callanite-ore:impure:raw:muriatic-acid": 0.0024207213749697417,
+      "mine:siterite-ore:impure:raw:muriatic-acid": 0.0285039941902687,
+      "modular-frame": 0.8333333333333334,
+      "molten-copper": 0.08333333333333334,
+      "molten-iron": 0.20833333333333337,
+      "molten-tin": 0.1388888888888889,
+      "reinforced-iron-plate": 1.25,
+      "screws": 0.9375,
+      "slag-sand": 0.10130718954248367,
+      "tailings-slurry-filtrator": 0.1519607843137255,
+      "tin-plate": 0.625,
+      "turbine-generator-super-hv-steam": 0.019753086419753086,
+      "washed-copper": 0.10893246187363838,
+      "washed-iron": 0.31535947712418305,
+      "washed-tin": 0.3028322440087146,
+      "water": 0.20091987412248852
+    },
+    "imports": {
+      "muriatic-acid": 0.2319353667392883
+    },
+    "surplus": {
+      "mw": 197.53086419753086,
+      "sand": 6.07843137254902
+    },
+    "objectiveValue": 0.0004133731031273499,
+    "power": {
+      "consumptionMW": 107.41881505688694,
+      "generationMW": 197.53086419753086,
+      "netMW": -90.11204914064392
+    }
+  }
+}
