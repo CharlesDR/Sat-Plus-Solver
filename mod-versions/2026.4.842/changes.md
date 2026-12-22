@@ -4,14 +4,14 @@ Source: the installed mods zip, SF+ `SatisfactoryPlus.uplugin` VersionName 2026.
 
 - Machine recipes in the mod files: **578** (25 tagged `KMods.PlannerExclude` by SF+, left out below)
 - Matched to a `game_data.json` recipe: **471**; identical: **469**; different: **2**
-- In the mod files but not matched to the dataset: **82** (see `not-in-dataset-2026.4.842.json`). Five of them are confirmed in game and applied below. The rest are disabled or absent in game (Refined Power, Ficsit Farming plots, Trigon repaints), T10 decor, or recipes nothing unlocks.
+- In the mod files but not matched to the dataset: **82** (see `not-in-dataset-2026.4.842.json`). On 2026.4.651 these were recipes disabled or absent in game (Refined Power, Ficsit Farming plots, Trigon repaints), T10 decor, and recipes nothing unlocks. One that is in the game goes into the dataset by hand, with its in-game check.
 - Dataset recipes with no recipe asset in the mods: **676** (vanilla recipes SF+ leaves alone, miners, generators/heaters and other entries the wiki builds from building data). These are copied unchanged.
 
 ## What this covers
 
-- Every recipe asset in the installed mods (SF+, KLib, Refined Power, Ficsit Farming, AB Fluid Extras and the rest of the zip), with SF+ DataForge and KPatchwork YAML patches applied (`target:` patches). Verified on Washed Iron against the in-game spot check.
+- Every recipe asset of the mods in the zip, with SF+ DataForge and KPatchwork YAML patches applied (`target:` patches). The zip no longer holds Refined Power, Ficsit Farming and AB Fluid Extras; their recipes are copied from the dataset unchanged.
 - `game_data-2026.4.842.json` is `game_data.json` with the "Changed recipes" below replaced by the mod-file values (in-game per-batch amounts and batch time, dataset part names). Everything else (Parts, Machines, Tier, Alternate, power, miners, heaters) is copied unchanged.
-- Not covered: base-game recipes SF+ does not patch (not in the mod files; dataset values kept), runtime Blueprint patches (packaging, see the Packaging section), 15 query-style YAML patches (they add the A.I. Fluid Packer as a second machine for Packager recipes and similar; no rate changes), variable power, and new tiers or unlocks.
+- Not covered: base-game recipes SF+ does not patch (not in the mod files; dataset values kept), runtime Blueprint patches (packaging, see the Packaging section), 24 query-style YAML patches (they add the A.I. Fluid Packer as a second machine for Packager recipes and similar; no rate changes), variable power, and new tiers or unlocks.
 
 Rates are per minute at 100% clock. Fluids in m³.
 
