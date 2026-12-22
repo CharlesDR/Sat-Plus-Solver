@@ -13,7 +13,7 @@ test('switch a world between SF+ versions', async ({ page }) => {
   await expect(chip.locator('option:checked')).toHaveText('2026.4.651 (newest)');
 
   // Cobalt Plates takes 30 ingots a minute per constructor in 2026.4.651, 60 in 2026.3.489;
-  // three recipes further up its chain changed too.
+  // four recipes further up its chain changed too.
   await page.getByLabel('Per minute').fill('30');
   await page.getByLabel('Target item').fill('Cobalt Plates');
   await expect(page.getByTestId('plan-status')).toContainText('Status: ok');
@@ -30,7 +30,7 @@ test('switch a world between SF+ versions', async ({ page }) => {
   await expect(chip).toHaveValue('2026.3.489');
   const note = page.getByRole('region', { name: 'Manual plan' }).locator('.version-note');
   await expect(note).toContainText(
-    'SF+ 2026.3.489 changed 4 recipes in this plan: Apple, Cobalt Plates, Molten Cobalt, Mycelia (fertilized).',
+    'SF+ 2026.3.489 changed 5 recipes in this plan: Apple, Cobalt Plates, Cotton, Molten Cobalt, Mycelia (fertilized).',
   );
   await expect
     .poll(

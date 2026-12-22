@@ -87,7 +87,8 @@ export function finish(
       failures.push(`recipe ${r.id} runs ${n} machines but builds ${m}`);
     if (r.heater && Math.abs(m - Math.round(m)) > BALANCE_TOL)
       failures.push(`heater ${r.id} builds a fractional ${m} machines`);
-    const whole = counted ? Math.round(m) : Math.ceil(n - 1e-6);
+    // Other counts can be left above what runs, where a machine costs nothing (A112).
+    const whole = r.heater ? Math.round(m) : Math.ceil(n - 1e-6);
     if (n <= 0 && !(r.heater && whole > 0)) continue;
     // A heater burns fuel and emits exhaust for every machine it builds.
     const rate = (f: Flow) => f.rate * (f.heater ? whole : n);

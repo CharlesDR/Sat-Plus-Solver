@@ -5,6 +5,7 @@ import {
   CONVERSION_TIDY_WEIGHT,
   LEX_EPSILON,
   MAX_TOLERANCE,
+  MILP_SCALE,
   MILP_TIME_LIMIT_SECONDS,
   POLISH_SLACK,
   SANITY_CAP,
@@ -22,6 +23,7 @@ import {
   objectiveScale,
   objectiveTerms,
   type Problem,
+  machinesVar,
   recipeVar,
   resourceSlackVar,
   scaledTerms,
@@ -106,6 +108,20 @@ async function firstStageBound(
   return stageValue(p, first, s.values);
 }
 
+/**
+ * The MILP with its stage costs multiplied by MILP_SCALE (A112).
+ * `objectiveScale` brings the largest cost to 1, but a plan may use only costs
+ * far below it (Coal at 1e-5 next to SAM at 1), and HiGHS solves a MILP's own
+ * LPs with a dual tolerance of 1e-7. Costs that small vanish in it, and HiGHS
+ * then calls a plan several times too expensive optimal. The tie-break keeps
+ * its size, below that tolerance: above it, every tie would have to be
+ * searched, often to the time limit. `polish` settles the ties instead.
+ */
+function milpScaled(lp: LpModel, stage: readonly LpTerm[]): LpModel {
+  const extra = stage.map((t) => ({ ...t, coef: t.coef * (MILP_SCALE - 1) }));
+  return { ...lp, objective: [...lp.objective, ...extra] };
+}
+
 /** One lexicographic solve of the stack, then the prune pass (A34) and the checks. */
 async function solveLex(
   p: Problem,
@@ -148,14 +164,15 @@ async function solveLex(
             [...relaxed.values!].map(([k, v]) => [k, integer.has(k) ? Math.ceil(v - 1e-9) : v]),
           )
         : undefined;
-      const mip = await backend.solve(lp, start ? { ...milpOptions, start } : milpOptions);
-      const polished = await polish(lp, mip, integer, terms, backend, milpOptions, p.conversion);
+      const milp = milpScaled(lp, terms);
+      const mip = await backend.solve(milp, start ? { ...milpOptions, start } : milpOptions);
+      const polished = await polish(p, lp, mip, integer, terms, backend, milpOptions);
       if (polished) return polished;
       // The machine counts don't hold up at LP precision: the MILP met a tiny
       // demand within its feasibility tolerance. Solve it again, tighter.
       const tight: LpOptions = { ...milpOptions, mipFeasibilityTolerance: TIGHT_MIP_FEASIBILITY };
-      const again = await backend.solve(lp, start ? { ...tight, start } : tight);
-      return (await polish(lp, again, integer, terms, backend, milpOptions, p.conversion)) ?? again;
+      const again = await backend.solve(milp, start ? { ...tight, start } : tight);
+      return (await polish(p, lp, again, integer, terms, backend, milpOptions)) ?? again;
     };
     let s = await run(tolerance);
     if (k === 0 && !usable(s)) return interpret(p, s, stats, backend, options, itemName);
@@ -268,20 +285,21 @@ async function marginalCosts(
  * rounded values. The MILP is feasible only to the MIP tolerance (tiny
  * negative flows), and its 1e-9 tie-break regularizer sits below every solver
  * tolerance, so ties come back arbitrary: a heater could run its boiler flat
- * out and dump the steam. The first LP returns the plan at LP precision; the
- * second holds the stage objective at that value and minimizes Σx, so each
- * recipe runs only as hard as the plan needs (A17). Keeps the MILP's status
- * and gap. Returns the MILP solution as is when it has no plan, and undefined
+ * out and dump the steam. The first LP returns the plan at LP precision. Then
+ * each heater goes down to the fewest that keep the stage objective at that
+ * value, because one that costs nothing may heat nothing (A112). The last LP
+ * holds the objective too and minimizes Σx, so each recipe runs only as hard
+ * as the plan needs (A17). Keeps the MILP's status and gap. Returns the MILP solution as is when it has no plan, and undefined
  * when its machine counts are infeasible at LP precision.
  */
 async function polish(
+  p: Problem,
   lp: LpModel,
   mip: LpSolution,
   integer: ReadonlySet<string>,
   stage: LpTerm[],
   backend: LpBackend,
   options: LpOptions,
-  conversion: ReadonlySet<string> = new Set(),
 ): Promise<LpSolution | undefined> {
   if (!usable(mip)) return mip;
   const variables = lp.variables.map(({ integer: _, ...v }) => {
@@ -292,12 +310,39 @@ async function polish(
   const fixed = await backend.solve({ ...lp, variables }, options);
   if (fixed.status === 'infeasible') return undefined;
   if (fixed.status !== 'optimal' || !fixed.values) return mip;
+  const constraints = [...lp.constraints, heldStage(stage, fixed.values, POLISH_SLACK)];
+  const heaters = new Set(p.recipes.filter((r) => r.heater).map((r) => machinesVar(r.id)));
+  for (const [i, v] of variables.entries()) {
+    if (!heaters.has(v.name) || v.hi === 0) continue;
+    // With the other counts fixed, every count from the least to this one works.
+    const least = await backend.solve(
+      {
+        ...lp,
+        objective: [{ var: v.name, coef: 1 }],
+        variables: variables.with(i, { ...v, lo: 0 }),
+        constraints,
+      },
+      options,
+    );
+    if (least.status !== 'optimal' || !least.values) continue;
+    const n = Math.ceil(least.values.get(v.name)! - SLACK_TOL);
+    variables[i] = { ...v, lo: n, hi: n };
+  }
+  const plan = { ...lp, variables };
   return {
     ...mip,
-    values: (
-      await tidy({ ...lp, variables }, fixed, stage, POLISH_SLACK, backend, options, conversion)
-    ).values!,
+    values: (await tidy(plan, fixed, stage, POLISH_SLACK, backend, options, p.conversion)).values!,
   };
+}
+
+/** The row that holds a solved stage objective at its value, give or take `slack` (relative). */
+function heldStage(
+  stage: LpTerm[],
+  values: ReadonlyMap<string, number>,
+  slack: number,
+): LpConstraint {
+  const value = stage.reduce((sum, t) => sum + t.coef * (values.get(t.var) ?? 0), 0);
+  return { name: 'polish', terms: stage, hi: value + slack * Math.max(1, Math.abs(value)) };
 }
 
 /**
@@ -322,7 +367,6 @@ export async function tidy(
   conversion: ReadonlySet<string> = new Set(),
 ): Promise<LpSolution> {
   if (sol.status !== 'optimal' || !sol.values) return sol;
-  const value = stage.reduce((sum, t) => sum + t.coef * (sol.values!.get(t.var) ?? 0), 0);
   const tidied = await backend.solve(
     {
       ...lp,
@@ -332,10 +376,7 @@ export async function tidy(
           var: v.name,
           coef: conversion.has(v.name) ? CONVERSION_TIDY_WEIGHT : 1,
         })),
-      constraints: [
-        ...lp.constraints,
-        { name: 'polish', terms: stage, hi: value + slack * Math.max(1, Math.abs(value)) },
-      ],
+      constraints: [...lp.constraints, heldStage(stage, sol.values, slack)],
     },
     options,
   );

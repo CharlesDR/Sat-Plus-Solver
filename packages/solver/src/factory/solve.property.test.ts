@@ -26,6 +26,7 @@ function checkPlan(model: Model, req: SolveRequest, r: SolveResult): void {
     scale.set(item, Math.max(scale.get(item) ?? 1, Math.abs(v)));
   };
   const nodeUse = new Map<string, number>();
+  let powerMW = 0;
   for (const u of r.recipes) {
     const rec = recipes.get(u.id)!;
     expect(u.machines).toBeGreaterThan(0);
@@ -44,7 +45,10 @@ function checkPlan(model: Model, req: SolveRequest, r: SolveResult): void {
     for (const f of rec.outputs) add(f.item, f.rate * at(f.heater));
     for (const f of rec.inputs) add(f.item, -f.rate * at(f.heater));
     if (rec.node) nodeUse.set(rec.node, (nodeUse.get(rec.node) ?? 0) + u.machines);
+    // A heater draws as built, whatever its boiler load.
+    powerMW += Math.max(0, rec.powerMW) * u.machines;
   }
+  expect(Math.abs(r.power.consumptionMW - powerMW)).toBeLessThanOrEqual(TOL * Math.max(1, powerMW));
   for (const i of r.imports) {
     expect(i.rate).toBeGreaterThan(0);
     const cap = (req.imports ?? []).filter((x) => x.item === i.item).reduce((s, x) => s + x.cap, 0);
@@ -417,8 +421,9 @@ describe('solver properties: objective stacks', () => {
           if (s.objective === 'output') expect(s.value).toBeGreaterThanOrEqual(s.optimum - slack);
           else expect(s.value).toBeLessThanOrEqual(s.optimum + slack);
         }
+        // Whole machines, and none spare (A112).
         if (req.wholeMachines)
-          for (const x of r.recipes) expect(Number.isInteger(x.machinesCeil)).toBe(true);
+          for (const x of r.recipes) expect(x.machinesCeil).toBe(Math.ceil(x.machines - 1e-6));
         // The primary is no worse than solving it alone, within tolerance.
         const alone = await solve(mini, { ...req, objectives: [req.objectives[0]!] }, backend);
         expect(alone.status).toBe('ok');
