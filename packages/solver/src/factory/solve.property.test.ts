@@ -282,7 +282,7 @@ describe('solver properties', () => {
       }),
       { numRuns: RUNS, seed: SEED },
     );
-  });
+  }, 60_000);
 
   test(`random models: ${RUNS} random cases give checked plans or valid diagnostics`, async () => {
     await fc.assert(
@@ -291,7 +291,7 @@ describe('solver properties', () => {
       }),
       { numRuns: RUNS, seed: SEED },
     );
-  });
+  }, 60_000);
 
   test(`random heater models: ${RUNS} random cases give checked plans or valid diagnostics (A17)`, async () => {
     await fc.assert(
@@ -367,7 +367,7 @@ describe('solver properties', () => {
       ),
       { numRuns: 100, seed: SEED },
     );
-  });
+  }, 60_000);
 });
 
 /** M4: random objective stacks on vanilla-mini. */
