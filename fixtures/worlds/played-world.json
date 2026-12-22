@@ -1,0 +1,1211 @@
+{
+  "meta": {
+    "v": 16,
+    "dataHash": "dee520776e33e00c",
+    "name": "10-27-26 Test File"
+  },
+  "factories": [
+    {
+      "id": "factory-1",
+      "name": "Ph1DepotA",
+      "request": {
+        "targets": [
+          {
+            "item": "iron-plate",
+            "rate": 0,
+            "kept": 30
+          },
+          {
+            "item": "iron-rod",
+            "rate": 0,
+            "kept": 30
+          },
+          {
+            "item": "screws",
+            "rate": 0,
+            "kept": 60
+          },
+          {
+            "item": "iron-sheet",
+            "rate": 0,
+            "kept": 60
+          },
+          {
+            "item": "tin-rod",
+            "rate": 0,
+            "kept": 30
+          },
+          {
+            "item": "copper-rod",
+            "rate": 0,
+            "kept": 30
+          },
+          {
+            "item": "copper-sheet",
+            "rate": 0,
+            "kept": 45
+          },
+          {
+            "item": "zinc-plates",
+            "rate": 0,
+            "kept": 15
+          },
+          {
+            "item": "iron-wire",
+            "rate": 0,
+            "kept": 60
+          },
+          {
+            "item": "wire",
+            "rate": 0,
+            "kept": 45
+          },
+          {
+            "item": "copper-busbars",
+            "rate": 0,
+            "kept": 15
+          },
+          {
+            "item": "cable",
+            "rate": 0,
+            "kept": 45
+          },
+          {
+            "item": "smooth-belt-drive",
+            "rate": 0,
+            "kept": 30
+          },
+          {
+            "item": "tin-plate",
+            "rate": 0,
+            "kept": 30
+          },
+          {
+            "item": "tinned-wire",
+            "rate": 0,
+            "kept": 30
+          },
+          {
+            "item": "tinned-sheet",
+            "rate": 0,
+            "kept": 30
+          },
+          {
+            "item": "rotor",
+            "rate": 0,
+            "kept": 20
+          },
+          {
+            "item": "reinforced-iron-plate",
+            "rate": 0,
+            "kept": 20
+          },
+          {
+            "item": "concrete",
+            "rate": 0,
+            "kept": 159.67
+          }
+        ],
+        "minerFluids": "none"
+      },
+      "unassignedImports": [],
+      "resources": {
+        "air": {
+          "enabled": false
+        },
+        "algal-mass": {
+          "enabled": false
+        },
+        "aurovite-ore": {
+          "enabled": false
+        },
+        "chlorine-gas": {
+          "enabled": false
+        },
+        "coal": {
+          "enabled": false
+        },
+        "crude-oil": {
+          "enabled": false
+        },
+        "dirt": {
+          "enabled": false
+        },
+        "excited-photonic-matter": {
+          "enabled": false
+        },
+        "kerr-crystal": {
+          "enabled": false
+        },
+        "kyalite": {
+          "enabled": false
+        },
+        "loam": {
+          "enabled": false
+        },
+        "montanion-ore": {
+          "enabled": false
+        },
+        "nitrogen-gas": {
+          "enabled": false
+        },
+        "peat": {
+          "enabled": false
+        },
+        "sam": {
+          "enabled": false
+        },
+        "sulfur": {
+          "enabled": false
+        },
+        "toxic-air": {
+          "enabled": false
+        },
+        "uranium": {
+          "enabled": false
+        },
+        "water": {
+          "enabled": false
+        }
+      },
+      "priority": 0,
+      "notes": "",
+      "tweaks": [],
+      "built": {
+        "entries": [
+          {
+            "recipe": "cable",
+            "machines": 1.5
+          },
+          {
+            "recipe": "concrete",
+            "machines": 10.598370370370368
+          },
+          {
+            "recipe": "copper-busbars",
+            "machines": 6.2
+          },
+          {
+            "recipe": "copper-rod",
+            "machines": 15.100000000000001
+          },
+          {
+            "recipe": "copper-sheet",
+            "machines": 2.4
+          },
+          {
+            "recipe": "crushed-callanite",
+            "machines": 3.98
+          },
+          {
+            "recipe": "crushed-iron",
+            "machines": 3.307638888888889
+          },
+          {
+            "recipe": "crushed-siterite",
+            "machines": 9.821875
+          },
+          {
+            "recipe": "impure-copper-ingot",
+            "machines": 9.950000000000001
+          },
+          {
+            "recipe": "impure-iron-ingot",
+            "machines": 6.4131944444444455
+          },
+          {
+            "recipe": "iron-ingot",
+            "machines": 9.99236111111111
+          },
+          {
+            "recipe": "iron-plate",
+            "machines": 6.65
+          },
+          {
+            "recipe": "iron-rod",
+            "machines": 19.511111111111113
+          },
+          {
+            "recipe": "iron-sheet",
+            "machines": 1.2
+          },
+          {
+            "recipe": "iron-wire",
+            "machines": 8.933333333333334
+          },
+          {
+            "recipe": "mine:callanite-ore:impure:raw:dry:mk1",
+            "machines": 1.1371428571428572
+          },
+          {
+            "recipe": "mine:larrussite-ore:impure:zinc-ingot:dry:mk1",
+            "machines": 0.10416666666666667
+          },
+          {
+            "recipe": "mine:siterite-ore:impure:raw:dry:mk1",
+            "machines": 2.80625
+          },
+          {
+            "recipe": "reinforced-iron-plate",
+            "machines": 4
+          },
+          {
+            "recipe": "rotor",
+            "machines": 3.466666666666667
+          },
+          {
+            "recipe": "screws",
+            "machines": 4.2
+          },
+          {
+            "recipe": "slag-concrete",
+            "machines": 0.030864197530864192
+          },
+          {
+            "recipe": "smooth-belt-drive",
+            "machines": 1.6
+          },
+          {
+            "recipe": "tailings-slurry-filtrator",
+            "machines": 0.05208333333333333
+          },
+          {
+            "recipe": "tin-ingot",
+            "machines": 13.3
+          },
+          {
+            "recipe": "tin-plate",
+            "machines": 2.75
+          },
+          {
+            "recipe": "tin-rod",
+            "machines": 3
+          },
+          {
+            "recipe": "tin-sheet",
+            "machines": 1.35
+          },
+          {
+            "recipe": "tinned-wire",
+            "machines": 0.3333333333333333
+          },
+          {
+            "recipe": "wire",
+            "machines": 5.166666666666667
+          },
+          {
+            "recipe": "zinc-plates",
+            "machines": 1
+          }
+        ],
+        "inputs": [],
+        "outputs": [
+          {
+            "item": "cable",
+            "rate": 45
+          },
+          {
+            "item": "concrete",
+            "rate": 159.67
+          },
+          {
+            "item": "copper-busbars",
+            "rate": 15
+          },
+          {
+            "item": "copper-rod",
+            "rate": 30
+          },
+          {
+            "item": "copper-sheet",
+            "rate": 45
+          },
+          {
+            "item": "iron-plate",
+            "rate": 30
+          },
+          {
+            "item": "iron-rod",
+            "rate": 30
+          },
+          {
+            "item": "iron-sheet",
+            "rate": 60
+          },
+          {
+            "item": "iron-wire",
+            "rate": 60
+          },
+          {
+            "item": "reinforced-iron-plate",
+            "rate": 20
+          },
+          {
+            "item": "rotor",
+            "rate": 20
+          },
+          {
+            "item": "screws",
+            "rate": 60
+          },
+          {
+            "item": "smooth-belt-drive",
+            "rate": 30
+          },
+          {
+            "item": "tin-plate",
+            "rate": 30
+          },
+          {
+            "item": "tin-rod",
+            "rate": 30
+          },
+          {
+            "item": "tinned-sheet",
+            "rate": 30
+          },
+          {
+            "item": "tinned-wire",
+            "rate": 30
+          },
+          {
+            "item": "wire",
+            "rate": 45
+          },
+          {
+            "item": "zinc-plates",
+            "rate": 15
+          }
+        ],
+        "dataHash": "dee520776e33e00c",
+        "markedAt": "2026-10-31T03:12:54.837Z",
+        "fingerprint": {
+          "factory": "bd085274aad558eb",
+          "world": "a514c5b5a7668d72",
+          "links": "17bd052a2f3dfb74"
+        },
+        "kept": [
+          {
+            "item": "cable",
+            "rate": 45
+          },
+          {
+            "item": "concrete",
+            "rate": 159.67
+          },
+          {
+            "item": "copper-busbars",
+            "rate": 15
+          },
+          {
+            "item": "copper-rod",
+            "rate": 30
+          },
+          {
+            "item": "copper-sheet",
+            "rate": 45
+          },
+          {
+            "item": "iron-plate",
+            "rate": 30
+          },
+          {
+            "item": "iron-rod",
+            "rate": 30
+          },
+          {
+            "item": "iron-sheet",
+            "rate": 60
+          },
+          {
+            "item": "iron-wire",
+            "rate": 60
+          },
+          {
+            "item": "reinforced-iron-plate",
+            "rate": 20
+          },
+          {
+            "item": "rotor",
+            "rate": 20
+          },
+          {
+            "item": "screws",
+            "rate": 60
+          },
+          {
+            "item": "smooth-belt-drive",
+            "rate": 30
+          },
+          {
+            "item": "tin-plate",
+            "rate": 30
+          },
+          {
+            "item": "tin-rod",
+            "rate": 30
+          },
+          {
+            "item": "tinned-sheet",
+            "rate": 30
+          },
+          {
+            "item": "tinned-wire",
+            "rate": 30
+          },
+          {
+            "item": "wire",
+            "rate": 45
+          },
+          {
+            "item": "zinc-plates",
+            "rate": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "factory-2",
+      "name": "Ph1DepotB_Bronze",
+      "request": {
+        "targets": [
+          {
+            "item": "bronze-beam",
+            "rate": 0,
+            "kept": 15
+          },
+          {
+            "item": "bronze-frame",
+            "rate": 0,
+            "kept": 5
+          },
+          {
+            "item": "bronze-ingot",
+            "rate": 0,
+            "kept": 5
+          },
+          {
+            "item": "bronze-pipes",
+            "rate": 0,
+            "kept": 20
+          },
+          {
+            "item": "bronze-plates",
+            "rate": 0,
+            "kept": 20
+          },
+          {
+            "item": "modular-frame",
+            "rate": 0,
+            "kept": 10
+          },
+          {
+            "item": "glass",
+            "rate": 0,
+            "kept": 30
+          },
+          {
+            "item": "magnesium-granules",
+            "rate": 0,
+            "kept": 10
+          },
+          {
+            "item": "silica",
+            "rate": 0,
+            "kept": 10
+          },
+          {
+            "item": "solar-cell",
+            "rate": 0,
+            "kept": 10
+          },
+          {
+            "item": "tinned-wire",
+            "rate": 36
+          },
+          {
+            "item": "copper-busbars",
+            "rate": 10
+          }
+        ],
+        "minerFluids": "none"
+      },
+      "unassignedImports": [],
+      "resources": {
+        "water": {
+          "enabled": false
+        }
+      },
+      "priority": 0,
+      "notes": "",
+      "tweaks": [],
+      "built": {
+        "entries": [
+          {
+            "recipe": "bronze-beam",
+            "machines": 5
+          },
+          {
+            "recipe": "bronze-frame",
+            "machines": 1
+          },
+          {
+            "recipe": "bronze-ingot",
+            "machines": 3.1666666666666665
+          },
+          {
+            "recipe": "bronze-pipes",
+            "machines": 1.2222222222222223
+          },
+          {
+            "recipe": "bronze-plates",
+            "machines": 0.8333333333333334
+          },
+          {
+            "recipe": "coarse-sand",
+            "machines": 2.6111111111111183
+          },
+          {
+            "recipe": "copper-busbars",
+            "machines": 0.6666666666666666
+          },
+          {
+            "recipe": "copper-ingot",
+            "machines": 1.444444444444447
+          },
+          {
+            "recipe": "copper-rod",
+            "machines": 1.688888888888889
+          },
+          {
+            "recipe": "crushed-callanite",
+            "machines": 3.015555555555556
+          },
+          {
+            "recipe": "crushed-copper",
+            "machines": 0.7222222222222235
+          },
+          {
+            "recipe": "crushed-iron",
+            "machines": 2.3222222222222224
+          },
+          {
+            "recipe": "crushed-larrussite",
+            "machines": 0.8333333333333336
+          },
+          {
+            "recipe": "crushed-siterite",
+            "machines": 4.644444444444445
+          },
+          {
+            "recipe": "crushed-zinc",
+            "machines": 0.27777777777777785
+          },
+          {
+            "recipe": "impure-copper-ingot",
+            "machines": 3.9277777777777736
+          },
+          {
+            "recipe": "iron-ingot",
+            "machines": 2.5
+          },
+          {
+            "recipe": "iron-plate",
+            "machines": 1.25
+          },
+          {
+            "recipe": "iron-rod",
+            "machines": 2.5
+          },
+          {
+            "recipe": "magnesium-granules",
+            "machines": 0.7222222222222235
+          },
+          {
+            "recipe": "mine:callanite-ore:impure:raw:dry:mk1",
+            "machines": 0.8615873015873018
+          },
+          {
+            "recipe": "mine:larrussite-ore:impure:raw:dry:mk1",
+            "machines": 0.23809523809523817
+          },
+          {
+            "recipe": "mine:siterite-ore:impure:raw:dry:mk1",
+            "machines": 1.3269841269841272
+          },
+          {
+            "recipe": "modular-frame",
+            "machines": 1.6666666666666667
+          },
+          {
+            "recipe": "reinforced-iron-plate",
+            "machines": 2.5
+          },
+          {
+            "recipe": "screws",
+            "machines": 1.875
+          },
+          {
+            "recipe": "sloppy-glass",
+            "machines": 1.5
+          },
+          {
+            "recipe": "solar-cell",
+            "machines": 0.8888888888888888
+          },
+          {
+            "recipe": "thermal-silica",
+            "machines": 1.555555555555559
+          },
+          {
+            "recipe": "tin-ingot",
+            "machines": 9.28888888888889
+          },
+          {
+            "recipe": "tin-plate",
+            "machines": 1.25
+          },
+          {
+            "recipe": "tin-rod",
+            "machines": 1.2
+          },
+          {
+            "recipe": "tinned-wire",
+            "machines": 0.4
+          },
+          {
+            "recipe": "wire",
+            "machines": 0.8000000000000002
+          },
+          {
+            "recipe": "zinc-ingot",
+            "machines": 1.1111111111111112
+          },
+          {
+            "recipe": "zinc-plates",
+            "machines": 1.3333333333333333
+          }
+        ],
+        "inputs": [],
+        "outputs": [
+          {
+            "item": "bronze-beam",
+            "rate": 15
+          },
+          {
+            "item": "bronze-frame",
+            "rate": 5
+          },
+          {
+            "item": "bronze-ingot",
+            "rate": 5
+          },
+          {
+            "item": "bronze-pipes",
+            "rate": 20
+          },
+          {
+            "item": "bronze-plates",
+            "rate": 20
+          },
+          {
+            "item": "copper-busbars",
+            "rate": 10
+          },
+          {
+            "item": "crushed-iron",
+            "rate": 134
+          },
+          {
+            "item": "glass",
+            "rate": 30
+          },
+          {
+            "item": "magnesium-granules",
+            "rate": 10
+          },
+          {
+            "item": "modular-frame",
+            "rate": 10
+          },
+          {
+            "item": "silica",
+            "rate": 10
+          },
+          {
+            "item": "solar-cell",
+            "rate": 10
+          },
+          {
+            "item": "tinned-wire",
+            "rate": 36
+          }
+        ],
+        "dataHash": "dee520776e33e00c",
+        "markedAt": "2026-10-31T03:12:59.298Z",
+        "fingerprint": {
+          "factory": "691998d9592c97b2",
+          "world": "a514c5b5a7668d72",
+          "links": "f21e2d025657ff70"
+        },
+        "kept": [
+          {
+            "item": "bronze-beam",
+            "rate": 15
+          },
+          {
+            "item": "bronze-frame",
+            "rate": 5
+          },
+          {
+            "item": "bronze-ingot",
+            "rate": 5
+          },
+          {
+            "item": "bronze-pipes",
+            "rate": 20
+          },
+          {
+            "item": "bronze-plates",
+            "rate": 20
+          },
+          {
+            "item": "glass",
+            "rate": 30
+          },
+          {
+            "item": "magnesium-granules",
+            "rate": 10
+          },
+          {
+            "item": "modular-frame",
+            "rate": 10
+          },
+          {
+            "item": "silica",
+            "rate": 10
+          },
+          {
+            "item": "solar-cell",
+            "rate": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "factory-3",
+      "name": "Ph1ElevParts",
+      "request": {
+        "targets": [
+          {
+            "item": "smart-plating",
+            "rate": 5
+          }
+        ],
+        "minerFluids": "none"
+      },
+      "unassignedImports": [],
+      "resources": {},
+      "priority": 0,
+      "notes": "",
+      "tweaks": [],
+      "built": {
+        "entries": [
+          {
+            "recipe": "bronze-ingot",
+            "machines": 0.7407407407407406
+          },
+          {
+            "recipe": "bronze-plates",
+            "machines": 1.111111111111111
+          },
+          {
+            "recipe": "copper-busbars",
+            "machines": 1.6666666666666665
+          },
+          {
+            "recipe": "copper-ingot",
+            "machines": 1.111111111111111
+          },
+          {
+            "recipe": "copper-rod",
+            "machines": 2.2222222222222223
+          },
+          {
+            "recipe": "crushed-siterite",
+            "machines": 0.37037037037037035
+          },
+          {
+            "recipe": "impure-tin-ingot",
+            "machines": 0.7407407407407407
+          },
+          {
+            "recipe": "iron-ingot",
+            "machines": 1.4814814814814812
+          },
+          {
+            "recipe": "iron-rod",
+            "machines": 2.9629629629629624
+          },
+          {
+            "recipe": "iron-wire",
+            "machines": 2.222222222222222
+          },
+          {
+            "recipe": "mine:siterite-ore:impure:raw:dry:mk1",
+            "machines": 0.10582010582010586
+          },
+          {
+            "recipe": "rotor",
+            "machines": 1.111111111111111
+          },
+          {
+            "recipe": "smart-plating",
+            "machines": 2.2222222222222223
+          }
+        ],
+        "inputs": [
+          {
+            "item": "crushed-copper",
+            "rate": 63.25
+          },
+          {
+            "item": "crushed-iron",
+            "rate": 134
+          }
+        ],
+        "outputs": [
+          {
+            "item": "smart-plating",
+            "rate": 5
+          }
+        ],
+        "dataHash": "dee520776e33e00c",
+        "markedAt": "2026-10-31T21:05:59.319Z",
+        "fingerprint": {
+          "factory": "60562da542951da8",
+          "world": "a514c5b5a7668d72",
+          "links": "ca54367a428ebdcd"
+        }
+      }
+    },
+    {
+      "id": "factory-4",
+      "name": "Ph1DepotC_Caterium",
+      "request": {
+        "targets": [
+          {
+            "item": "caterium-heatsink",
+            "rate": 2.5,
+            "kept": 2.5
+          },
+          {
+            "item": "caterium-plate",
+            "rate": 0,
+            "kept": 5
+          },
+          {
+            "item": "quickwire",
+            "rate": 0,
+            "kept": 30
+          },
+          {
+            "item": "ai-limiter",
+            "rate": 0,
+            "kept": 6
+          }
+        ],
+        "minerFluids": "none",
+        "costImports": true
+      },
+      "unassignedImports": [
+        {
+          "item": "copper-busbars"
+        }
+      ],
+      "resources": {},
+      "priority": 0,
+      "notes": "",
+      "tweaks": [],
+      "built": {
+        "entries": [
+          {
+            "recipe": "ai-limiter",
+            "machines": 1
+          },
+          {
+            "recipe": "caterium-heatsink",
+            "machines": 0.5
+          },
+          {
+            "recipe": "caterium-ingot",
+            "machines": 1.9041666666666663
+          },
+          {
+            "recipe": "caterium-plate",
+            "machines": 1.1944444444444444
+          },
+          {
+            "recipe": "crushed-aurovite",
+            "machines": 1.9041666666666663
+          },
+          {
+            "recipe": "crushed-callanite",
+            "machines": 0.5243055555555557
+          },
+          {
+            "recipe": "crushed-caterium",
+            "machines": 0.9520833333333332
+          },
+          {
+            "recipe": "crushed-copper",
+            "machines": 0.26215277777777785
+          },
+          {
+            "recipe": "mine:aurovite-ore:normal:raw:dry:mk1",
+            "machines": 0.4760416666666667
+          },
+          {
+            "recipe": "mine:callanite-ore:impure:raw:dry:mk1",
+            "machines": 0.14980158730158732
+          },
+          {
+            "recipe": "quickwire",
+            "machines": 0.375
+          }
+        ],
+        "inputs": [
+          {
+            "item": "copper-busbars",
+            "rate": 10
+          },
+          {
+            "item": "tinned-wire",
+            "rate": 36
+          }
+        ],
+        "outputs": [
+          {
+            "item": "ai-limiter",
+            "rate": 6
+          },
+          {
+            "item": "caterium-heatsink",
+            "rate": 5
+          },
+          {
+            "item": "caterium-plate",
+            "rate": 5
+          },
+          {
+            "item": "crushed-copper",
+            "rate": 63.25
+          },
+          {
+            "item": "quickwire",
+            "rate": 30
+          }
+        ],
+        "dataHash": "dee520776e33e00c",
+        "markedAt": "2026-10-31T03:12:40.752Z",
+        "fingerprint": {
+          "factory": "a6a1bf9b8513e79d",
+          "world": "a514c5b5a7668d72",
+          "links": "043b0714d76b68b2"
+        },
+        "kept": [
+          {
+            "item": "ai-limiter",
+            "rate": 6
+          },
+          {
+            "item": "caterium-heatsink",
+            "rate": 2.5
+          },
+          {
+            "item": "caterium-plate",
+            "rate": 5
+          },
+          {
+            "item": "quickwire",
+            "rate": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "factory-5",
+      "name": "Ph2DepotA",
+      "request": {
+        "targets": [
+          {
+            "item": "brass-pipes",
+            "rate": 0,
+            "kept": 20
+          },
+          {
+            "item": "brass-plates",
+            "rate": 0,
+            "kept": 30
+          },
+          {
+            "item": "fan-blades",
+            "rate": 0,
+            "kept": 10
+          },
+          {
+            "item": "brass-belt-drive",
+            "rate": 0,
+            "kept": 60
+          },
+          {
+            "item": "steel-beam",
+            "rate": 0,
+            "kept": 30
+          },
+          {
+            "item": "steel-pipe",
+            "rate": 0,
+            "kept": 45
+          },
+          {
+            "item": "steel-rod",
+            "rate": 0,
+            "kept": 20
+          },
+          {
+            "item": "steel-bolt",
+            "rate": 0,
+            "kept": 60
+          },
+          {
+            "item": "encased-industrial-beam",
+            "rate": 0,
+            "kept": 30
+          },
+          {
+            "item": "stator",
+            "rate": 0,
+            "kept": 5
+          },
+          {
+            "item": "motor",
+            "rate": 0,
+            "kept": 20
+          },
+          {
+            "item": "heavy-modular-frame",
+            "rate": 0,
+            "kept": 5
+          }
+        ],
+        "maxTier": "4-4",
+        "minerFluids": "none",
+        "alternates": true
+      },
+      "unassignedImports": [],
+      "resources": {
+        "dirt": {
+          "enabled": false
+        },
+        "algal-mass": {
+          "enabled": false
+        },
+        "loam": {
+          "enabled": false
+        },
+        "peat": {
+          "enabled": false
+        }
+      },
+      "priority": 0,
+      "notes": "",
+      "tweaks": []
+    },
+    {
+      "id": "factory-6",
+      "name": "Temp",
+      "request": {
+        "targets": [
+          {
+            "item": "basic-grain-meal",
+            "rate": 0,
+            "kept": 108
+          },
+          {
+            "item": "vegetable-meal",
+            "rate": 0,
+            "kept": 72
+          },
+          {
+            "item": "sweet-meal",
+            "rate": 0,
+            "kept": 12
+          }
+        ]
+      },
+      "unassignedImports": [],
+      "resources": {},
+      "priority": 0,
+      "notes": "",
+      "tweaks": []
+    }
+  ],
+  "groups": [],
+  "links": [
+    {
+      "id": "link-1",
+      "from": "factory-2",
+      "to": "factory-3",
+      "item": "crushed-iron",
+      "mode": {
+        "kind": "fixed",
+        "rate": 134
+      }
+    },
+    {
+      "id": "link-2",
+      "from": "factory-2",
+      "to": "factory-4",
+      "item": "copper-busbars",
+      "mode": {
+        "kind": "fixed",
+        "rate": 10
+      }
+    },
+    {
+      "id": "link-3",
+      "from": "factory-2",
+      "to": "factory-4",
+      "item": "tinned-wire",
+      "mode": {
+        "kind": "fixed",
+        "rate": 36
+      }
+    },
+    {
+      "id": "link-4",
+      "from": "factory-4",
+      "to": "factory-3",
+      "item": "crushed-copper",
+      "mode": {
+        "kind": "fixed",
+        "rate": 63.25
+      }
+    }
+  ],
+  "defaults": {
+    "objectives": ["scarcity"],
+    "tolerance": 0.0001,
+    "alternates": false,
+    "wholeMachines": false,
+    "costImports": true,
+    "avoidFluidByproducts": true,
+    "simplicity": true,
+    "minerFluids": "any",
+    "minerFluidSupply": "outside",
+    "recipes": {},
+    "maxTier": "2-6"
+  },
+  "nodePool": {}
+}

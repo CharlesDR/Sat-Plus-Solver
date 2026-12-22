@@ -1,13 +1,12 @@
-import type { FactoryGraph, FlowNode } from '@sps/graph';
-import { describe, expect, test } from 'vitest';
 import {
   AUTO_COLLAPSE_AREA,
   AUTO_COLLAPSE_NODES,
-  areaCatalog,
-  areaChoices,
   autoCollapsed,
-  planKey,
-} from './areas';
+  type FactoryGraph,
+  type FlowNode,
+} from '@sps/graph';
+import { describe, expect, test } from 'vitest';
+import { areaCatalog, areaChoices, planKey } from './areas';
 
 const catalog = {
   areas: [
