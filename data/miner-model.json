@@ -29,8 +29,8 @@
       "$drills": "Modular Miner and Drill Mk.1: tutorial 0-5. Drill Mk.2: milestone T4-3. Drill Mk.3: milestone T8-2.",
       "modules": { "smelter": "2-3", "crusher": "3-0", "fluid": "5-0" },
       "$modules": "Smelter Module: milestone T2-3. Crusher Module: MAM Cryolite 'Miner Module: Crusher' (Diamonds and Steel Rod), set by hand to T3, because the A82 cost rule gives T9 from Diamonds while Diamond Synthesis sits in the same tree. Fluid Module: MAM Sulfur 'Sulfur Extraction' (100 Sulfur, a T5 item).",
-      "minDrill": { "Montanion Ore": 2 },
-      "$minDrill": "The dataset's Modular Miner capacities say: 'For Montanion Ore at least the Mk2 drill (hardened) is required.'"
+      "minDrill": { "Montanion Ore": 2, "Uranium": 3 },
+      "$minDrill": "The dataset's Modular Miner capacities say: 'For Montanion Ore at least the Mk2 drill (hardened) is required.' Uranium: the mod files ask for drill tier 3 (PDA_Extract_Uran, 2026.4.651 and 2026.4.842), and the dataset only has Mk.3 rows for it."
     }
   },
   "nodeExtractors": {

@@ -1,8 +1,10 @@
 import { buildAlternateUnlocks, type AlternateUnlocksResult } from './alternates';
 import { buildAreas, type AreasResult } from './areas';
 import { MW_PART, PURITIES, type Ctx, type DraftRecipe } from './context';
+import { correctGameData, showNames } from './corrections';
 import { buildExtraction, type ExtractionResult } from './extraction';
 import { assignIds, shortHash, slug } from './ids';
+import { checkInGame } from './inGameChecks';
 import { Issues, type Issue } from './issues';
 import {
   MODEL_SCHEMA_VERSION,
@@ -30,6 +32,8 @@ import {
 import {
   AlternateUnlocksConfig,
   AreasConfig,
+  CorrectionsConfig,
+  InGameChecksConfig,
   MinerModelConfig,
   OverridesConfig,
   RawGameData,
@@ -41,6 +45,10 @@ import {
 /** Raw text of every pipeline input (docs/ARCHITECTURE.md §6). */
 export interface BuildInputs {
   gameData: string;
+  /** The version's corrections.json, when it has one (A114). */
+  corrections?: string;
+  /** The version's in-game-checks.json, when it has one (AR-4). */
+  inGameChecks?: string;
   nodesCsv: string;
   minerModel: string;
   overrides: string;
@@ -62,6 +70,8 @@ export interface BuildResult {
 
 export interface BuildDetails {
   extraction: ExtractionResult;
+  corrections: CorrectionsConfig;
+  inGameChecks: InGameChecksConfig;
   overrides: OverridesConfig;
   exclusions: { recipe: string; reason: string }[];
   unusedParts: string[];
@@ -100,6 +110,12 @@ function schemaErrors(
 export function buildModel(inputs: BuildInputs): BuildResult {
   const issues = new Issues();
   const rawGame = RawGameData.safeParse(parseJson(issues, inputs.gameData, 'game_data.json'));
+  const rawCorrections = CorrectionsConfig.safeParse(
+    stripComments(parseJson(issues, inputs.corrections ?? '{}', 'corrections.json')),
+  );
+  const rawChecks = InGameChecksConfig.safeParse(
+    stripComments(parseJson(issues, inputs.inGameChecks ?? '{"checks":[]}', 'in-game-checks.json')),
+  );
   const rawMiner = MinerModelConfig.safeParse(
     stripComments(parseJson(issues, inputs.minerModel, 'data/miner-model.json')),
   );
@@ -116,6 +132,8 @@ export function buildModel(inputs: BuildInputs): BuildResult {
     stripComments(parseJson(issues, inputs.scarcityUsage, 'data/scarcity-usage.json')),
   );
   if (!rawGame.success) schemaErrors(issues, 'game_data.json', rawGame.error);
+  if (!rawCorrections.success) schemaErrors(issues, 'corrections.json', rawCorrections.error);
+  if (!rawChecks.success) schemaErrors(issues, 'in-game-checks.json', rawChecks.error);
   if (!rawMiner.success) schemaErrors(issues, 'data/miner-model.json', rawMiner.error);
   if (!rawOverrides.success) schemaErrors(issues, 'data/overrides.json', rawOverrides.error);
   if (!rawAreas.success) schemaErrors(issues, 'data/areas.json', rawAreas.error);
@@ -124,6 +142,8 @@ export function buildModel(inputs: BuildInputs): BuildResult {
   const nodeRows = parseNodesCsv(inputs.nodesCsv, issues);
   if (
     !rawGame.success ||
+    !rawCorrections.success ||
+    !rawChecks.success ||
     !rawMiner.success ||
     !rawOverrides.success ||
     !rawAreas.success ||
@@ -132,7 +152,8 @@ export function buildModel(inputs: BuildInputs): BuildResult {
   )
     return { issues: issues.list };
 
-  const data = rawGame.data;
+  const corrections = rawCorrections.data;
+  const data = correctGameData(rawGame.data, corrections, issues);
   const ctx: Ctx = {
     issues,
     data,
@@ -200,6 +221,11 @@ export function buildModel(inputs: BuildInputs): BuildResult {
       issues.error(
         'override.redundant',
         `overrides.recipeTiers: "${name}" is already tier ${o.tier}`,
+      );
+    if (corrections.recipeTiers.some((c) => c.recipes.includes(name)))
+      issues.error(
+        'correction.overridden',
+        `corrections.recipeTiers: overrides.json already sets the tier of "${name}"`,
       );
   }
 
@@ -400,12 +426,17 @@ export function buildModel(inputs: BuildInputs): BuildResult {
     else scarcityUsage[id] = u.usage;
   }
 
+  showNames(items, recipes, corrections, issues);
+  checkInGame(rawChecks.data, data, items, machinesUsed.values(), recipes, issues);
+
   // ---- Unused parts (warning only). ----
   const used = new Set(recipes.flatMap((r) => [...r.inputs, ...r.outputs].map((f) => f.item)));
   const unusedParts = items.filter((i) => i.form !== 'power' && !used.has(i.id)).map((i) => i.name);
 
   const details: BuildDetails = {
     extraction,
+    corrections,
+    inGameChecks: rawChecks.data,
     overrides: ctx.overrides,
     exclusions: ctx.exclusions,
     unusedParts,
@@ -416,34 +447,38 @@ export function buildModel(inputs: BuildInputs): BuildResult {
   };
   if (issues.errors.length > 0) return { issues: issues.list, details };
 
-  const model: Model = {
-    meta: {
-      schemaVersion: MODEL_SCHEMA_VERSION,
-      dataHash: shortHash(
-        [
-          inputs.gameData,
-          inputs.nodesCsv,
-          inputs.minerModel,
-          inputs.overrides,
-          inputs.areas,
-          inputs.alternateUnlocks,
-          inputs.scarcityUsage,
-        ].join('\u0000'),
-        16,
-      ),
-      minerMk: ctx.miner.modularMiner.mk,
-    },
+  const content: Omit<Model, 'meta' | 'areas'> = {
     items,
-    machines: [...machinesUsed.values()].sort((a, b) => a.id.localeCompare(b.id)),
+    machines: [...machinesUsed.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
     recipes,
     nodes,
     beltCapacities,
-    ...(areas ? { areas: areas.areas } : {}),
     scarcityUsage: Object.fromEntries(
       Object.entries(scarcityUsage).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
     ),
   };
+  const model: Model = {
+    meta: {
+      schemaVersion: MODEL_SCHEMA_VERSION,
+      dataHash: dataHash(content),
+      minerMk: ctx.miner.modularMiner.mk,
+    },
+    ...content,
+    ...(areas ? { areas: areas.areas } : {}),
+  };
   return { model, issues: issues.list, details };
+}
+
+/**
+ * Hash of what the planner calculates with (A28): the built model, so notes,
+ * reasons and layout in the input files don't move it, and without the areas,
+ * which only place recipes on the flowchart.
+ */
+function dataHash(content: Omit<Model, 'meta' | 'areas'>): string {
+  return shortHash(
+    JSON.stringify(content, (key, value: unknown) => (key === 'area' ? undefined : value)),
+    16,
+  );
 }
 
 export function nodeId(resource: string, purity: string): string {

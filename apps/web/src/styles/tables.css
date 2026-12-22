@@ -1,0 +1,272 @@
+/* The plan and world tables. */
+/* More miners than nodes of the kind (DF-1). */
+.over-nodes {
+  color: var(--warn);
+  font-weight: 600;
+}
+.summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 16px 0 4px;
+}
+.summary-head > p[data-testid='plan-status'] {
+  margin: 0;
+  font-size: 14px;
+}
+.precise-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Folded and tabbed tables (UX-B): the summary line or tab is the title, so the caption is read out only. */
+.summary details.fold {
+  margin: 12px 0;
+}
+.summary details.fold > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 2px 0;
+}
+.summary details.fold caption,
+.plan-tables caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.summary details.fold table {
+  margin-top: 6px;
+}
+.plan-tables > .tabs {
+  margin-bottom: 4px;
+}
+
+/* A recipe's inputs and outputs as icon chips (UX-4). */
+.io-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.io-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.io-icon {
+  object-fit: contain;
+  margin: -3px 0;
+}
+.io-name {
+  color: var(--muted);
+}
+.summary > p[data-testid='power'] {
+  font-size: 14px;
+  color: var(--muted);
+}
+.summary table {
+  width: 100%;
+  margin: 12px 0 16px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  font-size: 14px;
+}
+.summary caption {
+  text-align: left;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 0 0 6px;
+}
+.summary th,
+.summary td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.summary tbody tr:last-child td {
+  border-bottom: 0;
+}
+.summary thead th {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 1;
+  background: var(--surface-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.summary thead th:first-child {
+  border-top-left-radius: var(--radius);
+}
+.summary thead th:last-child {
+  border-top-right-radius: var(--radius);
+}
+
+/* No scroll container between a table and the page, so its headers stick
+   below the top bar (DF-7). Narrow screens scroll wide tables sideways instead. */
+@media (max-width: 720px) {
+  .summary {
+    overflow-x: auto;
+  }
+  .summary thead th {
+    position: static;
+  }
+}
+
+/* World panel tables are wider (the Factories table needs about 1110 px), so
+   they scroll sideways in their panel sooner, never the whole page (UV-3). */
+@media (max-width: 1180px) {
+  .world > .panel {
+    overflow-x: auto;
+  }
+  .world > .panel thead th {
+    position: static;
+  }
+}
+.summary tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+.summary tbody tr:hover td {
+  background: var(--surface-2);
+}
+.summary .text {
+  text-align: left;
+}
+.summary .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The exact fraction after a rounded number (A41). */
+.summary .exact {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+th button.sort {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+th button.sort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+th button.sort::after {
+  content: '↕';
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+th:hover button.sort::after {
+  opacity: 0.5;
+}
+th[aria-sort='ascending'] button.sort::after {
+  content: '↑';
+  opacity: 1;
+}
+th[aria-sort='descending'] button.sort::after {
+  content: '↓';
+  opacity: 1;
+}
+th.num button.sort {
+  flex-direction: row-reverse;
+}
+.cell-icon {
+  vertical-align: middle;
+  margin: -3px 8px -3px 0;
+  object-fit: contain;
+}
+.table-block {
+  margin-top: 8px;
+}
+.table-filter {
+  width: min(320px, 100%);
+}
+.table-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A filter chip (DF-10): pressed shows only the rows it names. */
+.toggle-chip {
+  cursor: pointer;
+  box-shadow: none;
+  color: var(--fg);
+}
+.toggle-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+.toggle-chip:disabled {
+  cursor: default;
+  color: var(--muted);
+  opacity: 0.7;
+}
+.summary tr.selectable {
+  cursor: pointer;
+}
+.summary tr.selected td,
+.summary tr.selected:nth-child(even) td {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+.panel input:not([type='checkbox']),
+.panel select {
+  font: inherit;
+  font-size: 14px;
+  padding: 4px 8px;
+}
+
+/* One select style in tables (B9): always the chevron, with room for it. */
+.panel select {
+  padding-right: 28px;
+  background-position: right 8px center;
+}
+.panel .actions {
+  white-space: nowrap;
+}
+.panel .actions button {
+  padding: 3px 10px;
+  margin-left: 4px;
+  font-size: 13px;
+}
+.panel tr.total td {
+  font-weight: 600;
+}
+.panel tr.over td {
+  color: var(--error);
+}
+.factory-editor {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+.factory-editor label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.summary td.actions details.more-menu {
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: middle;
+}

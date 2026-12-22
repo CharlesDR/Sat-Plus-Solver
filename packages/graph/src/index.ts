@@ -24,7 +24,16 @@ export type {
   GraphLabels,
   SubFactoryFlow,
 } from './factory';
-export { areaNodeId, baseNodeId, groupAreas, type AreaCatalog, type AreaSettings } from './areas';
+export {
+  areaNodeId,
+  AUTO_COLLAPSE_AREA,
+  AUTO_COLLAPSE_NODES,
+  autoCollapsed,
+  baseNodeId,
+  groupAreas,
+  type AreaCatalog,
+  type AreaSettings,
+} from './areas';
 export { importSuggestions, type ImportSuggestion } from './suggest';
 
 export {

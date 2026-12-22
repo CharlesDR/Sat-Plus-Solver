@@ -2,7 +2,9 @@ import sys, glob, json, re, os
 sys.path.insert(0, sys.argv[0].rsplit('/',1)[0])
 from uasset import Pkg, R
 import uasset, yaml
+from mods import mods_root
 RAW, MODS, OUT = sys.argv[1:4]
+MODS = mods_root(MODS)
 for f in glob.glob(RAW + '/**/*.uasset', recursive=True):
     rel = re.sub(r'^FactoryGame/Mods/(GameFeatures/)?([^/]+)/Content/', r'/\2/', f[len(RAW)+1:-7]); uasset.REG[rel.lower()] = f
 reach = {}; keys = set(); errs = 0

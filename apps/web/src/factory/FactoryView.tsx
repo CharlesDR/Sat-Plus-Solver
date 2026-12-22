@@ -2,7 +2,13 @@
  * One factory's view (M6): its controls and its plan. The full planner opens
  * it from the world; simple mode (A72) shows only this, for its one factory.
  */
-import { groupAreas, recipeNodeId, type FactoryGraph, type LayoutEngine } from '@sps/graph';
+import {
+  autoCollapsed,
+  groupAreas,
+  recipeNodeId,
+  type FactoryGraph,
+  type LayoutEngine,
+} from '@sps/graph';
 import { allocateRemaining, extractFactory, type FactoryAreas } from '@sps/world';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useStore } from 'zustand';
@@ -15,7 +21,7 @@ import { limitsLabel, rawResourcesOf } from '../controls/resourceLimits';
 import { RecipeToggles } from '../controls/RecipeToggles';
 import { SettingsPanel } from '../controls/SettingsPanel';
 import { TargetsEditor } from '../controls/TargetsEditor';
-import { areaCatalog, areaChoices, autoCollapsed, planKey } from '../flowchart/areas';
+import { areaCatalog, areaChoices, planKey } from '../flowchart/areas';
 import { Flowchart, type AreaControls } from '../flowchart/Flowchart';
 import { downloadText, modelerFileName, ShareControls } from '../persistence/ShareControls';
 import type { Selection } from '../selection';

@@ -11,7 +11,7 @@ import { NEWEST_VERSION } from './solver/versions';
 import { createWorldStore } from './store';
 import { HelpTip } from './ui/HelpTip';
 import { applyTheme, readTheme } from './ui/prefs';
-import './styles.css';
+import './styles/index.css';
 
 // The saved theme applies before the first paint.
 applyTheme(readTheme());

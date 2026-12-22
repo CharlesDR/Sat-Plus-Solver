@@ -1,0 +1,171 @@
+/*
+ * Design tokens. Light is the default; dark applies with the browser's dark
+ * scheme unless the theme switch forces light, or always when it forces dark.
+ * Every text colour keeps WCAG AA contrast on the surfaces it sits on (the
+ * axe e2e test checks both themes).
+ */
+:root {
+  color-scheme: light;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  /* Behind part and machine icons: none in light, a light chip in dark (B12). */
+  --icon-backdrop: transparent;
+  --surface-2: #f0f2f5;
+  --fg: #16181d;
+  --muted: #555c68;
+  --line: #e1e4e9;
+  --line-strong: #c4cad3;
+  --accent: #2459d6;
+  --accent-fg: #ffffff;
+  --accent-soft: #e8eefc;
+  --error: #b42318;
+  --error-soft: #fdecea;
+  --warn: #8a5a00;
+  --warn-soft: #fdf3dc;
+  --ok: #166c3b;
+  --ok-soft: #e4f5ea;
+  --manual: #b45309;
+  --manual-bg: #fff7ed;
+  --manual-fg: #ffffff;
+  /* Flowchart box fills by kind, under white text (A93). */
+  --flow-recipe: #df691a;
+  --flow-resource: #4e5d6c;
+  --flow-import: #3f51b5;
+  --flow-target: #2e7d32;
+  --flow-byproduct: #6d4c41;
+  --flow-sub-factory: #00838f;
+  --flow-missing: #c62828;
+  --flow-area: #5b6b8c;
+  --flow-node-fg: #ffffff;
+  /* Flowchart line colours by form, and the multi-stage input mark (A47, A48). */
+  --form-solid: #6b7280;
+  --form-fluid: #0e8aa0;
+  --form-gas: #8b5cf6;
+  --flow-multi: #c0267f;
+  /* Flowchart area frame tints, cycled in production order (A64). */
+  --area-0: #2459d6;
+  --area-1: #0e8aa0;
+  --area-2: #1a7f45;
+  --area-3: #b7791f;
+  --area-4: #8b5cf6;
+  --area-5: #c0267f;
+  --area-fill: 5%;
+  --area-head: 13%;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 8%);
+  --shadow-md: 0 4px 8px -2px rgb(16 24 40 / 10%), 0 2px 4px -2px rgb(16 24 40 / 6%);
+  --shadow-lg: 0 16px 32px -8px rgb(16 24 40 / 22%), 0 4px 8px -4px rgb(16 24 40 / 10%);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+  --topbar-h: 56px;
+  /* UV-8: anything scrolled into view stops below the sticky top bar. */
+  scroll-padding-top: calc(var(--topbar-h) + 8px);
+  font-family:
+    Inter,
+    'Segoe UI Variable',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    Roboto,
+    sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0e1014;
+    --surface: #171a20;
+    --icon-backdrop: #c9ced8;
+    --surface-2: #1f232b;
+    --fg: #e8eaee;
+    --muted: #a3abb8;
+    --line: #2a2f38;
+    --line-strong: #3d4450;
+    --accent: #7ea6ff;
+    --accent-fg: #0e1014;
+    --accent-soft: #1e2a45;
+    --error: #ff8a80;
+    --error-soft: #3a1c1c;
+    --warn: #f0c060;
+    --warn-soft: #382c12;
+    --ok: #6fd39a;
+    --ok-soft: #163322;
+    --manual: #f59e0b;
+    --manual-bg: #2b1d0e;
+    --manual-fg: #0e1014;
+    /* Flowchart box fills by kind, under white text (A93). */
+    --flow-recipe: #c25a14;
+    --flow-resource: #46525f;
+    --flow-import: #3949a0;
+    --flow-target: #2a6e2e;
+    --flow-byproduct: #5d4037;
+    --flow-sub-factory: #00727d;
+    --flow-missing: #b02525;
+    --flow-area: #4f5d7a;
+    --flow-node-fg: #ffffff;
+    --form-solid: #9aa3b0;
+    --form-fluid: #4cc9dc;
+    --form-gas: #b79cff;
+    --flow-multi: #f472b6;
+    --area-0: #7ea6ff;
+    --area-1: #4cc9dc;
+    --area-2: #6fd39a;
+    --area-3: #f0c060;
+    --area-4: #b79cff;
+    --area-5: #f472b6;
+    --area-fill: 7%;
+    --area-head: 18%;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+    --shadow-md: 0 4px 10px -2px rgb(0 0 0 / 50%);
+    --shadow-lg: 0 16px 36px -8px rgb(0 0 0 / 70%);
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e1014;
+  --surface: #171a20;
+  --icon-backdrop: #c9ced8;
+  --surface-2: #1f232b;
+  --fg: #e8eaee;
+  --muted: #a3abb8;
+  --line: #2a2f38;
+  --line-strong: #3d4450;
+  --accent: #7ea6ff;
+  --accent-fg: #0e1014;
+  --accent-soft: #1e2a45;
+  --error: #ff8a80;
+  --error-soft: #3a1c1c;
+  --warn: #f0c060;
+  --warn-soft: #382c12;
+  --ok: #6fd39a;
+  --ok-soft: #163322;
+  --manual: #f59e0b;
+  --manual-bg: #2b1d0e;
+  --manual-fg: #0e1014;
+  /* Flowchart box fills by kind, under white text (A93). */
+  --flow-recipe: #c25a14;
+  --flow-resource: #46525f;
+  --flow-import: #3949a0;
+  --flow-target: #2a6e2e;
+  --flow-byproduct: #5d4037;
+  --flow-sub-factory: #00727d;
+  --flow-missing: #b02525;
+  --flow-area: #4f5d7a;
+  --flow-node-fg: #ffffff;
+  --form-solid: #9aa3b0;
+  --form-fluid: #4cc9dc;
+  --form-gas: #b79cff;
+  --flow-multi: #f472b6;
+  --area-0: #7ea6ff;
+  --area-1: #4cc9dc;
+  --area-2: #6fd39a;
+  --area-3: #f0c060;
+  --area-4: #b79cff;
+  --area-5: #f472b6;
+  --area-fill: 7%;
+  --area-head: 18%;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-md: 0 4px 10px -2px rgb(0 0 0 / 50%);
+  --shadow-lg: 0 16px 36px -8px rgb(0 0 0 / 70%);
+}

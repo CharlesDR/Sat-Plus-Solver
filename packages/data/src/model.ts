@@ -14,6 +14,8 @@ export type ItemForm = 'solid' | 'fluid' | 'power' | 'virtual';
 export interface Item {
   id: string;
   name: string;
+  /** The name in game_data.json, when this mod version shows another (A114). */
+  datasetName?: string;
   form: ItemForm;
   sinkPoints: number;
   tier: string;
@@ -83,6 +85,8 @@ export interface MinerRoute {
 export interface Recipe {
   id: string;
   name: string;
+  /** The name in game_data.json, when this mod version shows another (A114). */
+  datasetName?: string;
   machine: string; // machine id
   kind: RecipeKind;
   alternate: boolean;
@@ -156,7 +160,7 @@ export interface BeltCapacity {
 
 export interface ModelMeta {
   schemaVersion: number;
-  /** Hash of every input file; saves carry it to detect dataset changes. */
+  /** Hash of the model apart from its areas (A28); saves carry it to detect data changes. */
   dataHash: string;
   minerMk: number;
 }

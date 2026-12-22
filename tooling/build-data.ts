@@ -4,7 +4,7 @@
  * (A111), then writes data/generated/<version>/{model.json,report.md}.
  * Exits non-zero on any validation error, so CI fails on bad data.
  */
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compareModVersions } from '@sps/data';
@@ -27,11 +27,18 @@ export function modVersions(root = ROOT): string[] {
     .sort(compareModVersions);
 }
 
-/** One mod version's pipeline inputs: its own game data plus the shared data files. */
+/** One mod version's pipeline inputs: its own folder (A114) plus the shared data files. */
 export function readInputs(version = PINNED_VERSION, root = ROOT) {
   const read = (p: string) => readFileSync(join(root, p), 'utf8');
+  /** A file the version's folder may leave out. */
+  const optional = (key: 'corrections' | 'inGameChecks', file: string) => {
+    const path = `mod-versions/${version}/${file}`;
+    return existsSync(join(root, path)) ? { [key]: read(path) } : {};
+  };
   return {
     gameData: read(`mod-versions/${version}/game_data.json`),
+    ...optional('corrections', 'corrections.json'),
+    ...optional('inGameChecks', 'in-game-checks.json'),
     nodesCsv: read('data/nodes.csv'),
     minerModel: read('data/miner-model.json'),
     overrides: read('data/overrides.json'),

@@ -2,21 +2,20 @@
 
 A client-side, two-layer production planner for the Satisfactory Plus (SF+) mod. The outer layer is a world of factories joined by links; inside each factory is an LP/MILP solver with satisfactory-tools parity.
 
-**Read first:** the "Current state" section at the top of `docs/ARCHITECTURE.md`, then only the sections the task touches, and `docs/PLAN.md` (status and open backlog). Finished milestones and resolved assumptions are in `docs/archive/`; read them only when a task needs the history. They are the source of truth. If code and docs disagree, stop and ask; don't silently pick one.
+**Read first:** the "Current state" section at the top of `docs/ARCHITECTURE.md`, then only the sections the task touches, and `docs/PLAN.md` (status and open backlog). `docs/DECISIONS.md` has one line per `A#`/`R#` tag; look tags up there. Finished milestones and the decisions' full text are in `docs/archive/`; read them only when a task needs the history. They are the source of truth. If code and docs disagree, stop and ask; don't silently pick one.
 
 ## Working rules
 
-- **One milestone at a time, in PLAN order.** A milestone is done only when every acceptance criterion in its plan (`docs/PLAN.md`, `docs/archive/PLAN.md`, or the batch's build plan) passes. Don't start the next one before then.
-- **Stop at the review checkpoints** (after M1, M3, M5) and wait for the user.
-- **Change the design in the docs first.** If implementation shows the design is wrong, propose the change to `ARCHITECTURE.md`/`PLAN.md` and get approval before diverging. Record new assumptions in ARCHITECTURE §10 with the next `A#`/`R#` id.
+- **Build only what the user released, one item at a time, in the agreed order.** An item is done only when everything its to-do entry or build plan asks for passes. Don't start the next one before then.
+- **Change the design in the docs first.** If implementation shows the design is wrong, propose the change to `ARCHITECTURE.md`/`PLAN.md` and get approval before diverging. Write the rule in the ARCHITECTURE section it changes, and its one line in `docs/DECISIONS.md` with the next `A#`/`R#` id; what is still open also gets a row in ARCHITECTURE §10.
 - **Never weaken a test to make it pass.** That means no loosening tolerances, deleting cases, skipping or `.only`-ing tests, or editing golden fixtures to match new output. A golden fixture changes only with the user's explicit approval, and the commit must say why.
-- Before each commit: `pnpm lint && pnpm typecheck && pnpm test` (and `pnpm build:data` when anything under `packages/data` or `data/` changed). Planned commands; created in M0.
+- Before each commit: `pnpm lint && pnpm typecheck && pnpm test` (and `pnpm build:data` when anything under `packages/data` or `data/` changed).
 
 ## Non-negotiables
 
 ### Data
 
-- **`mod-versions/<version>/game_data.json` (one per SF+ mod version, A111), `data.schema.json` and `Nodecount Sat Plus.xlsx` are read-only.** Fixes go in `data/overrides.json`, `data/miner-model.json` or `data/nodes.csv`, each with a comment or report entry explaining why.
+- **`mod-versions/<version>/game_data.json` (one per SF+ mod version, A111), `data.schema.json` and `Nodecount Sat Plus.xlsx` are read-only.** A fix for one mod version goes in its `corrections.json` (A114); fixes for every version go in `data/overrides.json`, `data/miner-model.json` or `data/nodes.csv`, each with a comment or report entry explaining why.
 - Parse every `Amount`/`BatchTime` as an **exact rational** (supports `"3"`, `"7.5"`, `"1/3"`, `"1 1/3"`). Convert to float once, at the end of normalization.
 - Validation errors **fail the build**. Never downgrade an error to a warning to get past it.
 - Miner rates come only from the formula in ARCHITECTURE §2.3, using the parameters in `data/miner-model.json`. No hard-coded rate numbers in code.
@@ -52,4 +51,4 @@ A client-side, two-layer production planner for the Satisfactory Plus (SF+) mod.
 
 - TypeScript strict; no `any` without an explanatory comment. Prefer plain data plus functions over classes in `solver`/`world`.
 - Tests sit next to code (`*.test.ts`). Property tests use fast-check with a fixed seed in CI. Golden fixtures live in `fixtures/golden/`.
-- Write commit messages in the imperative, one milestone step per commit where practical. Don't put model names in commits, code or docs.
+- Write commit messages in the imperative, one step per commit where practical. Don't put model names in commits, code or docs.

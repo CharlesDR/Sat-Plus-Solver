@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Model } from '@sps/data';
 import {
+  autoCollapsed,
   factoryGraph,
   groupAreas,
   layoutFactoryGraph,
@@ -24,6 +25,7 @@ import { createHighsBackend, createSolver, type SolveRequest } from '@sps/solver
 import { createWorld, factorySolveRequest } from '@sps/world';
 import ELK from 'elkjs/lib/elk.bundled.js';
 import { ROOT, runPipeline } from './build-data';
+import { factoryNamed, playedWorld } from './played-world';
 
 /**
  * The plans every layout change is measured on: two everyday plans with the
@@ -47,20 +49,31 @@ const warpDrive = (): SolveRequest => ({
   recipes: { alternates: true },
   minBranch: 0,
 });
-export const SCORE_PLANS: Record<string, (model: Model) => SolveRequest> = {
-  'plastic-20': appDefaults('plastic', 20),
-  'reinforced-iron-plate-5': appDefaults('reinforced-iron-plate', 5),
-  'ballistic-warp-drive-1': warpDrive,
-  // The same plans drawn in part-type areas (A63); the plain ones above are
-  // drawn with grouping off.
-  'plastic-20-areas': appDefaults('plastic', 20),
-  'ballistic-warp-drive-1-areas': warpDrive,
-  // And in pinch-point areas (A87), as the app draws them by default.
-  'plastic-20-pinch': appDefaults('plastic', 20),
-  'ballistic-warp-drive-1-pinch': warpDrive,
+/** The biggest factory of Charles's save (AR-5), with its own settings: 4-4, alternates, no fluid modules. */
+const ph2DepotA = (model: Model): SolveRequest => {
+  const world = playedWorld();
+  return factorySolveRequest(world, model, factoryNamed(world, 'Ph2DepotA').id);
 };
-const grouped = (name: string) => name.endsWith('-areas') || name.endsWith('-pinch');
-const by = (name: string) => (name.endsWith('-areas') ? 'parts' : 'pinch');
+
+export interface ScorePlan {
+  request: (model: Model) => SolveRequest;
+  /** Drawn in part-type (A63) or pinch-point (A87) areas; missing = grouping off. */
+  by?: 'parts' | 'pinch';
+  /** Big areas collapsed, as the app opens a plan of this size (A89). */
+  collapsed?: true;
+}
+export const SCORE_PLANS: Record<string, ScorePlan> = {
+  'plastic-20': { request: appDefaults('plastic', 20) },
+  'reinforced-iron-plate-5': { request: appDefaults('reinforced-iron-plate', 5) },
+  'ballistic-warp-drive-1': { request: warpDrive },
+  'plastic-20-areas': { request: appDefaults('plastic', 20), by: 'parts' },
+  'ballistic-warp-drive-1-areas': { request: warpDrive, by: 'parts' },
+  // Pinch-point areas (A87) are the app's default, and the last two are drawn as it opens them.
+  'plastic-20-pinch': { request: appDefaults('plastic', 20), by: 'pinch' },
+  'ballistic-warp-drive-1-pinch': { request: warpDrive, by: 'pinch' },
+  'ballistic-warp-drive-1-opened': { request: warpDrive, by: 'pinch', collapsed: true },
+  'ph2depota-opened': { request: ph2DepotA, by: 'pinch', collapsed: true },
+};
 
 /** The data build's areas (A63), as the app reads them. */
 export function areaCatalog(model: Model): AreaCatalog | undefined {
@@ -97,12 +110,17 @@ export async function scorePlans(
   const labels: GraphLabels = { item: (id) => item.get(id), machine: (id) => machine.get(id) };
   const solver = createSolver(model, createHighsBackend());
   const out: Record<string, LayoutScore & { nodes: number }> = {};
-  for (const [name, request] of Object.entries(SCORE_PLANS)) {
+  for (const [name, { request, by, collapsed }] of Object.entries(SCORE_PLANS)) {
     const result = await solver.solve(request(model));
     if (result.status !== 'ok') throw new Error(`${name} did not solve: ${result.status}`);
     const flat = factoryGraph(result, labels);
-    const graph = grouped(name) ? groupAreas(flat, areaCatalog(model), { by: by(name) }) : flat;
-    if (grouped(name) && !graph.areas) throw new Error(`${name} is not drawn in areas`);
+    const group = (shut?: ReadonlySet<string>) =>
+      by ? groupAreas(flat, areaCatalog(model), { by }, shut) : flat;
+    const whole = group();
+    if (by && !whole.areas) throw new Error(`${name} is not drawn in areas`);
+    const shut = collapsed ? autoCollapsed(whole) : undefined;
+    if (shut?.size === 0) throw new Error(`${name} opens with no area collapsed`);
+    const graph = shut ? group(shut) : whole;
     const layout = await layoutFactoryGraph(graph, new ELK(), {
       iconSize: ICON_SIZE,
       labelIconSize: LABEL_ICON_SIZE,

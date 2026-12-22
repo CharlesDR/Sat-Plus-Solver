@@ -57,6 +57,8 @@ export const NOISE = 1e-6;
 export const CONVERSION_TIDY_WEIGHT = 1e-3;
 /** Default time limit of a MILP stage, in seconds (§3.4). */
 export const MILP_TIME_LIMIT_SECONDS = 5;
+/** What a MILP stage's costs are multiplied by, to keep them far above HiGHS's tolerances (A112). */
+export const MILP_SCALE = 1e4;
 /** Elastic slack below this is solver noise, not a relaxation. */
 export const SLACK_TOL = 1e-9;
 

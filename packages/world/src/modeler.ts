@@ -253,7 +253,11 @@ export type NodeRole =
 
 const stripped = (s: string) => s.trim();
 
-/** Recipe and item lookups by Modeler name; Modeler ships our dataset, so names match one to one (A37). */
+/**
+ * Recipe and item lookups by Modeler name. Modeler ships our dataset, so its
+ * names match the dataset's one to one (A37); a name a mod version shows
+ * instead (A114) is read as well, and never written.
+ */
 export interface ModelerNames {
   recipes: Map<string, Recipe[]>;
   recipeById: Map<string, Recipe>;
@@ -261,18 +265,23 @@ export interface ModelerNames {
   itemNames: Map<string, string>;
 }
 
+const modelerNamesOf = (x: { name: string; datasetName?: string }) =>
+  x.datasetName === undefined ? [x.name] : [x.datasetName, x.name];
+
 function modelerNames(model: Pick<Model, 'recipes' | 'items'>): ModelerNames {
   const recipes = new Map<string, Recipe[]>();
   for (const r of [...model.recipes].sort((a, b) => (a.id < b.id ? -1 : 1))) {
-    const list = recipes.get(r.name);
-    if (list) list.push(r);
-    else recipes.set(r.name, [r]);
+    for (const name of modelerNamesOf(r)) {
+      const list = recipes.get(name);
+      if (list) list.push(r);
+      else recipes.set(name, [r]);
+    }
   }
   return {
     recipes,
     recipeById: new Map(model.recipes.map((r) => [r.id, r])),
-    items: new Map(model.items.map((i) => [i.name, i.id])),
-    itemNames: new Map(model.items.map((i) => [i.id, i.name])),
+    items: new Map(model.items.flatMap((i) => modelerNamesOf(i).map((name) => [name, i.id]))),
+    itemNames: new Map(model.items.map((i) => [i.id, i.datasetName ?? i.name])),
   };
 }
 
@@ -877,7 +886,7 @@ export function writeModeler(
     for (const n of sheet.nodes) {
       if (n.kind !== 'recipe') continue;
       const r = names.recipeById.get(n.recipe);
-      const modelerName = r && r.source === 'dataset' ? r.name : undefined;
+      const modelerName = r && r.source === 'dataset' ? (r.datasetName ?? r.name) : undefined;
       const sps = { recipe: n.recipe, machines: countText(n.machines) };
       const at = { X: Math.round(n.x), Y: Math.round(n.y), Parent: parent };
       const mined = r?.extracts?.item ?? r?.outputs[0]?.item ?? n.recipe;

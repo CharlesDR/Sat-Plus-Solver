@@ -189,6 +189,83 @@ export const ScarcityUsageConfig = z.object({
 });
 export type ScarcityUsageConfig = z.infer<typeof ScarcityUsageConfig>;
 
+/**
+ * mod-versions/<version>/corrections.json (A114): what one mod version's
+ * game_data.json gets wrong. Optional; each entry changes something and says why.
+ */
+export const CorrectionsConfig = z.strictObject({
+  /** By part name in game_data.json. */
+  parts: z
+    .record(
+      z.string(),
+      z.strictObject({
+        sinkPoints: z.number().int().min(0).optional(),
+        /** The part's name in this version. Ids and Modeler files keep the dataset's name. */
+        shownAs: z.string().min(1).optional(),
+        reason: z.string().min(1),
+      }),
+    )
+    .default({}),
+  /** By recipe name in game_data.json. */
+  recipes: z
+    .record(
+      z.string(),
+      z.strictObject({
+        /** Per-batch amounts by part, signed as in game_data.json. */
+        amounts: z.record(z.string(), RationalString),
+        reason: z.string().min(1),
+      }),
+    )
+    .default({}),
+  /** Milestone tiers (A115). `overrides.json` `recipeTiers` holds the ones Charles chose for every version. */
+  recipeTiers: z
+    .array(
+      z.strictObject({
+        tier: z.string().regex(/^\d+-\d+$/),
+        recipes: z.array(z.string()).min(1),
+        reason: z.string().min(1),
+      }),
+    )
+    .default([]),
+  /** By machine name in game_data.json: MW drawn, negative = generated (A115). */
+  machinePower: z
+    .record(z.string(), z.strictObject({ powerMW: z.number().finite(), reason: z.string().min(1) }))
+    .default({}),
+  /**
+   * What each building costs (A115), by machine name, or by the part of a
+   * machine that a zero amount labels in its dataset cost ("Modular Miner
+   * Smelter Module"); it then holds for every machine with that part.
+   */
+  buildCosts: z
+    .strictObject({
+      costs: z.record(z.string(), z.record(z.string(), z.number().int().positive())),
+      reason: z.string().min(1),
+    })
+    .optional(),
+});
+export type CorrectionsConfig = z.infer<typeof CorrectionsConfig>;
+
+/**
+ * mod-versions/<version>/in-game-checks.json (AR-4): what was read in game on
+ * one mod version. Optional; the build fails where the model says otherwise.
+ */
+export const InGameChecksConfig = z.strictObject({
+  checks: z.array(
+    z
+      .strictObject({
+        /** Recipe name in game_data.json. */
+        recipe: z.string(),
+        checked: z.iso.date(),
+        /** Rates per minute at 100% clock by part, negative = used. */
+        perMin: z.record(z.string(), z.number()).optional(),
+        batchSeconds: z.number().positive().optional(),
+        machine: z.string().optional(),
+      })
+      .refine((c) => c.perMin ?? c.batchSeconds ?? c.machine, 'checks nothing'),
+  ),
+});
+export type InGameChecksConfig = z.infer<typeof InGameChecksConfig>;
+
 /** Drops `$`-prefixed documentation keys before schema validation. */
 export function stripComments(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(stripComments);

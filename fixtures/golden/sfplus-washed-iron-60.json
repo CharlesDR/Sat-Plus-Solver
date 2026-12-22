@@ -1,0 +1,43 @@
+{
+  "name": "sfplus-washed-iron-60",
+  "modVersion": "2026.4.651",
+  "description": "Washed Iron on 2026.4.651 (AR-4). In game (Charles 2026-11-05): 40 Siterite Ore + 40 Water in, 60 Crushed Iron + 20 Tailings Slurry out per Wet Washer; the wiki export says 40 slurry.",
+  "model": "sfplus",
+  "request": {
+    "targets": [
+      {
+        "item": "crushed-iron",
+        "rate": 60
+      }
+    ],
+    "imports": [
+      {
+        "item": "siterite-ore",
+        "cap": null
+      },
+      {
+        "item": "water",
+        "cap": null
+      }
+    ]
+  },
+  "expected": {
+    "status": "ok",
+    "recipes": {
+      "washed-iron": 1
+    },
+    "imports": {
+      "siterite-ore": 40,
+      "water": 40
+    },
+    "surplus": {
+      "tailings-slurry": 20
+    },
+    "objectiveValue": 0,
+    "power": {
+      "consumptionMW": 7.5,
+      "generationMW": 0,
+      "netMW": 7.5
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import type { Model } from '@sps/data';
-import { createHighsBackend, solve } from '@sps/solver';
+import { createHighsBackend, solve, type LpBackend } from '@sps/solver';
+import { createWorld, factorySolveRequest } from '@sps/world';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { runPipeline } from './build-data';
 import { loadVanillaMini } from './golden';
@@ -348,6 +349,49 @@ describe('full SF+ model', () => {
     expect(text).toMatch(/Heater.*\s1\.0\s+1\s+20\.0%\s/);
     expect(r.surplus.find((s) => s.item === 'steam')).toBeUndefined();
   });
+
+  // HiGHS used to call these optimal at 1.2 to 143 times the best plan's cost.
+  test.each([
+    ['motor', 5, false],
+    ['steel-beam', 15, false],
+    ['stator', 5, false],
+    ['steel-pipe', 5, false],
+    ['heavy-modular-frame', 2, false],
+    ['circuit-board', 5, false],
+    ['battery', 20, true],
+    ['modular-frame', 5, true],
+  ])(
+    '%s at %d/min (whole machines: %s) costs what a far tighter MILP finds (A112)',
+    async (item, rate, wholeMachines) => {
+      const world = createWorld();
+      world.factories[0]!.request.targets = [{ item, rate }];
+      // The first solve alone: no pass may trade cost for a simpler plan.
+      const request = {
+        ...factorySolveRequest(world, model, world.factories[0]!.id),
+        wholeMachines,
+        simplicity: false,
+        farmCap: 0,
+        minBranch: 0,
+        minFlow: 0,
+      };
+      const highs = createHighsBackend();
+      const tight: LpBackend = {
+        solve: (lp, options) =>
+          highs.solve(
+            lp,
+            lp.variables.some((v) => v.integer)
+              ? { ...options, mipFeasibilityTolerance: 1e-8 }
+              : options,
+          ),
+      };
+      const plan = await solve(model, request, highs);
+      const exact = await solve(model, request, tight);
+      expect(plan.status).toBe('ok');
+      expect(plan.diagnostics.map((d) => d.code)).not.toContain('time-limit');
+      // Both stop within HiGHS's relative MIP gap of 1e-4.
+      expect(plan.objectiveValue! / exact.objectiveValue!).toBeLessThan(1 + 2e-4);
+    },
+  );
 
   test('the plan lists machines and materials to build (TI-1)', async () => {
     const r = await solve(

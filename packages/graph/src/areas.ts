@@ -341,3 +341,27 @@ function reallocate(
   edges.sort((a, b) => cmp(a.id, b.id));
   return { ...graph, edges };
 }
+
+/** Auto-collapse (A89): a plan with more recipe boxes than this opens with big areas collapsed. */
+export const AUTO_COLLAPSE_NODES = 40;
+/** Auto-collapse (A89): areas with at least this many recipe boxes collapse. */
+export const AUTO_COLLAPSE_AREA = 10;
+
+/**
+ * The areas to collapse when a new plan arrives (A89): with more than
+ * `AUTO_COLLAPSE_NODES` recipe boxes, every area of `AUTO_COLLAPSE_AREA` or
+ * more, except the one holding the targets. `grouped` is the plan grouped
+ * with nothing collapsed.
+ */
+export function autoCollapsed(grouped: FactoryGraph): Set<string> {
+  const out = new Set<string>();
+  if (!grouped.areas) return out;
+  const boxes = grouped.nodes.filter(isBox);
+  if (boxes.length <= AUTO_COLLAPSE_NODES) return out;
+  const targets = new Set(grouped.nodes.filter((n) => n.kind === 'target').map((n) => n.area));
+  for (const a of grouped.areas) {
+    if (targets.has(a.id)) continue;
+    if (boxes.filter((n) => n.area === a.id).length >= AUTO_COLLAPSE_AREA) out.add(a.id);
+  }
+  return out;
+}

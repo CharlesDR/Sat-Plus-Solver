@@ -225,6 +225,56 @@ export function renderReport(result: BuildResult, extra: ReportSection[] = []): 
       );
     }
 
+    const c = details.corrections;
+    const corrected: string[][] = [
+      ...Object.entries(c.recipes).map(([k, v]) => [
+        `${k}: ${Object.entries(v.amounts)
+          .map(([part, amount]) => `${part} ${amount}`)
+          .join(', ')} per batch`,
+        v.reason,
+      ]),
+      ...Object.entries(c.parts).map(([k, v]) => [
+        [
+          ...(v.sinkPoints === undefined ? [] : [`${k}: ${v.sinkPoints} sink points`]),
+          ...(v.shownAs === undefined ? [] : [`${k}: shown as ${v.shownAs}`]),
+        ].join(', '),
+        v.reason,
+      ]),
+      ...c.recipeTiers.map((t) => [`Tier ${t.tier}: ${t.recipes.join(', ')}`, t.reason]),
+      ...Object.entries(c.machinePower).map(([k, v]) => [`${k}: ${v.powerMW} MW`, v.reason]),
+      ...Object.entries(c.buildCosts?.costs ?? {}).map(([k, cost]) => [
+        `${k} costs ${Object.entries(cost)
+          .map(([part, n]) => `${part} ${n}`)
+          .join(', ')}`,
+        c.buildCosts!.reason,
+      ]),
+    ];
+    s.push(
+      '',
+      '## Corrections to this version’s game data (corrections.json, A114, A115)',
+      '',
+      corrected.length ? table(['Correction', 'Reason'], corrected) : '_None._',
+    );
+
+    const checks = details.inGameChecks.checks;
+    s.push('', '## Checked in game on this version (in-game-checks.json)', '');
+    s.push(
+      checks.length
+        ? table(
+            ['Recipe', 'What', 'Checked'],
+            checks.map((x) => [
+              x.recipe,
+              [
+                ...Object.entries(x.perMin ?? {}).map(([part, rate]) => `${part} ${rate}/min`),
+                ...(x.batchSeconds === undefined ? [] : [`${x.batchSeconds} s batch`]),
+                ...(x.machine === undefined ? [] : [x.machine]),
+              ].join(', '),
+              x.checked,
+            ]),
+          )
+        : '_Nothing yet._',
+    );
+
     const o = details.overrides;
     const applied: string[][] = [
       ...Object.entries(o.markAsFluid).map(([k, v]) => ['Mark as fluid', k, v]),

@@ -168,3 +168,28 @@ Packaged Air, Packaged Algal Mass, Packaged Chlorine Gas, Packaged Energized Slu
 - Wheat (fertilized) (Farming Platform (Crop Plot / Fluid)): in game "Fertilized Wheat"
 - Wire (Constructor): in game "Copper Wire"
 - Zinc Plates (Constructor): in game "Zinc Plate"
+
+## Fields copied from the older dataset
+
+Building power and costs, unlocks and miner rows are copied from the base dataset, then checked against the mod files by `tooling/mod-extract/fields.py` (A115).
+
+| Field                       | Compared | Differ from the dataset | Corrected | Still differ | Not in the files |
+| --------------------------- | -------- | ----------------------- | --------- | ------------ | ---------------- |
+| Building power (MW)         | 45       | 13                      | 13        | 0            | 29               |
+| Build costs                 | 67       | 38                      | 38        | 0            | 3                |
+| Recipe tiers (major)        | 320      | 56                      | 56        | 0            | 0                |
+| Alternate unlocks           | 126      | 0                       | 0         | 0            | 1                |
+| Miner rows                  | 145      | 0                       | 0         | 0            | 0                |
+| Filtrator and turbine rates | 15       | 2                       | 2         | 0            | 0                |
+
+Tiers Charles kept (A83) are left out: AI Limiter, Crushed Tin, Distilled Silica, Magnetic Field Generator, Reanimated SAM.
+
+Fuel-Powered Generator has no milestone: only the hard drive "Alternate: Fuel Generator" unlocks it. The planner keeps the dataset's tier.
+
+Another 44 recipes have the right tier but a different milestone number inside it. Max tier picks whole tiers, so they stay as they are.
+
+Building power (MW), not in the files: Alien Power Augmenter, Assembler, Biomass Burner, Blender, Constructor, FICSMAS Gift Tree, Flue Gas Stack (MP), Foundry, Manufacturer, Nuclear Heater Mk.1 (MP), Nuclear Heater Mk.2 (MP), Oil Extractor, Refinery, Resource Well Extractor, Slug Hatchery, Smelter, Solid Biomass Heater Mk.1 (MP), Solid Biomass Heater Mk.2 (MP), Solid Fuel Heater Mk.1 (MP), Solid Fuel Heater Mk.2 (MP), Solution Heater Mk.1 (MP), Solution Heater Mk.2 (MP), Space Elevator, Steam Stack (MP), Turbine Generator Super HV (MP), Turbine Mk.1 - HV Generator (MP), Turbine Mk.1 - MV Generator (MP), Turbine Mk.2 - HV Generator (MP), Turbine Mk.2 - MV Generator (MP).
+
+Build costs, not in the files: FICSMAS Gift Tree, Nuclear Power Plant, Slug Hatchery.
+
+Alternate unlocks, not in the files: Fastened Frame.

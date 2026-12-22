@@ -70,6 +70,26 @@
       "minGap": 10.2,
       "backEdges": 35,
       "cost": 21052
+    },
+    "ballistic-warp-drive-1-opened": {
+      "nodes": 53,
+      "crossings": 1155,
+      "bends": 789,
+      "edgeLength": 510751.9,
+      "area": 35226352,
+      "minGap": 10.2,
+      "backEdges": 28,
+      "cost": 12961.8
+    },
+    "ph2depota-opened": {
+      "nodes": 54,
+      "crossings": 95,
+      "bends": 237,
+      "edgeLength": 86489.1,
+      "area": 8114634,
+      "minGap": 10.2,
+      "backEdges": 3,
+      "cost": 1285.5
     }
   }
 }

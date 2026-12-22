@@ -3,7 +3,7 @@ import { modVersions, PINNED_VERSION, readInputs, runPipeline } from './build-da
 
 describe('pnpm build:data pipeline', () => {
   test('every mod version ships, the pinned one first (A111)', () => {
-    expect(modVersions()).toEqual([PINNED_VERSION, '2026.4.651']);
+    expect(modVersions()).toEqual([PINNED_VERSION, '2026.4.651', '2026.4.842']);
   });
 
   test.each(modVersions())('%s builds cleanly, including the free-lunch check', async (version) => {
@@ -13,6 +13,26 @@ describe('pnpm build:data pipeline', () => {
     expect(report).toContain('**Status: OK**');
     expect(report).toMatch(/## Free-lunch check\n\nPassed/);
     expect(report).toContain('## Overrides applied');
+  });
+
+  test('data that differs from an in-game check fails the build (AR-4)', async () => {
+    const inputs = readInputs('2026.4.651');
+    const data = JSON.parse(inputs.gameData) as {
+      Recipes: { Name: string; Parts: { Part: string; Amount: string }[] }[];
+    };
+    // The wiki's rate, which 2026.4.651 halved: 8 per batch, 40/min.
+    const washed = data.Recipes.find((r) => r.Name === 'Washed Iron')!;
+    washed.Parts.find((p) => p.Part === 'Tailings Slurry')!.Amount = '8';
+    const { result } = await runPipeline({ ...inputs, gameData: JSON.stringify(data) });
+    expect(result.model).toBeUndefined();
+    expect(result.issues.filter((i) => i.severity === 'error')).toEqual([
+      {
+        severity: 'error',
+        code: 'inGame.differs',
+        message:
+          'Washed Iron: Tailings Slurry per minute is 20 in game (2026-11-05), 40 in the data',
+      },
+    ]);
   });
 
   test('a free-lunch loop fails the build', async () => {

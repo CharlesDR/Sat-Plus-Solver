@@ -83,9 +83,19 @@ test('the flowchart opens with its buttons on screen, and a pick keeps it there 
   for (const name of ['Fullscreen', 'Fit the whole plan'])
     await expect(chart.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
   // Picking a node opens its pop-up and leaves the page where it is.
-  // Water opens in view: the chart opens at its left edge, the ore band (A107).
-  const node = chart.locator('.react-flow__node[data-id="recipe:water"]');
-  await expect(node).toBeInViewport({ ratio: 1 });
+  // The leftmost recipe opens in view: the chart opens at its left edge, the ore band (A107).
+  const left = await chart
+    .locator('.react-flow__node[data-id^="recipe:"]')
+    .evaluateAll(
+      (nodes) =>
+        nodes
+          .map((n) => ({ id: n.getAttribute('data-id')!, x: n.getBoundingClientRect().left }))
+          .sort((a, b) => a.x - b.x)[0]!.id,
+    );
+  const node = chart.locator(`.react-flow__node[data-id="${left}"]`);
+  const recipe = /^[^:]+: ([^,]+)/.exec((await node.getAttribute('aria-label'))!)![1]!;
+  // Whole, up to float rounding of its scaled box (0.9999998).
+  await expect(node).toBeInViewport({ ratio: 0.99999 });
   await node.click();
   await expect(page.locator('.flow-tooltip')).toBeVisible();
   expect(await page.evaluate(() => scrollY)).toBe(0);
@@ -94,7 +104,7 @@ test('the flowchart opens with its buttons on screen, and a pick keeps it there 
   await expect(page.getByRole('button', { name: /use this recipe/ })).toBeVisible();
   await expect(chart.getByRole('button', { name: 'Fullscreen' })).toBeInViewport({ ratio: 1 });
   // Its row is still marked in the Recipes table below.
-  await expect(page.locator('tr.selected')).toContainText('Water');
+  await expect(page.locator('tr.selected')).toContainText(recipe);
 });
 
 test('the area buttons leave the first area title clear (UV-7)', async ({ page }) => {
@@ -157,9 +167,13 @@ test('the Shortfalls radios are spaced and clear of the tab row (UV-9)', async (
   });
   for (const gap of gaps.between) expect(gap).toBeGreaterThanOrEqual(8);
   for (const gap of gaps.text) expect(gap).toBeGreaterThanOrEqual(4);
-  const tabsBottom = (await tabs.boundingBox())!;
-  const groupTop = (await group.boundingBox())!;
-  expect(groupTop.y - (tabsBottom.y + tabsBottom.height)).toBeGreaterThanOrEqual(8);
+  // Polled: the panel slides open (R5), so its first frames sit closer.
+  await expect
+    .poll(async () => {
+      const row = (await tabs.boundingBox())!;
+      return (await group.boundingBox())!.y - (row.y + row.height);
+    })
+    .toBeGreaterThanOrEqual(8);
 });
 
 test('the world canvas keeps its place while the world is laid out (UV-10)', async ({ page }) => {
