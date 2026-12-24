@@ -29,6 +29,7 @@ import {
   type WorldResult,
 } from '@sps/world';
 import { availableVersions, CliError, loadModel } from './solve';
+import { writeAndExit } from './exit';
 
 const USAGE = `Usage: pnpm world solve <world.json | share link | -> [--mod-version <version> | --model <model.json>] [--json | --summary]`;
 
@@ -314,8 +315,5 @@ if (
   fileURLToPath(import.meta.url) === process.argv[1]
 ) {
   const argv = process.argv.slice(2).filter((a, k) => !(k === 0 && a === '--'));
-  const { code, stdout, stderr } = await runWorldCli(argv);
-  process.stdout.write(stdout);
-  process.stderr.write(stderr);
-  process.exit(code);
+  await writeAndExit(await runWorldCli(argv));
 }
