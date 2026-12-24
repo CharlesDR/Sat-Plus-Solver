@@ -187,6 +187,54 @@ describe('HiGHS backend', () => {
     expect(['unbounded', 'infeasible-or-unbounded']).toContain(unbounded.status);
   });
 
+  test('does not call a bounded LP unbounded (BF-6)', async () => {
+    // Cut down from a 2026.4.842 plan with eight uncapped imports. Every cost
+    // and every variable is ≥ 0, so the minimum is bounded, yet HiGHS's
+    // presolve reported it unbounded. Each row: item, demand, then terms.
+    const rows = `
+      caterium-ingot   0   240 cast-caterium-ingot, 40 caterium-ingot, 600 mine-caterium, -15 soft-magnetic-core, -1 surplus
+      crushed-aurovite 0   60 crushed-aurovite, -120 crushed-caterium, -180 crushed-copper-aurovite, 600 mine-crushed
+      crushed-gangue   0   -37.5 cast-steel-ingot, 22.5 crushed-aurovite, 30 crushed-caterium, 16 crushed-copper-aurovite, -30 flue-gas-filtrator, 200 mine-crushed, -11.25 slag-concrete
+      crushed-iron     0   -120 molten-iron, 40 tailings-slurry-filtrator
+      flue-gas         0   30 cast-steel-ingot, -50 flue-gas-filtrator, 20 molten-steel
+      magnitar-billet  0   135 cast-magnitar-billet, -22.5 soft-magnetic-core
+      molten-caterium  0   -80 cast-caterium-ingot, 80 molten-caterium
+      molten-iron      0   60 molten-iron, -40 molten-magnitar, -40 molten-steel
+      molten-magnitar  0   -45 cast-magnitar-billet, 60 molten-magnitar
+      nitrogen-gas     210 60 nitrogen-gas-sulfur
+      sulfur           0   -120 callanite-ore-sulfur, 18 flue-gas-filtrator, -120 nitrogen-gas-sulfur
+      tailings-slurry  0   100 mine-caterium, 5 molten-caterium, 20 molten-magnitar, -40 tailings-slurry-filtrator`
+      .trim()
+      .split('\n')
+      .map((line) => {
+        const [name, rhs, ...rest] = line.trim().split(/\s+/);
+        const terms = rest
+          .join(' ')
+          .split(', ')
+          .map((t) => {
+            const [coef, v] = t.split(' ');
+            return { var: v!, coef: Number(coef) };
+          });
+        return { name: name!, terms, lo: Number(rhs), hi: Number(rhs) };
+      });
+    // The variables in the order the plan's LP had them.
+    const recipes = [...new Set(rows.flatMap((r) => r.terms.map((t) => t.var)))]
+      .filter((v) => v !== 'surplus')
+      .sort();
+    const sol = await backend.solve({
+      sense: 'min',
+      objective: [
+        ...recipes.map((r) => ({ var: r, coef: 1e-9 })),
+        { var: 'mine-caterium', coef: 0.011913868077749253 },
+        { var: 'mine-crushed', coef: 0.011913868077749253 },
+      ],
+      variables: [...recipes, 'surplus'].map((name) => ({ name })),
+      constraints: rows,
+    });
+    expect(sol.status).toBe('optimal');
+    expect(sol.values!.get('nitrogen-gas-sulfur')).toBeCloseTo(3.5, 9);
+  });
+
   test('handles a model with nothing to optimize', async () => {
     const sol = await backend.solve({
       sense: 'min',

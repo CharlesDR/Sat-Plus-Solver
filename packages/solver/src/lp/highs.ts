@@ -54,8 +54,14 @@ export function createHighsBackend(loaderOptions?: HighsLoaderOptions): LpBacken
         let r = solveLp(h, arrays, settings, model);
         // Presolve's postsolve can leave a column just outside its bounds
         // (−1.5e-9 on a 0 lower bound), past the solver's own 1e-9 check.
-        // Solve it again without presolve before handing it on.
-        if (r.rawStatus === 'Optimal' && outOfBounds(r, arrays))
+        // Presolve can also call a bounded LP unbounded at this primal
+        // tolerance (BF-6: a plan with several uncapped imports). Solve
+        // either again without presolve before handing it on.
+        if (
+          r.status === 'unbounded' ||
+          r.status === 'infeasible-or-unbounded' ||
+          (r.rawStatus === 'Optimal' && outOfBounds(r, arrays))
+        )
           r = solveLp(h, arrays, { ...settings, presolve: 'off' }, model);
         return r;
       } catch (e) {
