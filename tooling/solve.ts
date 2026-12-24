@@ -57,6 +57,7 @@ import {
   usageWeights,
 } from '@sps/solver';
 import { generatedDir, modVersions, readInputs, runPipeline } from './build-data';
+import { writeAndExit } from './exit';
 
 const USAGE = `Usage: pnpm solve --target "Item:rate" [--target ...] [--import "Item[:cap]"]
                   [--objective resources,machines,...] [--tolerance <percent>] [--min-branch <machines>] [--min-flow <per-minute>] [--farm-cap <percent>]
@@ -498,8 +499,5 @@ if (
   fileURLToPath(import.meta.url) === process.argv[1]
 ) {
   const argv = process.argv.slice(2).filter((a, k) => !(k === 0 && a === '--'));
-  const { code, stdout, stderr } = await runCli(argv);
-  process.stdout.write(stdout);
-  process.stderr.write(stderr);
-  process.exit(code);
+  await writeAndExit(await runCli(argv));
 }

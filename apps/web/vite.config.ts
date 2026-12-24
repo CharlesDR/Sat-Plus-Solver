@@ -24,15 +24,21 @@ function requireModel(): Plugin {
   };
 }
 
-/** Hash of the layout code (packages/graph), so the layout cache (S3) starts fresh when it changes. */
-function layoutCodeHash(): string {
-  const dir = fileURLToPath(new URL('../../packages/graph/src', import.meta.url));
-  const h = createHash('sha256');
-  for (const f of readdirSync(dir)
+/** Hash of a package's code: its source files, tests left out, in path order. */
+function codeHash(dir: string, extra = ''): string {
+  const root = join(ROOT, dir);
+  const h = createHash('sha256').update(extra);
+  for (const f of readdirSync(root, { recursive: true, encoding: 'utf8' })
     .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
     .sort())
-    h.update(f).update(readFileSync(join(dir, f)));
+    h.update(f).update(readFileSync(join(root, f)));
   return h.digest('hex').slice(0, 12);
+}
+
+/** The HiGHS release the solver runs on, which can change its plans as its code does. */
+function highsVersion(): string {
+  const pkg = join(ROOT, 'packages/solver/node_modules/highs/package.json');
+  return (JSON.parse(readFileSync(pkg, 'utf8')) as { version: string }).version;
 }
 
 /** The build stamp shown in the File menu (R1): short commit SHA, or "local", and UTC date. */
@@ -43,7 +49,9 @@ const build = {
 
 export default defineConfig({
   define: {
-    __LAYOUT_CODE__: JSON.stringify(layoutCodeHash()),
+    // The layout cache (S3) and the saved solver caches (A90) start fresh when their code changes.
+    __LAYOUT_CODE__: JSON.stringify(codeHash('packages/graph/src')),
+    __SOLVER_CODE__: JSON.stringify(codeHash('packages/solver/src', `highs ${highsVersion()}`)),
     __BUILD__: JSON.stringify(build),
   },
   // Relative base so the build works under a GitHub Pages project path.

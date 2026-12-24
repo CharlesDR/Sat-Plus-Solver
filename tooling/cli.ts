@@ -10,6 +10,7 @@
 import { fileURLToPath } from 'node:url';
 import { runCli } from './solve';
 import { runWorldCli } from './world';
+import { writeAndExit } from './exit';
 
 const CLI_USAGE = `Usage: sps solve <pnpm solve options>
        sps world solve <world.json | share link | -> [--json | --summary]`;
@@ -25,8 +26,5 @@ if (
   process.env.SPS_CLI_BUNDLE ||
   (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1])
 ) {
-  const { code, stdout, stderr } = await runSps(process.argv.slice(2));
-  process.stdout.write(stdout);
-  process.stderr.write(stderr);
-  process.exit(code);
+  await writeAndExit(await runSps(process.argv.slice(2)));
 }

@@ -592,7 +592,7 @@ Results come first, with the settings in a sidebar beside them **[A77]**. Under 
 ### 11.6 Workers and caches
 
 - One solver worker serves the open world's mod version and loads only that version's model. It resolves the whole world on each edit, with factory solves memoized, so a factory view shows the factory as solved in the world **[A27]**. Its pool is in §4.3.
-- The newest 100 factory solves and 2,000 import costs are kept in IndexedDB per mod version, for the model's data hash **[A90]**, because costing imports is most of a cold solve. Without storage it starts cold.
+- The newest 100 factory solves and 2,000 import costs are kept in IndexedDB per mod version, for the model's data hash **[A90]**, because costing imports is most of a cold solve. The build also stamps them with a hash of the solver package's code and the HiGHS release, so a solver fix that leaves the data alone starts them fresh. Without storage it starts cold.
 - Flowchart layout runs in a worker of its own. Finished layouts are cached in memory and IndexedDB by a hash of the graph, the number format and the graph package's code.
 - The factory view, quick search and world canvas load lazily. Switches for hidden features are in `apps/web/src/flags.ts`, and hover help in `help.ts`.
 
