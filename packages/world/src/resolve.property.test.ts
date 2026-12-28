@@ -4,7 +4,7 @@
  */
 import type { Model } from '@sps/data';
 import { createHighsBackend, createSolver, type PowerSummary } from '@sps/solver';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import vanillaMini from '../../../fixtures/vanilla-mini/model.json';
 import type { Group, Link, World } from './document';

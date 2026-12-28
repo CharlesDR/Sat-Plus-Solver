@@ -4,7 +4,7 @@
  */
 import { quietText, rateText } from '@sps/graph';
 import { formatQuiet, formatRate } from '@sps/solver';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { expect, test } from 'vitest';
 
 test('the graph rateText and the solver formatRate write every number the same way', () => {

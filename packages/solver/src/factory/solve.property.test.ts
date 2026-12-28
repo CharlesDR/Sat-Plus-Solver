@@ -1,5 +1,5 @@
 import type { Model, Recipe, ResourceNode } from '@sps/data';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import vanillaMini from '../../../../fixtures/vanilla-mini/model.json';
 import { createHighsBackend } from '../lp/highs';
