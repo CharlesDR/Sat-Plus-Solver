@@ -1,5 +1,5 @@
 import type { ItemRate, RecipeUsage } from '@sps/solver';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import { allocate, factoryGraph, type FactoryGraph, type FlowchartInput } from './factory';
 

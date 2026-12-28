@@ -1,6 +1,6 @@
 import type { Model } from '@sps/data';
 import { createHighsBackend, createSolver, OBJECTIVE_IDS } from '@sps/solver';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import vanillaMini from '../../../fixtures/vanilla-mini/model.json';
 import mini from '../../../fixtures/worlds/mini-world.json';
