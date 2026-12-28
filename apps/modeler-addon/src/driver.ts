@@ -31,7 +31,7 @@ import {
 } from './plan';
 import { layoutOutpost, type Connectors } from './layout';
 import { writePlan, type Written } from './write';
-import { addBatch, batchPicks, type BatchPicks } from './batch';
+import { addBatch, batchPicks, chooseParts, type BatchPicks } from './batch';
 import { tidySplurgers } from './cleanup';
 
 interface Request {
@@ -56,9 +56,14 @@ interface Request {
   layout?: 'all' | 'beside';
   /** `picks`: where to write the table; `batch`: where to read it. */
   picks?: string;
-  /** `batch`: the tier, the recipes, and whether parts that can't be scored come too. */
+  /**
+   * `batch`: the tier, the recipes, and whether fluid parts, Packager recipes
+   * and parts that need something from outside the tier come too.
+   */
   tier?: number;
   alts?: boolean;
+  fluids?: boolean;
+  packager?: boolean;
   unscored?: boolean;
   /** `batch`, `cleanup`: take out and add Splurgers (default) or only move nodes. */
   splurgers?: boolean;
@@ -351,9 +356,7 @@ async function tidy(req: Request, save: Save, names: Names): Promise<Response> {
     const picks = JSON.parse(readFileSync(req.picks!, 'utf8')) as BatchPicks;
     const tier = picks.tiers.find((t) => t.tier === req.tier);
     if (!tier) throw new Error(`No parts for T${req.tier} in this recipe data.`);
-    const parts = (req.alts ? tier.alts : tier.basic).filter(
-      (p) => p.scored || req.unscored !== false,
-    );
+    const parts = chooseParts(req.alts ? tier.alts : tier.basic, req);
     added = addBatch(out, req.outpost, parts);
   }
   const t = req.splurgers === false ? { removed: 0, added: 0 } : tidySplurgers(out, req.outpost);

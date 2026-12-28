@@ -67,6 +67,8 @@ final class BatchAction {
                 c.tier = tiers.isEmpty() ? 0 : num(((Map<?, ?>) tiers.get(0)).get("tier"));
             c.alts = Boolean.TRUE.equals(s.get("batchAlts"));
             c.unscored = !Boolean.FALSE.equals(s.get("batchUnscored"));
+            c.fluids = Boolean.TRUE.equals(s.get("batchFluids"));
+            c.packager = Boolean.TRUE.equals(s.get("batchPackager"));
             showBatch(ctx, tiers, c);
         } catch (Exception e) {
             ErrorReport.show("Could not read the open outpost", e);
@@ -78,6 +80,8 @@ final class BatchAction {
         int tier;
         boolean alts;
         boolean unscored;
+        boolean fluids;
+        boolean packager;
 
         void save() {
             try {
@@ -85,6 +89,8 @@ final class BatchAction {
                 s.put("batchTier", tier);
                 s.put("batchAlts", alts);
                 s.put("batchUnscored", unscored);
+                s.put("batchFluids", fluids);
+                s.put("batchPackager", packager);
                 Settings.write(s);
             } catch (IOException ignored) {
                 // The choices are only a convenience; the batch works without them.
@@ -110,7 +116,7 @@ final class BatchAction {
         List<Object> parts = List.of();
         for (Object o : tiers) {
             if (!(o instanceof Map<?, ?> m)) continue;
-            List<Object> ps = list(m.get(c.alts ? "alts" : "basic"));
+            List<Object> ps = choose(list(m.get(c.alts ? "alts" : "basic")), c, true);
             Tier t = new Tier(num(m.get("tier")), ps.size());
             options.add(t);
             if (t.tier() == c.tier) {
@@ -152,6 +158,27 @@ final class BatchAction {
         recipeRow.add(Bridge.label("Recipes"), BorderLayout.WEST);
         recipeRow.add(radio, BorderLayout.CENTER);
         p.add(recipeRow);
+        JPanel include = Bridge.row(new GridLayout(1, 0, 16, 0));
+        JCheckBox fluids = Bridge.checkBox();
+        fluids.setSelected(c.fluids);
+        fluids.addItemListener(e -> {
+            if (fluids.isSelected() == c.fluids) return;
+            c.fluids = fluids.isSelected();
+            redraw(ctx, tiers, c);
+        });
+        JCheckBox packager = Bridge.checkBox();
+        packager.setSelected(c.packager);
+        packager.addItemListener(e -> {
+            if (packager.isSelected() == c.packager) return;
+            c.packager = packager.isSelected();
+            redraw(ctx, tiers, c);
+        });
+        include.add(Bridge.checkRow("Liquids and gases", fluids));
+        include.add(Bridge.checkRow("Packager recipes", packager));
+        JPanel includeRow = Bridge.row(new BorderLayout(12, 0));
+        includeRow.add(Bridge.label("Include"), BorderLayout.WEST);
+        includeRow.add(include, BorderLayout.CENTER);
+        p.add(includeRow);
         p.add(Bridge.label(" "));
 
         int altCount = 0;
@@ -167,10 +194,10 @@ final class BatchAction {
         p.add(table(parts));
         if (unscored > 0) {
             p.add(Bridge.label(" "));
-            warn(p, "* Not scored: by T" + c.tier + " the recipe data can't make " + (unscored == 1 ? "it" : "these") + " from raws.");
+            warn(p, "* Needs something from outside T" + c.tier + ": scored with it brought in, or with the fluid left over.");
             for (Map.Entry<String, List<String>> e : why.entrySet())
                 for (String line : wrap("   " + capital(e.getKey()) + ": ", e.getValue(), 120)) warn(p, line);
-            warn(p, "   Their machines are still added, on the first recipe in order (basic, earlier tier, name). Untick to leave them out:");
+            warn(p, "   Their machines are added like the others. Untick to leave them out:");
             JCheckBox keep = Bridge.checkBox();
             keep.setSelected(c.unscored);
             keep.addItemListener(e -> {
@@ -178,10 +205,10 @@ final class BatchAction {
                 c.unscored = keep.isSelected();
                 redraw(ctx, tiers, c);
             });
-            p.add(Bridge.checkRow("Add parts that can't be scored", keep));
+            p.add(Bridge.checkRow("Add parts that need something from outside the tier", keep));
         }
         p.add(Bridge.label(" "));
-        int adding = parts.size() - (c.unscored ? 0 : unscored);
+        int adding = choose(parts, c, false).size();
         JPanel buttons = Bridge.row(new GridLayout(1, 0, 8, 0));
         JButton add = Bridge.button("Add " + adding + " machine" + (adding == 1 ? "" : "s"));
         add.setEnabled(adding > 0);
@@ -193,6 +220,8 @@ final class BatchAction {
             req.put("tier", c.tier);
             req.put("alts", c.alts);
             req.put("unscored", c.unscored);
+            req.put("fluids", c.fluids);
+            req.put("packager", c.packager);
             run(ctx, req, "Adding " + adding + " machines to " + ctx.title + "...");
         });
         buttons.add(add);
@@ -201,6 +230,29 @@ final class BatchAction {
         buttons.add(close);
         p.add(buttons);
         Bridge.showPopup(p);
+    }
+
+    /**
+     * The parts the batch adds, each on the recipe it shows: fluid parts only when
+     * ticked, and a Packager recipe swapped for the part's best other recipe (or the
+     * part left out) unless ticked. Mirrors chooseParts in src/batch.ts. With
+     * {@code shown}, parts that need something from outside the tier stay, to list.
+     */
+    private static List<Object> choose(List<Object> parts, Choice c, boolean shown) {
+        List<Object> out = new ArrayList<>();
+        for (Object o : parts) {
+            if (!(o instanceof Map<?, ?> m)) continue;
+            if (Boolean.TRUE.equals(m.get("fluid")) && !c.fluids) continue;
+            Map<Object, Object> pick = new LinkedHashMap<>(m);
+            if (Boolean.TRUE.equals(m.get("packager")) && !c.packager) {
+                if (!(m.get("other") instanceof Map<?, ?> other)) continue;
+                pick.remove("why");
+                pick.putAll(other);
+            }
+            if (!shown && !c.unscored && !Boolean.TRUE.equals(pick.get("scored"))) continue;
+            out.add(pick);
+        }
+        return out;
     }
 
     /** Part, machine, recipe: in two or three groups side by side, so a big tier still fits. */
