@@ -24,7 +24,7 @@ What is built today, compared with the Design in [`ARCHITECTURE.md`](ARCHITECTUR
 | §P13 Flowchart and world canvas          | Built | Graph tests, layout score, e2e `flowchart`, `areas`                                                                                                                                                                                                  |
 | §P14 Modeler add-on: purpose and scope   | Built | In Charles's Modeler copy since 2026-12-22; code in `apps/modeler-addon` since PR #93. No automated tests (§T11)                                                                                                                                     |
 | §P15 Optimal Solve                       | Built | Checked 2026-12-24 on the 104 outposts of Charles's save: 95 of 96 written plans matched Modeler exactly. Known limit: see below                                                                                                                     |
-| §P16 Add batch of parts, Clean up layout | Built | Built 2026-12-28 (MA-1, MA-2); not verified in Modeler by Charles yet                                                                                                                                                                                |
+| §P16 Add batch of parts, Clean up layout | Built | Built 2026-12-28 (MA-1, MA-2). Clean-up checked in Modeler on every outpost of two of Charles's saves (all kept every number); batch checked at T0, T3 and T5. Not verified by Charles yet                                                           |
 
 ## Known defects
 
