@@ -22,6 +22,8 @@ describe('package dependency rule', () => {
     ['packages/world/src/x.ts', "import highs from 'highs';\nexport { highs };\n"],
     ['apps/web/src/x.ts', "import highs from 'highs';\nexport { highs };\n"],
     ['apps/web/src/x.ts', "export * from '@sps/data/build';\n"],
+    ['apps/modeler-addon/src/x.ts', "import highs from 'highs';\nexport { highs };\n"],
+    ['apps/modeler-addon/src/x.ts', "export * from '@sps/data/build';\n"],
     ['packages/solver/src/x.ts', "export * from '@sps/data/build';\n"],
   ])('%s rejects: %s', async (file, code) => {
     expect(await restrictedImportErrors(file, code)).not.toHaveLength(0);
@@ -32,6 +34,7 @@ describe('package dependency rule', () => {
     ['packages/world/src/x.ts', "export * from '@sps/solver';\n"],
     ['packages/graph/src/x.ts', "export type { Foo } from '@sps/solver';\n"],
     ['apps/web/src/x.ts', "export * from '@sps/world';\n"],
+    ['apps/modeler-addon/src/x.ts', "export * from '@sps/world';\n"],
     ['packages/solver/src/x.ts', "import highs from 'highs';\nexport { highs };\n"],
   ])('%s allows: %s', async (file, code) => {
     expect(await restrictedImportErrors(file, code)).toHaveLength(0);

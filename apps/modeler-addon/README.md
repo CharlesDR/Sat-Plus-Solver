@@ -1,0 +1,69 @@
+# Modeler add-on: Optimal Solve
+
+An add-on for Satisfactory Modeler 1.8.0 that runs this repo's solver inside Modeler. It adds three
+buttons under the output-port column of the open outpost:
+
+- **Optimal Solve** fills what the outpost still needs with an optimal chain, offers several plans
+  (Optimal, Balanced, Least power and more), and applies the one you pick.
+- **Add batch of parts** adds one machine for each part a Tier unlocks, on the recipe whose chain
+  uses the fewest scarcity-weighted raws (all upstream recipes limited to that Tier).
+- **Clean up layout** lays the outpost out again and removes or adds Splurgers where that draws
+  fewer lines. Machine counts don't change.
+
+After every change, the add-on reads Modeler's own numbers back. It undoes the change if anything
+that should have stayed the same has moved.
+
+This folder holds only the add-on's own code. Satisfactory Modeler is marked "All rights
+reserved" by its author. None of its files, code or icons are here, and the add-on never modifies them.
+
+## How it hooks in
+
+Modeler's launcher config (`app\satisfactory_modeler.cfg`) is pointed at `app\optimal-solver.jar`
+instead of Modeler's own jar. The add-on's `Launcher` installs a listener for Swing components and
+then starts Modeler as usual. When Modeler builds its canvas, the add-on adds its buttons.
+
+The add-on reaches Modeler's classes by reflection only, so it compiles without Modeler. The class
+names it looks up are in `Bridge.java` and `State.java`.
+
+Solving runs in Node: `driver.mjs` bundles `src/` with `@sps/data`, `@sps/solver`, `@sps/world`,
+HiGHS and ELK. The Java side writes a request file, runs the driver on the Node runtime in
+`app\optimal-solve\`, and reads the answer file.
+
+| Path                 | What                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| `java/sfplus/addon/` | The Swing side: buttons, pop-ups, reading Modeler's live numbers, import and undo      |
+| `src/`               | The driver: outpost reading, planning, exact Max values, layout, batch picks, clean-up |
+| `tools/`             | Build scripts: Java jar, driver bundle, Modeler's per-version `game_data.json`         |
+
+## Build
+
+Needs JDK 21 and, from the repo root, `pnpm install` and `pnpm build:data`. Then, in this folder:
+
+```sh
+pnpm build:java                           # dist/app/optimal-solver.jar
+pnpm bundle 2026.4.842 2026.4.651         # dist/app/optimal-solve/ (driver.mjs, highs.wasm, models/)
+pnpm game-data 2026.4.842 2026.4.651      # dist/game_data/versions/<version>/game_data.json
+pnpm typecheck
+```
+
+`pnpm bundle` also works out the batch pop-up's recipe picks for every Tier
+(`models/<version>/batch.json`). That takes about 12 minutes for two versions. The result is
+cached by a hash of the recipe data and `src/batch.ts`.
+
+## Install into a Modeler folder
+
+Copy `dist/app/` and `dist/game_data/` over the Modeler folder, then make these changes:
+
+- In `app\satisfactory_modeler.cfg`, set `app.mainjar=$APPDIR\optimal-solver.jar`. Keep the original
+  file as `.original` so you can switch the add-on off.
+- Put a Windows `node.exe` (from nodejs.org) and its licence in `app\optimal-solve\`. It isn't in
+  the repo.
+- Modeler reads recipes only from a file named exactly `game_data\game_data.json`. The add-on copies
+  the chosen version's file there when Modeler starts. 2026.4.842 is the default.
+
+## Checking a change
+
+Run Modeler with `-Doptimalsolve.dump=<file> -Doptimalsolve.dumpDelay=<ms>` to write its live numbers
+(counts, flags and the part and flow of every connector) to a file. Comparing two dumps shows
+whether a change moved anything. The driver can be run on its own: `node driver.mjs <request.json>
+<answer.json>`, with the request fields in `src/driver.ts`.
