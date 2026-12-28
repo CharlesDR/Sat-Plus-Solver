@@ -1,5 +1,5 @@
 /**
- * M14 (docs/PLAN.md): Satisfactory Modeler files. A factory exported to
+ * M14 (docs/archive/PLAN.md): Satisfactory Modeler files. A factory exported to
  * Modeler and imported back comes in as a factory in manual mode, marked as
  * built, with the same recipes and machine counts; a malformed file shows an
  * error and leaves the world as it was.

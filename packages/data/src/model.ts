@@ -1,5 +1,5 @@
 /**
- * Canonical model consumed by the solver (docs/ARCHITECTURE.md §2.2, §6).
+ * Canonical model consumed by the solver (docs/ARCHITECTURE.md §T2.2, §T2.4).
  * Units: items/min, fluids m³/min, power MW (positive = consumption).
  * Every rate in `inputs`/`outputs` is positive and per machine.
  */

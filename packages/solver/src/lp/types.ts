@@ -1,6 +1,6 @@
 /**
  * Backend-neutral LP/MILP description. Only `@sps/solver` builds these; the
- * concrete solver (HiGHS) is reached through `LpBackend` (CLAUDE.md).
+ * concrete solver (HiGHS) is reached through `LpBackend` (§T8).
  */
 
 export interface LpTerm {

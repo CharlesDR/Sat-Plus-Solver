@@ -1,5 +1,5 @@
 /**
- * Share links (PLAN M9, ARCHITECTURE §8, A108): the world as compressed JSON
+ * Share links (PLAN M9, ARCHITECTURE §T9, A108): the world as compressed JSON
  * in the URL fragment, `#z=<deflate-raw in base64url>`, when that payload is
  * under `SHARE_LIMIT` bytes. Bigger worlds are exported as a file instead
  * (R6). Links made before A108, `#w=<lz-string>`, still open.
@@ -27,7 +27,7 @@ async function through(
   return new Uint8Array(await out.arrayBuffer());
 }
 
-/** URL-safe base64 without padding (RFC 4648 §5). */
+/** URL-safe base64 without padding (RFC 4648 §T4.6). */
 function toBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (let k = 0; k < bytes.length; k += 0x8000)

@@ -1,8 +1,8 @@
 /**
- * The `World` document (docs/ARCHITECTURE.md §4.1): the root of all app state
+ * The `World` document (docs/ARCHITECTURE.md §T5.1): the root of all app state
  * and the save/share format. Plain JSON data, so no `Infinity` or `undefined`
  * values that JSON can't carry. Any shape change bumps `WORLD_VERSION` and adds
- * a migration plus a migration test (CLAUDE.md).
+ * a migration plus a migration test (§T8).
  *
  * M3 used a single implicit factory; M5 resolves links and groups
  * (`resolveWorld`). v2 (M5) added the whole-machines and cost-imports toggles;
@@ -34,7 +34,7 @@ import type {
 
 export const WORLD_VERSION = 18;
 
-/** Lexicographic tolerance bounds (CLAUDE.md): 0.01%–90%, default 0.01%. */
+/** Lexicographic tolerance bounds (§T8): 0.01%–90%, default 0.01%. */
 export const TOLERANCE_MIN = 0.0001;
 export const TOLERANCE_MAX = 0.9;
 export const TOLERANCE_DEFAULT = 0.0001;
@@ -70,9 +70,9 @@ export interface WorldDefaults {
   /** Fraction, clamped to [TOLERANCE_MIN, TOLERANCE_MAX]. */
   tolerance: number;
   alternates: boolean;
-  /** Whole machines (§3.4): integer machine counts, a MILP. */
+  /** Whole machines (§T4.4): integer machine counts, a MILP. */
   wholeMachines: boolean;
-  /** Cost imported inputs (§3.3): linked imports at the upstream plan's marginal cost. */
+  /** Cost imported inputs (§T4.3): linked imports at the upstream plan's marginal cost. */
   costImports: boolean;
   /** Avoid fluid byproducts (A39): no fluid but Steam, Flue Gas and Energetic Dark Matter may be left over. Default on. */
   avoidFluidByproducts: boolean;
@@ -183,7 +183,7 @@ export interface Factory {
    */
   manual?: ManualPlan;
   /**
-   * Build mark (A44, §4.8): the plan as built in the game, checked against
+   * Build mark (A44, §P9.2): the plan as built in the game, checked against
    * every resolution; missing = not marked.
    */
   built?: BuiltSnapshot;

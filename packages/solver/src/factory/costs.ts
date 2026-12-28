@@ -26,7 +26,7 @@ export interface SolverContext {
 }
 
 /**
- * Costed imports (§3.3, A18): each unassigned import is costed at the rate the
+ * Costed imports (§T4.3, A18): each unassigned import is costed at the rate the
  * plan actually imports it, because heater fuel (A17) makes the cost of a rate
  * a step function, not rate × the cost of 1/min. The plan is first solved with
  * free imports; each import is then costed at that rate (1/min if unused) and
@@ -197,7 +197,7 @@ function sameCosts(a: Map<string, ImportCost>, b: Map<string, ImportCost>): bool
 }
 
 /**
- * Embodied cost per 1/min of an unassigned import at `rate` (§3.3, A18): the
+ * Embodied cost per 1/min of an unassigned import at `rate` (§T4.3, A18): the
  * stack's values on a standalone plan that makes `rate`/min of it from the
  * map pool, with no imports, divided by `rate`. Cached per solver and settings.
  */

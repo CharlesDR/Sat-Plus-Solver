@@ -1,5 +1,5 @@
 /**
- * M3 acceptance (docs/PLAN.md): "Iron Plate, 60/min" in the page matches the
+ * M3 acceptance (docs/archive/PLAN.md): "Iron Plate, 60/min" in the page matches the
  * `pnpm solve` table (alternates off, the app default; precise numbers), and
  * no main-thread task over 50 ms runs during the solve.
  */

@@ -1,4 +1,4 @@
-/** LP row building: variable and row names, the Problem shape, `buildLp` and objective terms (§3.1–§3.3). Split from solve.ts (F1); behavior unchanged. */
+/** LP row building: variable and row names, the Problem shape, `buildLp` and objective terms (§T4.1–§T4.3). Split from solve.ts (F1); behavior unchanged. */
 import type { LpConstraint, LpModel, LpTerm, LpVariable } from '../lp/types';
 import {
   IMPORT_SLACK_COST,
@@ -123,7 +123,7 @@ export function scaledTerms(
   return objectiveTerms(p, objective).map((t) => ({ ...t, coef: t.coef * scale }));
 }
 
-/** An objective as min-form LP terms, without the regularizer (§3.3). */
+/** An objective as min-form LP terms, without the regularizer (§T4.3). */
 export function objectiveTerms(p: Problem, objective: ObjectiveId): LpTerm[] {
   if (objective === 'output') return [{ var: OUTPUT_VAR, coef: -1 }];
   if (objective === 'resourceTypes')
@@ -310,7 +310,7 @@ export function buildLp(
     constraints.push({ name: resourceRow(item), terms, hi: p.resourceLimits.get(item)! });
   }
   if (types) {
-    // O6 indicators (§3.2): Σ_{j uses r} x_j ≤ cap_r · y_r, and an import
+    // O6 indicators (§T4.2): Σ_{j uses r} x_j ≤ cap_r · y_r, and an import
     // brings in the resource types of its standalone plan.
     for (const [resource, { recipes, cap: cap_r }] of [...p.resources].sort(([a], [b]) =>
       a < b ? -1 : 1,
@@ -382,7 +382,7 @@ export function usageWeights(
   return weights;
 }
 
-/** Cost per machine of each recipe under one objective (§3.3); recipes without a cost are left out. */
+/** Cost per machine of each recipe under one objective (§T4.3); recipes without a cost are left out. */
 export function objectiveCosts(
   model: Model,
   objective: ObjectiveId,

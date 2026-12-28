@@ -29,7 +29,7 @@ import type { ObjectiveId, RecipeUsage, SolveResult } from './types';
 import { MW_ITEM_ID, type Recipe } from '@sps/data';
 
 /**
- * The prune pass (§3.3, A34). An LP spends every bit of room the stack leaves
+ * The prune pass (§T4.3, A34). An LP spends every bit of room the stack leaves
  * it: a later stage uses the earlier stages' tolerance, and ties come back as
  * arbitrary vertices, so a plan can carry slivers of other routes (a miner at
  * 0.000002 machines) that buy nothing worth building. The pass re-solves the

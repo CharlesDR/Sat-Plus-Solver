@@ -8,7 +8,7 @@ import { LEX_EPSILON, MIN_RATE, SIMPLICITY_CAP, solve } from './solve';
 import type { ObjectiveId, SolveRequest, SolveResult } from './types';
 
 /**
- * Solver properties (docs/ARCHITECTURE.md §9), checked independently of the
+ * Solver properties (docs/ARCHITECTURE.md §T10), checked independently of the
  * solver's own checks. Fixed seeds keep CI deterministic.
  */
 const backend = createHighsBackend();

@@ -20,8 +20,7 @@ A client-side production planner for the Satisfactory Plus (SF+) mod. It has two
 - download the file and use **File → Import world file**, or
 - print it from the command line with `pnpm world solve examples/world.json`.
 
-- Design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-- Milestones: [`docs/PLAN.md`](docs/PLAN.md)
+- Docs: [`docs/README.md`](docs/README.md), the index to the design, status, plan and decisions
 - Contributor rules: [`CLAUDE.md`](CLAUDE.md)
 
 ## Development

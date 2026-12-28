@@ -1,5 +1,5 @@
 /**
- * World resolution (docs/ARCHITECTURE.md §4.2–4.3): turns links into each
+ * World resolution (docs/ARCHITECTURE.md §P7.2–4.3): turns links into each
  * factory's demand and import caps, solves the factories in dependency order
  * through an injected `solveFactory`, iterates pull cycles to a fixed point,
  * and memoizes every solve. Pure: no I/O, no time, no randomness.
@@ -23,9 +23,9 @@ import { holdCaps, isHeld } from './hold';
 import { manualEntries, manualOutcome, type ManualOutcome } from './manual';
 import type { SolveFactory, WorldDiagnostic, WorldResult } from './types';
 
-/** §4.3 step 3: most sweeps of a pull cycle before it is reported. */
+/** §T5.2 step 3: most sweeps of a pull cycle before it is reported. */
 export const CYCLE_ITERATION_LIMIT = 25;
-/** §4.3 step 3: a cycle has converged when every pull rate moves less than this, relative. */
+/** §T5.2 step 3: a cycle has converged when every pull rate moves less than this, relative. */
 const CYCLE_TOLERANCE = 1e-6;
 /** Most resolution passes while linked import costs settle (as `solveCosted` in the solver). */
 const COST_PASSES = 4;
@@ -132,7 +132,7 @@ interface Context {
 }
 
 /**
- * Resolves the world (§4.3) and computes its analytics (§4.4–4.5).
+ * Resolves the world (§T5.2) and computes its analytics (§P8.1–4.5).
  *
  * 1. Strongly connected components over `pull` links; solved consumers first,
  *    so pull demand propagates upstream. `fixed` links impose no order.
@@ -470,7 +470,7 @@ async function resolvePass(
       await solveOne(scc[0]!);
       return;
     }
-    // A cycle (§4.3 step 3): pull links, or a parent drawing on its
+    // A cycle (§T5.2 step 3): pull links, or a parent drawing on its
     // sub-factories' surplus (A51). Sweep its members until the rates settle.
     const members = new Set(scc);
     const internal = ctx.links.filter(
@@ -594,7 +594,7 @@ function surplusOffers(ctx: Context, pass: Pass, id: string): Offer[] {
 /**
  * A factory's request in the world: its own request, plus outgoing link
  * rates as demand and incoming links and sub-factory surplus (A51) as import
- * caps (§4.2), plus linked import costs and the marginal costs its linked
+ * caps (§P7.2), plus linked import costs and the marginal costs its linked
  * consumers need. What its links take counts toward its targets' For links
  * rate (A92, which generalizes A50's rule for sub-factories).
  */

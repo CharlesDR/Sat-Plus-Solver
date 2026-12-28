@@ -1,5 +1,5 @@
 /**
- * World analytics (docs/ARCHITECTURE.md §4.4–4.5): link deliveries, item
+ * World analytics (docs/ARCHITECTURE.md §P8.1–4.5): link deliveries, item
  * ledgers, power, node-pool usage and recursive group totals, from the state
  * a resolution pass leaves. Pure.
  */
@@ -202,7 +202,7 @@ export function analyze(
       const plan = planEntries(result);
       let build: FactoryResult['build'];
       if (f.built) {
-        // The built plan's import caps (§4.8): a pull producer adapts unless it failed or is manual.
+        // The built plan's import caps (§P9.2): a pull producer adapts unless it failed or is manual.
         const caps = new Map<string, number>();
         const cap = (item: string, c: number) => caps.set(item, (caps.get(item) ?? 0) + c);
         for (const i of tweakedImports(f)) cap(i.item, i.cap ?? Infinity);
@@ -365,7 +365,7 @@ export function analyze(
     return result;
   });
 
-  // Node pool (§4.4): usage across factories vs the map pool, flagged, not enforced (A9).
+  // Node pool (§P8.1): usage across factories vs the map pool, flagged, not enforced (A9).
   const nodePool: NodePoolRow[] = [...model.nodes]
     .sort((a, b) => byKey(a.id, b.id))
     .map((n) => {
@@ -565,7 +565,7 @@ function sumNodes(uses: readonly NodeUse[]): NodeUse[] {
   return [...m].sort(([a], [b]) => byKey(a, b)).map(([node, used]) => ({ node, used }));
 }
 
-/** Belts or pipes for a link, when its transport tier has a known capacity (§4.5, A10). */
+/** Belts or pipes for a link, when its transport tier has a known capacity (§P8.2, A10). */
 function carrierCount(
   model: Model,
   link: Link,

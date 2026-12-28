@@ -1,7 +1,7 @@
 /**
  * Local saves (PLAN M9): an autosave, a backup of it taken before a load
  * replaces it, and up to `MAX_SLOTS` named slots. Every storage access is
- * wrapped in try/catch (CLAUDE.md): without storage, or when it is full,
+ * wrapped in try/catch (§T8): without storage, or when it is full,
  * the app keeps working and only these saves are lost.
  */
 

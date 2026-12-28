@@ -42,7 +42,7 @@ import {
   type RawMachine,
 } from './raw';
 
-/** Raw text of every pipeline input (docs/ARCHITECTURE.md §6). */
+/** Raw text of every pipeline input (docs/ARCHITECTURE.md §T2.4). */
 export interface BuildInputs {
   gameData: string;
   /** The version's corrections.json, when it has one (A114). */
@@ -85,7 +85,7 @@ export interface BuildDetails {
   scarcityUsage?: ScarcityUsageConfig;
 }
 
-/** Fluid rates above this are assumed to be in litres, not m³ (§6). */
+/** Fluid rates above this are assumed to be in litres, not m³ (§T2.4). */
 export const MAX_FLUID_RATE = 1e4;
 
 function parseJson(issues: Issues, text: string, file: string): unknown {

@@ -1,7 +1,7 @@
 /**
  * Exact rational arithmetic on bigints. Dataset amounts and batch times are
  * parsed into rationals and only converted to floats at the end of
- * normalization (CLAUDE.md: "exact rational").
+ * normalization (§T8: "exact rational").
  */
 export interface Rational {
   readonly n: bigint; // numerator, carries the sign

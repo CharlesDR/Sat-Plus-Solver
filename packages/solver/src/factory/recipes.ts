@@ -1,5 +1,5 @@
 /**
- * Recipe eligibility (docs/ARCHITECTURE.md §3.1, PLAN M6): which recipes a
+ * Recipe eligibility (docs/ARCHITECTURE.md §T4.1, PLAN M6): which recipes a
  * factory may use, from its `RecipeFilter`. Shared by the solver and the UI,
  * so the recipe list shows exactly what the solve uses.
  */

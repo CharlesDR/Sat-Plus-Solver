@@ -1,5 +1,5 @@
 /**
- * ELK layered layout of a factory flowchart (docs/ARCHITECTURE.md §8).
+ * ELK layered layout of a factory flowchart (docs/ARCHITECTURE.md §T9).
  *
  * The ELK engine is injected: the web app runs it in its own worker, tests
  * run the bundled engine in Node. Node and label sizes are estimated from

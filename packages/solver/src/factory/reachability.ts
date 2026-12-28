@@ -78,7 +78,7 @@ function nextStarter(recipes: readonly Recipe[], have: ReadonlySet<string>): str
 }
 
 /**
- * What the given sources can make (§3.5): a recipe can run once all of its
+ * What the given sources can make (§T4.5): a recipe can run once all of its
  * inputs are producible, and then its outputs are. Recipes with no inputs
  * (extraction) can always run, and a heater's exhaust needs only its fuel
  * (A17). A self-sustaining loop, such as slug breeding, runs from a starter:
@@ -171,7 +171,7 @@ export function producible(recipes: readonly Recipe[], sources: Iterable<string>
 }
 
 /**
- * Reverse-reachability pruning (§5): keeps the recipes that can run from the
+ * Reverse-reachability pruning (§T4.6): keeps the recipes that can run from the
  * sources and produce something the demand transitively needs. A recipe whose
  * outputs are all unneeded can only add cost, since surplus is free disposal.
  */

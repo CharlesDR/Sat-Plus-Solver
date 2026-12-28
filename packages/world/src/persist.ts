@@ -224,7 +224,7 @@ function isRequest(r: unknown): boolean {
  * with the world's defaults, node pool and data hash, so it plans the same
  * on its own. Its links become boundary conditions:
  * - an incoming link becomes an unassigned import of its item, capped at a
- *   fixed link's rate, uncapped for a pull link (§4.2);
+ *   fixed link's rate, uncapped for a pull link (§P7.2);
  * - an outgoing link becomes a target: a fixed link's rate, or a pull link's
  *   resolved rate from `pullRates` (by link id). A pull link with no
  *   resolved rate is dropped.

@@ -1,5 +1,5 @@
 /**
- * Factory-layer request and result types (docs/ARCHITECTURE.md §3).
+ * Factory-layer request and result types (docs/ARCHITECTURE.md §T4).
  * Units: items/min, fluids m³/min, power MW (positive = consumption).
  */
 
@@ -24,7 +24,7 @@ export interface ImportCap {
 }
 
 /**
- * The six objectives of §3.3: O1 `resources`, O2 `scarcity`, O3 `machines`,
+ * The six objectives of §T4.3: O1 `resources`, O2 `scarcity`, O3 `machines`,
  * O4 `power` (machine draw only; turbines an earlier stage runs are credited, A16), O5 `output`
  * (maximize), O6 `resourceTypes` (MILP).
  */
@@ -57,24 +57,24 @@ export interface RecipeFilter {
 export interface SolveRequest {
   /** What this factory must deliver. */
   targets: readonly ItemRate[];
-  /** Extra demand from the world layer (outgoing link rates), added to targets (§3.2). */
+  /** Extra demand from the world layer (outgoing link rates), added to targets (§T4.2). */
   demand?: readonly ItemRate[];
   /** Imports: incoming links plus unassigned imports. Free under O1/O2. */
   imports?: readonly ImportCap[];
   /** A one-objective stack. Use `objectives` for more; not both. Default `resources`. */
   objective?: ObjectiveId;
   /**
-   * Lexicographic stack (§3.3): each objective is solved in order and held
+   * Lexicographic stack (§T4.3): each objective is solved in order and held
    * within `tolerance` of its optimum for the next. No repeats; `output` may
    * only come first. Default `['resources']`.
    */
   objectives?: readonly ObjectiveId[];
   /** Relative tolerance per stage, a fraction in [MIN_TOLERANCE, MAX_TOLERANCE]. Default 0.0001 (0.01%). */
   tolerance?: number;
-  /** Whole machines (§3.4): adds integer machine counts, making the solve a MILP. */
+  /** Whole machines (§T4.4): adds integer machine counts, making the solve a MILP. */
   wholeMachines?: boolean;
   /**
-   * Smallest branch worth keeping, in machines (§3.3, A34): after the stack is
+   * Smallest branch worth keeping, in machines (§T4.3, A34): after the stack is
    * solved, recipes running below this are banned and the plan re-solved
    * within the same tolerance, when it can do without them. 0 turns it off.
    * Default MIN_BRANCH (0.01, 1% of a machine).
@@ -108,20 +108,20 @@ export interface SolveRequest {
    */
   farmCap?: number;
   /**
-   * Cost imported inputs (§3.3): each import carries the cost of making 1/min
+   * Cost imported inputs (§T4.3): each import carries the cost of making 1/min
    * of it in a standalone plan under this stack, from the map pool.
    */
   costImports?: boolean;
   /**
    * With `costImports`: embodied costs given for some imports, used as they
    * are instead of a standalone plan. The world layer passes the upstream
-   * factory's marginal costs here for linked imports (§3.3, A18).
+   * factory's marginal costs here for linked imports (§T4.3, A18).
    */
   importCosts?: readonly ImportCost[];
   /**
    * Also report the marginal cost of these delivered items under these
    * objectives (`SolveResult.marginalCosts`): what a linked consumer is
-   * charged per 1/min (§3.3, A18).
+   * charged per 1/min (§T4.3, A18).
    */
   marginalCosts?: { items: readonly string[]; objectives: readonly ObjectiveId[] };
   /** O2 weight per resource item id, replacing 1 / map-total NNE. Must be ≥ 0. */
@@ -287,7 +287,7 @@ export interface StageResult {
   gap?: number;
 }
 
-/** Embodied cost of an import (§3.3, A18), from its standalone plan at the imported rate. */
+/** Embodied cost of an import (§T4.3, A18), from its standalone plan at the imported rate. */
 export interface ImportCost {
   item: string;
   /** The rate the cost was computed at: what the plan imports (1/min if it imports none). */

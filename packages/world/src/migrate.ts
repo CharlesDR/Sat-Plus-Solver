@@ -1,5 +1,5 @@
 /**
- * Upgrades a saved `World` document to `WORLD_VERSION` (CLAUDE.md: every
+ * Upgrades a saved `World` document to `WORLD_VERSION` (§T8: every
  * shape change bumps `World.v` and adds a migration). Pure: never mutates
  * its input.
  */

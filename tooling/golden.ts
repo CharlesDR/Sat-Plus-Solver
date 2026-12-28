@@ -1,5 +1,5 @@
 /**
- * Golden harness (docs/ARCHITECTURE.md §9): each `fixtures/golden/*.json`
+ * Golden harness (docs/ARCHITECTURE.md §T10): each `fixtures/golden/*.json`
  * holds a request and the plan satisfactory-tools gives for it (on the
  * vanilla-mini model), or for `sfplus` cases the full SF+ model's plan as
  * verified in game. A `newWorld` case (DQ-4) names only its targets: the app's

@@ -1,7 +1,7 @@
 /**
  * @sps/graph — factory flowchart and world graph construction + layout.
  * Pure TypeScript; may depend only on solver/world result types.
- * See docs/ARCHITECTURE.md §7. The factory flowchart lands in M7, the world
+ * See docs/ARCHITECTURE.md §T1. The factory flowchart lands in M7, the world
  * graph in M8 (`worldGraph`, `layoutWorldGraph`).
  */
 export const PACKAGE_NAME = '@sps/graph';

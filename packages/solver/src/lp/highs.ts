@@ -23,7 +23,7 @@ export function createHighsBackend(loaderOptions?: HighsLoaderOptions): LpBacken
       const { start } = options;
       const settings = {
         output_flag: false,
-        // The solver's checks require every variable ≥ −1e-9 (CLAUDE.md), so
+        // The solver's checks require every variable ≥ −1e-9 (§T8), so
         // HiGHS must not leave bound violations up to its 1e-7 default.
         primal_feasibility_tolerance: 1e-10,
         ...(options.mipFeasibilityTolerance !== undefined
@@ -158,7 +158,7 @@ const SOLUTION_FEASIBLE = 2;
 
 /**
  * MILPs go through the persistent model API, the only one that exposes the
- * MIP gap: a time-limited solve returns its incumbent and that gap (§3.4).
+ * MIP gap: a time-limited solve returns its incumbent and that gap (§T4.4).
  */
 function solveMip(
   h: Highs,

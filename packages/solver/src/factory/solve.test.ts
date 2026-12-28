@@ -165,7 +165,7 @@ describe('solve: plans', () => {
   });
 });
 
-describe('solve: diagnostics (§3.5)', () => {
+describe('solve: diagnostics (§T4.5)', () => {
   test('unreachable target names the disabled recipes that would fix it', async () => {
     const r = await solve(
       model,

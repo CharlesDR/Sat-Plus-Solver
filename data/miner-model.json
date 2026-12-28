@@ -1,5 +1,5 @@
 {
-  "$comment": "Extraction model parameters (docs/ARCHITECTURE.md §2.3). Rationals are strings. Every rate comes from the dataset; these are only multipliers and choices.",
+  "$comment": "Extraction model parameters (docs/ARCHITECTURE.md §T3). Rationals are strings. Every rate comes from the dataset; these are only multipliers and choices.",
   "modularMiner": {
     "$comment": "effective = max(minEffective, purity + (fluidBonus + boosterBonus) × processingMalus); baseRate = A_mk × 60 × effective. A_mk comes from MultiMachine PartsRatio of the chosen Mk.",
     "multiMachineGroup": "Modular Miner",

@@ -1,5 +1,5 @@
 /**
- * World editing helpers (docs/ARCHITECTURE.md §4.4–4.5): "allocate remaining"
+ * World editing helpers (docs/ARCHITECTURE.md §P8.1–4.5): "allocate remaining"
  * resource limits, "size power plant" and the Miner support factory (A71).
  * Pure: each returns a new `World`.
  */
@@ -14,7 +14,7 @@ import type { FactoryResult, SolveFactory, WorldResult } from './types';
 /**
  * Sets `factoryId`'s limit on every node-limited resource to what the map
  * pool can extract (`resources`, from `rawResources(model, world.nodePool)`)
- * minus what every other factory extracts in `result`, never below 0 (§4.4,
+ * minus what every other factory extracts in `result`, never below 0 (§P8.1,
  * A33). Resources the factory has turned off stay off.
  */
 export function allocateRemaining(
@@ -47,7 +47,7 @@ const SIZE_POWER_ITERATIONS = 10;
 const POWER_TOL = 1e-9;
 
 /**
- * "Size power plant" (§4.5): sets `factoryId`'s `MW` target so the save's net
+ * "Size power plant" (§P8.2): sets `factoryId`'s `MW` target so the save's net
  * power is zero on the single grid (A8). The plant's own machines draw power
  * too, so it re-solves until the balance holds, at most
  * `SIZE_POWER_ITERATIONS` times. Heater plants (A17) need no special case:

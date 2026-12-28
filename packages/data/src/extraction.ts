@@ -1,5 +1,5 @@
 /**
- * Extraction routes (docs/ARCHITECTURE.md §2.3).
+ * Extraction routes (docs/ARCHITECTURE.md §T3).
  *
  * Modular Miner routes are generated from the rate model
  *   effective = max(minEffective, purity + (fluidBonus + boosterBonus) × processingMalus)

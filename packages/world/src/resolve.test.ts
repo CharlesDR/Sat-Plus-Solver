@@ -34,7 +34,7 @@ const link = (r: WorldResult, id: string) => r.links.find((l) => l.id === id)!;
 const factory = (r: WorldResult, id: string) => r.factories.find((f) => f.id === id)!;
 const row = (rows: WorldResult['ledger'], item: string) => rows.find((x) => x.item === item);
 
-describe('scenarios (§9 world scenarios)', () => {
+describe('scenarios (§T10 world scenarios)', () => {
   test('linear chain A → B → C (pull): demand propagates upstream', async () => {
     const world = buildWorld(
       [{ id: 'a' }, { id: 'b' }, { id: 'c', targets: [{ item: 'modular-frame', rate: 2 }] }],
@@ -200,7 +200,7 @@ describe('scenarios (§9 world scenarios)', () => {
   });
 });
 
-describe('caching (§4.3 step 5)', () => {
+describe('caching (§T5.2 step 5)', () => {
   const world = () =>
     buildWorld(
       [
@@ -248,7 +248,7 @@ describe('caching (§4.3 step 5)', () => {
   });
 });
 
-describe('groups (§4.5)', () => {
+describe('groups (§P8.2)', () => {
   test('a group adds up its descendants; links inside it are internal', async () => {
     const world = buildWorld(
       [

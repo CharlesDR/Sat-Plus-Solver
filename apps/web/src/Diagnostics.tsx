@@ -21,7 +21,7 @@ function lookup<T extends { id: string }>(rows: readonly T[], label: (r: T) => s
   return (id: string) => m.get(id) ?? id;
 }
 
-/** Diagnostics with their one-click fixes (§3.5, M10). Renders nothing when there are none. */
+/** Diagnostics with their one-click fixes (§T4.5, M10). Renders nothing when there are none. */
 export function DiagnosticsList(props: {
   label: string;
   views: DiagnosticView[];
