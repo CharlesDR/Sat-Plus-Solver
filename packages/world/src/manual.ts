@@ -1,5 +1,5 @@
 /**
- * Manual mode (docs/ARCHITECTURE.md §4.7, A36): a factory's plan frozen and
+ * Manual mode (docs/ARCHITECTURE.md §P9.1, A36): a factory's plan frozen and
  * edited by hand. Its flows are plain arithmetic on the machine counts, so no
  * solve runs. What it needs beyond its import caps is reported as missing;
  * what it makes goes to its targets first, then its outgoing links, and the

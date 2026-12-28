@@ -10,7 +10,7 @@ interface Props {
   /** What the current plan extracts, by resource id. */
   usage: ReadonlyMap<string, number>;
   onChange(resources: Factory['resources']): void;
-  /** "Allocate remaining" (§4.4): limits = what the map can extract minus the other factories' use. */
+  /** "Allocate remaining" (§P8.1): limits = what the map can extract minus the other factories' use. */
   onAllocateRemaining?: () => void;
 }
 

@@ -1,6 +1,6 @@
 /**
  * Diagnostics UX (M10): turns solver and world diagnostics into a headline,
- * the solver's own message, and the one-click fixes that apply (§3.5).
+ * the solver's own message, and the one-click fixes that apply (§T4.5).
  * Pure, so the wording and the fixes are unit-tested.
  */
 import type { Diagnostic } from '@sps/solver';

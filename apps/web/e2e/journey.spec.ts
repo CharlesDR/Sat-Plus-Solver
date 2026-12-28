@@ -1,5 +1,5 @@
 /**
- * M10 acceptance (docs/PLAN.md): one journey through the whole app,
+ * M10 acceptance (docs/archive/PLAN.md): one journey through the whole app,
  * world → link → drill-down → toggle → back → export → import → reload,
  * with no console errors (the fixture fails the test on any).
  */

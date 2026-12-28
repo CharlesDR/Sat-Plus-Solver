@@ -1,5 +1,5 @@
 /**
- * The world graph (docs/ARCHITECTURE.md §4.5 "Outer graph", PLAN M8):
+ * The world graph (docs/ARCHITECTURE.md §P8.2 "Outer graph", PLAN M8):
  * factories and groups as nodes, links as edges grouped per pair of shown
  * nodes and labeled by item and rate.
  *

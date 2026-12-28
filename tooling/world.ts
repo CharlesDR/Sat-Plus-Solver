@@ -1,5 +1,5 @@
 /**
- * `pnpm world solve <world>`: resolves a world (docs/ARCHITECTURE.md §4) from
+ * `pnpm world solve <world>`: resolves a world (docs/ARCHITECTURE.md §T5) from
  * the command line exactly as the site does and prints its factory, link,
  * item-ledger, power and node tables.
  *

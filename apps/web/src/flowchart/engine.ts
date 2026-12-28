@@ -1,4 +1,4 @@
-/** The app's ELK engines, each running in a worker of its own (docs/ARCHITECTURE.md §8). */
+/** The app's ELK engines, each running in a worker of its own (docs/ARCHITECTURE.md §T9). */
 import type { LayoutEngine } from '@sps/graph';
 import ELK from 'elkjs/lib/elk-api.js';
 

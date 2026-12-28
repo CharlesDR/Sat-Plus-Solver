@@ -152,7 +152,7 @@ export interface PowerRow {
 
 /**
  * The power panel: one row per factory, then one per group (each the sum of
- * its factories, §4.5), then the save total, which equals the sum of the
+ * its factories, §P8.2), then the save total, which equals the sum of the
  * factory rows on the single grid (A8).
  */
 export function powerRows(summary: WorldSummary): {
@@ -206,7 +206,7 @@ export function transportTiers(
 }
 
 /**
- * Belts or pipes a rate needs, `ceil(rate / capacity)` (§4.5), as the world
+ * Belts or pipes a rate needs, `ceil(rate / capacity)` (§P8.2), as the world
  * layer counts them; `undefined` without a known capacity (train, truck,
  * drone and unspecified are labels only).
  */

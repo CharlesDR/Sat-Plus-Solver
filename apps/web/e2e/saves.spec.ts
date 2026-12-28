@@ -1,5 +1,5 @@
 /**
- * M9 acceptance (docs/PLAN.md): local save slots and the autosave survive a
+ * M9 acceptance (docs/archive/PLAN.md): local save slots and the autosave survive a
  * reload, a world exported to JSON imports back equal, a share link opens
  * the same world elsewhere, an old save migrates, a data-hash mismatch shows
  * a banner and still loads, an oversized world falls back to export, and

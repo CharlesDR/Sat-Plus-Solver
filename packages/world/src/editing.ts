@@ -4,7 +4,7 @@
  * alone, so unchanged factories keep their identity (and their cache keys).
  *
  * New ids are stable slugs, `<prefix>-<n>` with the smallest free `n`, so the
- * same edits always give the same ids (CLAUDE.md: never array indices).
+ * same edits always give the same ids (§T8: never array indices).
  */
 import {
   createFactory,

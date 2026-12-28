@@ -1,8 +1,8 @@
-/** Solver constants: tolerances, slack costs and pass limits (§3). Split from solve.ts (F1); behavior unchanged. */
+/** Solver constants: tolerances, slack costs and pass limits (§T4). Split from solve.ts (F1); behavior unchanged. */
 
-/** Tie-break weight on Σx (§3.3): picks a stable plan among equal-cost ones. */
+/** Tie-break weight on Σx (§T4.3): picks a stable plan among equal-cost ones. */
 export const REGULARIZER = 1e-9;
-/** Sanity cap used to name the direction of an unbounded LP (§3.5). */
+/** Sanity cap used to name the direction of an unbounded LP (§T4.5). */
 export const SANITY_CAP = 1e7;
 /** MILP row tolerance of the retry when a plan fails to polish (see `LpOptions`). */
 export const TIGHT_MIP_FEASIBILITY = 1e-10;
@@ -18,12 +18,12 @@ export const MINER_SUPPLY_COST_RATE = 60;
 export const SURPLUS_SLACK_COST = 0.001;
 /** Fluids that are easy to dump, so `avoidFluidByproducts` still lets them be left over (A39). */
 export const DUMPABLE_FLUIDS: readonly string[] = ['energetic-dark-matter', 'flue-gas', 'steam'];
-/** Solution checks (CLAUDE.md): balance within 1e-6, variables ≥ −1e-9, nodes ≤ budget, resources ≤ limit. */
+/** Solution checks (§T8): balance within 1e-6, variables ≥ −1e-9, nodes ≤ budget, resources ≤ limit. */
 export const BALANCE_TOL = 1e-6;
 export const NONNEG_TOL = 1e-9;
 /** Smallest positive target or demand rate, per minute: anything below is under the LP's precision. */
 export const MIN_RATE = 1e-6;
-/** Lexicographic tolerance range and default (§3.3), as fractions: 0.01%–90%, default 0.01%. */
+/** Lexicographic tolerance range and default (§T4.3), as fractions: 0.01%–90%, default 0.01%. */
 export const MIN_TOLERANCE = 1e-4;
 export const MAX_TOLERANCE = 0.9;
 export const DEFAULT_TOLERANCE = MIN_TOLERANCE;
@@ -55,7 +55,7 @@ export const MAX_SIMPLIFY_BOUNDS = 40;
 export const NOISE = 1e-6;
 /** Tidy weight of a conversion generator (C1, A73): far below a machine, above nothing. */
 export const CONVERSION_TIDY_WEIGHT = 1e-3;
-/** Default time limit of a MILP stage, in seconds (§3.4). */
+/** Default time limit of a MILP stage, in seconds (§T4.4). */
 export const MILP_TIME_LIMIT_SECONDS = 5;
 /** What a MILP stage's costs are multiplied by, to keep them far above HiGHS's tolerances (A112). */
 export const MILP_SCALE = 1e4;

@@ -5,14 +5,14 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 /**
- * Package dependency rule (docs/ARCHITECTURE.md §7): data ← solver ← world ← web.
+ * Package dependency rule (docs/ARCHITECTURE.md §T1): data ← solver ← world ← web.
  * `graph` may use solver/world *types* only. HiGHS is reachable only from `solver`.
  * Each entry lists what a package must NOT import.
  */
 const HIGHS = { name: 'highs', message: 'HiGHS is reachable only through the solver LpBackend.' };
 const forbid = (pkg, why) => ({ name: pkg, message: why });
 const DATA_BUILD = { name: '@sps/data/build', message: 'The data build pipeline is Node-only.' };
-const layering = 'Violates the package dependency rule (docs/ARCHITECTURE.md §7).';
+const layering = 'Violates the package dependency rule (docs/ARCHITECTURE.md §T1).';
 
 /** @type {Record<string, { paths: object[]; allowTypeImports?: boolean }>} */
 export const boundaries = {

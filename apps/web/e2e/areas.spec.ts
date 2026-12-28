@@ -1,5 +1,5 @@
 /**
- * G5 (docs/PLAN.md): a large plan is drawn in areas. An area collapses to one
+ * G5 (docs/archive/PLAN.md): a large plan is drawn in areas. An area collapses to one
  * box and expands again, its name can be changed for the factory, and the
  * factory can turn grouping off. Areas come from pinch points by default
  * (A87), or from part types; a big new plan opens with big areas collapsed (A89).

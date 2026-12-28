@@ -1,5 +1,5 @@
 /**
- * M7 (docs/PLAN.md): the factory flowchart shows the plan, its edges carry
+ * M7 (docs/archive/PLAN.md): the factory flowchart shows the plan, its edges carry
  * rates, and selection syncs both ways between the flowchart and the table.
  */
 import type { Locator, Page } from '@playwright/test';

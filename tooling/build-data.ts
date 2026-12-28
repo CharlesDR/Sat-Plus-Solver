@@ -1,5 +1,5 @@
 /**
- * `pnpm build:data`: runs the data pipeline (docs/ARCHITECTURE.md §6) and the
+ * `pnpm build:data`: runs the data pipeline (docs/ARCHITECTURE.md §T2.4) and the
  * solver-side free-lunch check for every SF+ mod version in mod-versions/
  * (A111), then writes data/generated/<version>/{model.json,report.md}.
  * Exits non-zero on any validation error, so CI fails on bad data.

@@ -1,5 +1,5 @@
 /**
- * M8 acceptance (docs/PLAN.md): the world view is home. Factories A and B,
+ * M8 acceptance (docs/archive/PLAN.md): the world view is home. Factories A and B,
  * a pull link of Iron Plate A → B drawn on the canvas, A's demand follows B,
  * the ledger shows what A sends and B receives, collapsing a group with both
  * hides the internal link, item trace marks exactly what touches the item,

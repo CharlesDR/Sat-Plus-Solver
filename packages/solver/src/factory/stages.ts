@@ -1,4 +1,4 @@
-/** The lexicographic stage loop: stack solves, elastic retries, polish and tidy (§3.3, §3.5). Split from solve.ts (F1); behavior unchanged. */
+/** The lexicographic stage loop: stack solves, elastic retries, polish and tidy (§T4.3, §T4.5). Split from solve.ts (F1); behavior unchanged. */
 import type { LpBackend, LpConstraint, LpModel, LpOptions, LpSolution, LpTerm } from '../lp/types';
 import { emptyResult, finish, fmt, numerical } from './checks';
 import {
@@ -41,9 +41,9 @@ import type {
 } from './types';
 
 /**
- * The lexicographic driver (§3.3): solves each objective of the stack in
+ * The lexicographic driver (§T4.3): solves each objective of the stack in
  * order, holding every earlier one at `f_k ≤ f_k* + tol·max(|f_k*|, ε)`. A
- * later stage that fails is retried once at 10× tolerance, with a warning (§3.5).
+ * later stage that fails is retried once at 10× tolerance, with a warning (§T4.5).
  */
 export async function solveStack(
   p: Problem,
@@ -406,7 +406,7 @@ export function lexLocks(
   });
 }
 
-/** Stage 1 returned no usable plan: diagnose why (§3.5). */
+/** Stage 1 returned no usable plan: diagnose why (§T4.5). */
 async function interpret(
   p: Problem,
   sol: LpSolution,
@@ -465,7 +465,7 @@ async function interpret(
 }
 
 /**
- * Infeasible (§3.5): re-solve with slack on node caps and import caps,
+ * Infeasible (§T4.5): re-solve with slack on node caps and import caps,
  * minimizing the relaxation, and report what would make the plan feasible.
  */
 async function elastic(

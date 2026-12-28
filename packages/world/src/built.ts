@@ -1,8 +1,8 @@
 /**
- * Build marks (docs/ARCHITECTURE.md §4.8, A44): "Mark as built" stores a
+ * Build marks (docs/ARCHITECTURE.md §P9.2, A44): "Mark as built" stores a
  * factory's plan as it stands in the game, and every resolution checks the
  * mark against today's world. Each deficit is its own flag; the check is
- * arithmetic only (the built plan is run as a manual plan, §4.7). Pure: the
+ * arithmetic only (the built plan is run as a manual plan, §P9.1). Pure: the
  * time of marking is passed in.
  */
 import type { Model } from '@sps/data';
@@ -191,7 +191,7 @@ export interface BuildNow {
   imports: ImportCap[];
 }
 
-/** Checks a factory's build mark against today's world (A44, §4.8). */
+/** Checks a factory's build mark against today's world (A44, §P9.2). */
 export function checkBuild(
   model: Pick<Model, 'recipes' | 'nodes' | 'meta'>,
   world: World,

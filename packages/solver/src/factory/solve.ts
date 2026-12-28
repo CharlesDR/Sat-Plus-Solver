@@ -41,10 +41,10 @@ export interface Solver {
   /** The backend it solves on, for other LPs on the same thread (network sizing). */
   readonly backend: LpBackend;
   /**
-   * Solves one factory (docs/ARCHITECTURE.md §3): filters and prunes recipes,
+   * Solves one factory (docs/ARCHITECTURE.md §T4): filters and prunes recipes,
    * builds the LP or MILP (item balance, node capacity, imports, surplus,
    * whole machines, resource-type indicators), solves the objective stack
-   * lexicographically, handles every backend status with the §3.5
+   * lexicographically, handles every backend status with the §T4.5
    * diagnostics, and checks the plan before returning it. Deterministic:
    * identical input gives identical output, whatever the cache holds.
    */
@@ -126,7 +126,7 @@ async function solveFactory(
       importFree.set(i.item, (importFree.get(i.item) ?? 0) + free);
   }
 
-  // Recipe filter, then reachability (§3.5) and pruning.
+  // Recipe filter, then reachability (§T4.5) and pruning.
   const filtered = filterRecipes(ctx.recipes, request.recipes);
   const { disabled } = filtered;
   // Miner fluid modules (A69): leave out the ones not allowed, and with the

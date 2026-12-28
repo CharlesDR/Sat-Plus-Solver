@@ -117,7 +117,7 @@ export interface FocusPlan {
 }
 
 /**
- * World edits that need the solver: "size power plant" (§4.5), and the swap
+ * World edits that need the solver: "size power plant" (§P8.2), and the swap
  * previews of a plan tweak (A35): the factory as it would solve with
  * `from` swapped for each candidate.
  */

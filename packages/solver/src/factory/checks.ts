@@ -1,4 +1,4 @@
-/** Result checks and result shapes (§3.5): `finish`, `validate` and failure results. Split from solve.ts (F1); behavior unchanged. */
+/** Result checks and result shapes (§T4.5): `finish`, `validate` and failure results. Split from solve.ts (F1); behavior unchanged. */
 import type { LpSolution } from '../lp/types';
 import { BALANCE_TOL, MAX_TOLERANCE, MIN_RATE, MIN_TOLERANCE, NONNEG_TOL } from './constants';
 import { planStarters } from './reachability';

@@ -1,7 +1,7 @@
 /**
  * Per-browser display preferences (theme, sidebar). They are not part of the
  * world document, so they never travel with a save or a share link. Every
- * storage access is wrapped in try/catch (CLAUDE.md): without storage the
+ * storage access is wrapped in try/catch (§T8): without storage the
  * defaults apply and nothing else changes.
  */
 import { useCallback, useState } from 'react';

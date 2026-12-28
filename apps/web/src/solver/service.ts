@@ -67,7 +67,7 @@ export interface SolverService {
   dataHash: string;
   catalog: Catalog;
   /**
-   * Resolves the whole world (§4.3), memoizing factory solves across calls,
+   * Resolves the whole world (§T5.2), memoizing factory solves across calls,
    * and returns its summary plus the focused factory's plan and flowchart.
    * `onProgress` hears each factory as it starts.
    */

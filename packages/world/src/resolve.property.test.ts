@@ -1,5 +1,5 @@
 /**
- * World properties (docs/ARCHITECTURE.md §9) over random worlds on the
+ * World properties (docs/ARCHITECTURE.md §T10) over random worlds on the
  * vanilla-mini model, DAGs and cycles alike. Fixed seed keeps CI deterministic.
  */
 import type { Model } from '@sps/data';
@@ -131,7 +131,7 @@ const property = (check: (r: WorldResult, world: World) => void) =>
     check(r, world);
   });
 
-describe('world properties (§9)', () => {
+describe('world properties (§T10)', () => {
   test('conservation: every item balances in every factory, group and the save', async () => {
     await fc.assert(
       property((r) => {

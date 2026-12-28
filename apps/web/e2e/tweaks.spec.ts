@@ -1,5 +1,5 @@
 /**
- * M12 (docs/PLAN.md): plan tweaks from the flowchart. A ban, a swap and an
+ * M12 (docs/archive/PLAN.md): plan tweaks from the flowchart. A ban, a swap and an
  * import each change the plan; Undo (button or Ctrl+Z) and Revert all walk
  * them back; tweaks are saved with the world.
  */

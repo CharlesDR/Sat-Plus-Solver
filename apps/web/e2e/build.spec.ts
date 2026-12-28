@@ -1,5 +1,5 @@
 /**
- * M15 (docs/PLAN.md): build marks. Mark as built matches; raising the target
+ * M15 (docs/archive/PLAN.md): build marks. Mark as built matches; raising the target
  * flags Needs expansion; Restore build switches to manual with the built
  * plan; Clear mark removes it; the world view counts factories off their
  * build.

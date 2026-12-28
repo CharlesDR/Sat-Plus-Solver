@@ -15,7 +15,7 @@ import {
 } from './solve';
 import type { ObjectiveId, SolveRequest, SolveResult } from './types';
 
-/** M4 (docs/PLAN.md): objectives O3–O6, the lexicographic stack, MILP, import costing, power. */
+/** M4 (docs/archive/PLAN.md): objectives O3–O6, the lexicographic stack, MILP, import costing, power. */
 const model = vanillaMini as Model;
 const backend = createHighsBackend();
 

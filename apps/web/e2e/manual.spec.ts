@@ -1,5 +1,5 @@
 /**
- * M13 (docs/PLAN.md): manual mode. The switch freezes the solved plan; edits
+ * M13 (docs/archive/PLAN.md): manual mode. The switch freezes the solved plan; edits
  * change flows by arithmetic, a shortfall shows as Missing; Undo, Revert all,
  * switching back (the plan is kept) and Discard; it survives a reload.
  */

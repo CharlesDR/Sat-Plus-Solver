@@ -1,5 +1,5 @@
 /**
- * The world view's panels (PLAN M8, §4.5): item ledger (save-wide, per group
+ * The world view's panels (PLAN M8, §P8.2): item ledger (save-wide, per group
  * or per factory), factory table, link table, spare output, power, node pool
  * and groups.
  */

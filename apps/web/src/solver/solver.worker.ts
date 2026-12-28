@@ -1,6 +1,6 @@
 /**
  * Solver worker: loads the model and HiGHS off the main thread and answers
- * world solve requests one at a time (CLAUDE.md: the main thread never runs the LP).
+ * world solve requests one at a time (§T8: the main thread never runs the LP).
  */
 import { createHighsBackend, createSolver } from '@sps/solver';
 import { lazyLayoutWorker } from '../flowchart/engine';

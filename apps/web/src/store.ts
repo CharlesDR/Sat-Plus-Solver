@@ -1,6 +1,6 @@
 /**
  * The app store. Its `world` is the `World` document, which is also the
- * save/share format (CLAUDE.md). Every edit replaces the parts it touches and
+ * save/share format (§T8). Every edit replaces the parts it touches and
  * shares the rest, so unchanged factories keep their identity.
  */
 import type { MinerFluidSupply, MinerFluids, ObjectiveId } from '@sps/solver';

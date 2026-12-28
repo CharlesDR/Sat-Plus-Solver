@@ -1,5 +1,5 @@
 /**
- * Factory flowchart (docs/ARCHITECTURE.md §5, PLAN M7): a solved plan as a
+ * Factory flowchart (docs/ARCHITECTURE.md §T4.6, PLAN M7): a solved plan as a
  * graph of recipe, resource-node, import, target/export and byproduct nodes,
  * joined by one edge per item and producer → consumer pair.
  *

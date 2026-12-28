@@ -2,7 +2,7 @@
  * Network sizing (A56): machine counts for a drawn production network whose
  * wiring is fixed but whose counts are only partly given, as in a
  * Satisfactory Modeler save where most nodes are unlimited. Built here
- * because only the solver builds LP rows (CLAUDE.md).
+ * because only the solver builds LP rows (§T8).
  *
  * Every machine runs fully fed: a connected input takes exactly what its
  * count needs, over its incoming edges. An output may give its edges less

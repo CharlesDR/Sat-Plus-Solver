@@ -1,12 +1,12 @@
 /**
- * World-layer result types (docs/ARCHITECTURE.md §4.3–4.5). Units as in the
+ * World-layer result types (docs/ARCHITECTURE.md §T5.2–4.5). Units as in the
  * solver: items/min, fluids m³/min, power MW (positive = consumption).
  */
 import type { NodePurity } from '@sps/data';
 import type { ItemRate, PowerSummary, SolveRequest, SolveResult, SolveStatus } from '@sps/solver';
 import type { Link, ManualEntry } from './document';
 
-/** Solves one factory; injected so the world layer never sees the LP backend (§7). */
+/** Solves one factory; injected so the world layer never sees the LP backend (§T1). */
 export type SolveFactory = (request: SolveRequest) => Promise<SolveResult>;
 
 /**
@@ -95,7 +95,7 @@ export interface FactoryResult extends ScopeTotals {
   status: FactoryStatus;
   /** The effective request: defaults, overrides, link demand and link imports. */
   request: SolveRequest;
-  /** Memoization key of `request` (§4.3 step 5); `manual` in manual mode. */
+  /** Memoization key of `request` (§T5.2 step 5); `manual` in manual mode. */
   key: string;
   /** In manual mode (A36), the plan's arithmetic as a result: not solver-checked. */
   result: SolveResult;
@@ -106,7 +106,7 @@ export interface FactoryResult extends ScopeTotals {
   manual?: { missing: ItemRate[]; targets: ItemRate[] };
   /** The plan as recipe groups (A36 entries), sorted; empty when it has no plan. What "Mark as built" stores. */
   plan: ManualEntry[];
-  /** Build mark check (A44, §4.8), when the factory is marked as built. */
+  /** Build mark check (A44, §P9.2), when the factory is marked as built. */
   build?: BuildCheck;
   /** Its targets split (A92), by item, sorted; missing when it has none. */
   targets?: TargetSplit[];
@@ -164,7 +164,7 @@ export interface RecipeChange {
   now: number;
 }
 
-/** One deficit between a factory's build mark and today's world (A44, §4.8). */
+/** One deficit between a factory's build mark and today's world (A44, §P9.2). */
 export type BuildFlag =
   /** Can't get enough inputs: needed beyond what links and imports supply. */
   | { kind: 'inputs-short'; severity: 'error'; items: ItemRate[] }

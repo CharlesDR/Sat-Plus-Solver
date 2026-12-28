@@ -22,7 +22,7 @@ const heaterVar = (id: string) => `heater:${id}`;
 const netPower = (r: Recipe): number => -r.powerMW;
 
 /**
- * Build-time check (docs/ARCHITECTURE.md §3.2), on recipes that have inputs and
+ * Build-time check (docs/ARCHITECTURE.md §T4.2), on recipes that have inputs and
  * draw on no node, with each recipe's activity ≤ 1 and every item's net ≥ 0:
  *  1. items: maximize total net item output, with grid power freely available
  *     (a loop that multiplies items is a free lunch even if it needs power);

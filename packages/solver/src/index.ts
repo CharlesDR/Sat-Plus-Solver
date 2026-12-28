@@ -1,7 +1,7 @@
 /**
  * @sps/solver — factory layer: LP/MILP model builder, objectives, diagnostics.
  * Pure TypeScript; reaches HiGHS only via the LpBackend interface.
- * See docs/ARCHITECTURE.md §3 and §5. The LP plumbing and the build-time
+ * See docs/ARCHITECTURE.md §T4 and §T4.6. The LP plumbing and the build-time
  * free-lunch check land in M1; the factory solver (O1/O2) in M2, O3–O6 and the
  * lexicographic stack in M4.
  */

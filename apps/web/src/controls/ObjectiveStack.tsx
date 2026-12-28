@@ -1,7 +1,7 @@
 import type { ObjectiveId } from '@sps/solver';
 import { useId } from 'react';
 
-/** Plain names (UX-5); the O-codes of ARCHITECTURE §3.3 show in a tooltip. */
+/** Plain names (UX-5); the O-codes of ARCHITECTURE §T4.3 show in a tooltip. */
 export const OBJECTIVE_LABELS: Record<ObjectiveId, string> = {
   resources: 'Fewest raw resources',
   scarcity: 'Scarcity-weighted resources',

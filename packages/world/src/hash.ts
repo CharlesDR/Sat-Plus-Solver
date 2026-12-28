@@ -1,5 +1,5 @@
 /**
- * Cache keys for per-factory solves (§4.3 step 5): a canonical JSON form of
+ * Cache keys for per-factory solves (§T5.2 step 5): a canonical JSON form of
  * the effective request and a 64-bit FNV-1a hash of it. Pure and browser-safe.
  */
 import type { SolveRequest, SolveResult } from '@sps/solver';
@@ -43,7 +43,7 @@ export function createSolveCache(): SolveCache {
 /**
  * Canonical form and key of one factory solve: `hash(modelHash, effectiveRequest)`.
  * The effective request already holds the resolved link rates (as demand and
- * import caps) and the node budget, so the key covers all four (§4.3).
+ * import caps) and the node budget, so the key covers all four (§T5.2).
  */
 export function solveKey(
   modelHash: string,

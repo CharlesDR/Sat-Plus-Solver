@@ -1,5 +1,5 @@
 /**
- * M16 (docs/PLAN.md): nested factories. A sub-factory's output reaches its
+ * M16 (docs/archive/PLAN.md): nested factories. A sub-factory's output reaches its
  * parent through the automatic link and shows as a box on the parent's
  * flowchart; the breadcrumb shows the path, and Esc steps back one level at
  * a time from a grandchild to the world.

@@ -2,7 +2,7 @@ import { ESLint } from 'eslint';
 import { describe, expect, test } from 'vitest';
 
 // Lints virtual files against the real repo config to prove the package
-// dependency rule (docs/ARCHITECTURE.md §7) is enforced. The files need not exist.
+// dependency rule (docs/ARCHITECTURE.md §T1) is enforced. The files need not exist.
 const eslint = new ESLint({ cwd: new URL('..', import.meta.url).pathname });
 
 async function restrictedImportErrors(filePath: string, code: string): Promise<string[]> {

@@ -1,5 +1,5 @@
 /**
- * M6 acceptance (docs/PLAN.md) in the factory view: several targets, a
+ * M6 acceptance (docs/archive/PLAN.md) in the factory view: several targets, a
  * single alternate turned on and used, the max-tier filter, resource limits
  * below usage (A33), and settings that inherit the world defaults.
  */

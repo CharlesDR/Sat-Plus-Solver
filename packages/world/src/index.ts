@@ -1,7 +1,7 @@
 /**
  * @sps/world — world layer: factories, groups, links, resolution, ledgers.
  * Pure TypeScript; depends on the solver's public API only, and reaches the
- * solver through an injected `solveFactory`. See docs/ARCHITECTURE.md §4.
+ * solver through an injected `solveFactory`. See docs/ARCHITECTURE.md §T5.
  */
 export const PACKAGE_NAME = '@sps/world';
 export * from './document';
