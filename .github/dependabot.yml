@@ -17,6 +17,14 @@ updates:
       # Remove this once typescript-eslint supports TS 7.
       - dependency-name: typescript
         update-types: [version-update:semver-major]
+      # Held back from PR #86 (Charles, 2026-12-28), each until its to-do
+      # idea is decided; remove its line then. React Flow 13 drops `useStore`
+      # (DP-1). HiGHS 1.16 plans the warp-drive layout benchmark differently,
+      # which moves its layout-score baselines (DP-2).
+      - dependency-name: '@xyflow/react'
+        versions: ['13.x']
+      - dependency-name: highs
+        versions: ['1.16.x']
     groups:
       npm:
         update-types: [major, minor, patch]
