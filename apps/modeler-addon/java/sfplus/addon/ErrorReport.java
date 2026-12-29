@@ -18,6 +18,6 @@ final class ErrorReport {
         if (text.length() > 6000) text = text.substring(0, 6000) + "...";
         JTextArea area = new JTextArea(title + "\n\n" + text, 18, 80);
         area.setEditable(false);
-        JOptionPane.showMessageDialog(null, new JScrollPane(area), "Optimal Solve", JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(null, new JScrollPane(area), "BagelSolve", JOptionPane.ERROR_MESSAGE);
     }
 }

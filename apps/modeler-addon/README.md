@@ -1,6 +1,6 @@
-# Modeler add-on: Optimal Solve
+# BagelSolve: the Satisfactory Modeler add-on
 
-An add-on for Satisfactory Modeler 1.8.0 that runs this repo's solver inside Modeler. It adds three
+BagelSolve is an add-on for Satisfactory Modeler 1.8.0 that runs this repo's solver inside Modeler. It adds three
 buttons under the output-port column of the open outpost:
 
 - **Optimal Solve** fills what the outpost still needs with an optimal chain, offers several plans
