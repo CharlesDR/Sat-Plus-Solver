@@ -1,8 +1,8 @@
-# Sat-Plus-Solver
+# BagelPlan
 
-A client-side production planner for the Satisfactory Plus (SF+) mod. It has two layers: a world of linked factories, and an LP/MILP solver inside each factory.
+BagelPlan is a client-side production planner for the Satisfactory Plus (SF+) mod. It has two layers: a world of linked factories, and an LP/MILP solver inside each factory.
 
-**Use it:** <https://charlesdr.github.io/Sat-Plus-Solver/>. Everything runs in your browser; nothing is uploaded. For one factory on its own, try [simple mode](https://charlesdr.github.io/Sat-Plus-Solver/simple/), which keeps its own saves.
+**Use it:** <https://charlesdr.github.io/BagelPlan/>. Everything runs in your browser; nothing is uploaded. For one factory on its own, try [simple mode](https://charlesdr.github.io/BagelPlan/simple/), which keeps its own saves.
 
 ## Using the planner
 
@@ -16,12 +16,13 @@ A client-side production planner for the Satisfactory Plus (SF+) mod. It has two
 
 [`examples/world.json`](examples/world.json) is a small save: an Iron Works that feeds a Frame Factory over a pulled Iron Plate link and a fixed Iron Rod link (both in the "Starter Base" group), a Steel Mill, and a Coal Power plant sized so world power nets to 0 MW.
 
-- **[Open the sample world](https://charlesdr.github.io/Sat-Plus-Solver/#z=tVlNb-M2EP0rAs9iYLPZJvFxCwTNIcACLdrDIoexNLZZU6SWH0ncwP3tBSnbkeXIHqboJQioN28-NI-mhm-sQQ9s9sae2Wx6W7IaPPwKbsVmjJWsMfUfaJ00ms2YmIifr366ur69Y9uSLaDyxkp0bPb9jcmazZi0RvMXY9eOlUxDg2zGHqzRxZ-7taU1oX2IUOfBerSsZBZ_BHQ-huDBLtFHwqdtyYIG5-RSY_3QtMZ26yVrrTRW-g2bTUqmjY8BsEdYoyv8CotWgd_9u7DQYNHFuSnaoJS7Sg6dCbaKdm_bkvkXhPXO5y6PZNjL4T4R3XdEOWm8MemxYbNYx6DA8sQc0eCRzb5sc_Mkhe88ouKNVOo9hd_iWvHYrZ2PtTOfIzSHQK8n_0-klQHFW_OSKriL9BcDqvi2W3uv9B51oc4vh5in11-uxN1kun2KRpVsUxwMlETd-eQQlg3q-P5mC1AOSzaXpgHn-DxY3VuuwM5NsqrR8hT1EjVa8KYHissjzxayckbL0PBFQMWtqbkOlUKwu1BaBdq_wyMo_TmlkkbLv7Hm5zAK4RkdH8lGyR9B1vHpOY5mU6GSMEayD3-F4NHyZs2nfG6kQstPk_2cFXdKxpa4bNuq4PM9nlrRPQYL2f6GNhe9iU9V9IwV3WNWRc9Y0T1mVHTUZuCtRW-NwtDwyqxxTJsfBH1Om9ZUa_Rn5eeM6ulrREAHUHp41C7dGh05SHscX5mmhcpneBhYkD0tYG5lRQaSebudjQwk8-52OzqSzNxCtYYl1vx42_1H3E2n1d1_IJjj9c2CEsFRO-biyXm-mJ5mz8OInILcpyKzP0W2Ek4syJ6IShB5ShBUJYg8JQiyEkSmEsRoI09vYDqhVGiMALCe39wSCPKUID6lBEFTghhXQnJ2tAn3j59ZYCJ__GEkIY9_UfPQNA8uqEWwxFyPwBR-kVNLkV9LkWpJwdDYcuo9RNM8ZNRbXKp38NLooxeEfrVRqJEvwdGRJObXSnqsebsy8fRW8Qa8P86AbMSdCkuK0-G28TGCwrTa1NYsUdNQFMb-dyEdSWE-3m1zsBR2DT7YeDC_1CE9IIW3d04nAym8Ptg5oRAH2GVOQZaJyJSJ-IxMRo2IMhEXay6IxRYkmYgMmQiyTESmTESGTIZYCjtRJiJPJoIqE5EnE0GTiRiVSVyXsc33H9fchRYtXz1_1IXn0D4OMofAbnd97ht8SNh98X0KN-ZXEP0OceN8tPiGuBO-s9PAk0nLuRFJOtl-OPbYZk6R0zC46xdXgK6LFHaxS8sVRqvN-Zn-026I3LumeB_aH4bjaaH4Ci4O5yujFLQO94f4w7h6MKneD6lP8E9xxqrXPZfdrQQr2cKaZnhT4k3_zmE3yU6IZNZdw2AcXq-lTmxBqXgF4y1oF0vYezZH5SOnjDWfbg-xW1Pn-49juBPvC_mK9fuYfUIM5KlkNS4gKJ_m8Gb-F1Zepk_Y78xVYKv48p9iOAot6ArZbHI1mUymJQPl0epUwkOPrYzCR6hWsQ96M3jnD121H9gdhv_bkjXw-nuKSAelSgbPRtb3Ksj666a1pg5VNPQ2xP1KNq2SKaq0so1tWeM3Y1Tk2v4L)** in the planner, or
+- **[Open the sample world](https://charlesdr.github.io/BagelPlan/#z=tVlNb-M2EP0rAs9iYLPZJvFxCwTNIcACLdrDIoexNLZZU6SWH0ncwP3tBSnbkeXIHqboJQioN28-NI-mhm-sQQ9s9sae2Wx6W7IaPPwKbsVmjJWsMfUfaJ00ms2YmIifr366ur69Y9uSLaDyxkp0bPb9jcmazZi0RvMXY9eOlUxDg2zGHqzRxZ-7taU1oX2IUOfBerSsZBZ_BHQ-huDBLtFHwqdtyYIG5-RSY_3QtMZ26yVrrTRW-g2bTUqmjY8BsEdYoyv8CotWgd_9u7DQYNHFuSnaoJS7Sg6dCbaKdm_bkvkXhPXO5y6PZNjL4T4R3XdEOWm8MemxYbNYx6DA8sQc0eCRzb5sc_Mkhe88ouKNVOo9hd_iWvHYrZ2PtTOfIzSHQK8n_0-klQHFW_OSKriL9BcDqvi2W3uv9B51oc4vh5in11-uxN1kun2KRpVsUxwMlETd-eQQlg3q-P5mC1AOSzaXpgHn-DxY3VuuwM5NsqrR8hT1EjVa8KYHissjzxayckbL0PBFQMWtqbkOlUKwu1BaBdq_wyMo_TmlkkbLv7Hm5zAK4RkdH8lGyR9B1vHpOY5mU6GSMEayD3-F4NHyZs2nfG6kQstPk_2cFXdKxpa4bNuq4PM9nlrRPQYL2f6GNhe9iU9V9IwV3WNWRc9Y0T1mVHTUZuCtRW-NwtDwyqxxTJsfBH1Om9ZUa_Rn5eeM6ulrREAHUHp41C7dGh05SHscX5mmhcpneBhYkD0tYG5lRQaSebudjQwk8-52OzqSzNxCtYYl1vx42_1H3E2n1d1_IJjj9c2CEsFRO-biyXm-mJ5mz8OInILcpyKzP0W2Ek4syJ6IShB5ShBUJYg8JQiyEkSmEsRoI09vYDqhVGiMALCe39wSCPKUID6lBEFTghhXQnJ2tAn3j59ZYCJ__GEkIY9_UfPQNA8uqEWwxFyPwBR-kVNLkV9LkWpJwdDYcuo9RNM8ZNRbXKp38NLooxeEfrVRqJEvwdGRJObXSnqsebsy8fRW8Qa8P86AbMSdCkuK0-G28TGCwrTa1NYsUdNQFMb-dyEdSWE-3m1zsBR2DT7YeDC_1CE9IIW3d04nAym8Ptg5oRAH2GVOQZaJyJSJ-IxMRo2IMhEXay6IxRYkmYgMmQiyTESmTESGTIZYCjtRJiJPJoIqE5EnE0GTiRiVSVyXsc33H9fchRYtXz1_1IXn0D4OMofAbnd97ht8SNh98X0KN-ZXEP0OceN8tPiGuBO-s9PAk0nLuRFJOtl-OPbYZk6R0zC46xdXgK6LFHaxS8sVRqvN-Zn-026I3LumeB_aH4bjaaH4Ci4O5yujFLQO94f4w7h6MKneD6lP8E9xxqrXPZfdrQQr2cKaZnhT4k3_zmE3yU6IZNZdw2AcXq-lTmxBqXgF4y1oF0vYezZH5SOnjDWfbg-xW1Pn-49juBPvC_mK9fuYfUIM5KlkNS4gKJ_m8Gb-F1Zepk_Y78xVYKv48p9iOAot6ArZbHI1mUymJQPl0epUwkOPrYzCR6hWsQ96M3jnD121H9gdhv_bkjXw-nuKSAelSgbPRtb3Ksj666a1pg5VNPQ2xP1KNq2SKaq0so1tWeM3Y1Tk2v4L)** in the planner, or
 - download the file and use **File → Import world file**, or
 - print it from the command line with `pnpm world solve examples/world.json`.
 
 - Docs: [`docs/README.md`](docs/README.md), the index to the design, status, plan and decisions
 - Contributor rules: [`CLAUDE.md`](CLAUDE.md)
+- The repo also holds BagelSolve, an add-on that brings the same planning rules into Satisfactory Modeler, in [`apps/modeler-addon`](apps/modeler-addon).
 
 ## Development
 
@@ -54,7 +55,7 @@ In a sandbox with a preinstalled Chromium, point Playwright at it with `PLAYWRIG
 
 ## Deployment
 
-CI deploys `main` to GitHub Pages: after lint, typecheck, tests, the build and the end-to-end suite pass on a push to `main`, the `deploy` job publishes `apps/web/dist`. The build uses relative asset paths, so it works under the `/Sat-Plus-Solver/` project path. Pages must be set to deploy from GitHub Actions once (repository Settings → Pages → Source: GitHub Actions).
+CI deploys `main` to GitHub Pages: after lint, typecheck, tests, the build and the end-to-end suite pass on a push to `main`, the `deploy` job publishes `apps/web/dist`. The build uses relative asset paths, so it works under the `/BagelPlan/` project path. Pages must be set to deploy from GitHub Actions once (repository Settings → Pages → Source: GitHub Actions).
 
 The end-to-end suite (`apps/web/e2e`) covers the full journey (world → link → drill-down → recipe toggle → back → export → import → reload), the diagnostics fixes, saves and sharing, the flowchart, and an accessibility pass (axe, WCAG 2.1 A/AA, light and dark, plus keyboard use). Every test fails on any console error.
 

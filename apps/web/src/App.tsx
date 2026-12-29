@@ -167,7 +167,7 @@ function AppFrame(props: {
           <header className="topbar">
             <div className="brand">
               <LogoMark />
-              <h1>Sat-Plus-Solver</h1>
+              <h1>BagelPlan</h1>
               {world.meta.name && (
                 <span className="world-name" data-help="world-name">
                   {world.meta.name}

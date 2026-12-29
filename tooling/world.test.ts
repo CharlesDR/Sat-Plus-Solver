@@ -59,7 +59,7 @@ describe('pnpm world solve', () => {
       `#z=${deflateRawSync(Buffer.from(json)).toString('base64url')}`,
       `#w=${lzString.compressToEncodedURIComponent(json)}`,
     ]) {
-      const link = `https://charlesdr.github.io/Sat-Plus-Solver/${fragment}`;
+      const link = `https://charlesdr.github.io/BagelPlan/${fragment}`;
       const { code, stdout } = await runWorldCli(['solve', link, '--model', MINI, '--summary']);
       expect(code).toBe(0);
       expect(stdout).toMatch(/^Targets: .*Reinforced Iron Plate 5\.0/m);

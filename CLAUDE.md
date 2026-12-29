@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-A client-side, two-layer production planner for the Satisfactory Plus (SF+) mod. The outer layer is a world of factories joined by links; inside each factory is an LP/MILP solver with satisfactory-tools parity.
+BagelPlan is a client-side, two-layer production planner for the Satisfactory Plus (SF+) mod. The outer layer is a world of factories joined by links; inside each factory is an LP/MILP solver with satisfactory-tools parity. The repo also holds BagelSolve, its Satisfactory Modeler add-on, in `apps/modeler-addon`.
 
 **Read first:** [`docs/README.md`](docs/README.md), the docs index. It says where the Design, Status, Plan and Archive are, and which sections to read for each kind of task. Before any code change, read the rules the code never breaks, in `docs/ARCHITECTURE.md` §T8.
 

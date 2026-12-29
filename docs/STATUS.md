@@ -2,7 +2,7 @@
 
 What is built today, compared with the Design in [`ARCHITECTURE.md`](ARCHITECTURE.md). This is a snapshot: each delivery overwrites it, in the same PR as the code.
 
-- **Version:** `main` at `b94bcf7` (PR #91, 2026-12-28), deployed to https://charlesdr.github.io/Sat-Plus-Solver/ by that commit's CI run. `World.v` is 18. Mod versions 2026.3.489, 2026.4.651 and 2026.4.842; new worlds start on 2026.4.842.
+- **Version:** `main` at `b94bcf7` (PR #91, 2026-12-28), deployed to https://charlesdr.github.io/BagelPlan/ by that commit's CI run. `World.v` is 18. Mod versions 2026.3.489, 2026.4.651 and 2026.4.842; new worlds start on 2026.4.842.
 - **Last checked:** 2026-12-28, from the code, the test suite, and CI on PR #91 and `main`. Claude's container can't open the live site, so the deploy is checked through the CI run's deploy job. Anything not checked one of these ways is marked "not verified".
 
 ## Product sections
@@ -22,13 +22,13 @@ What is built today, compared with the Design in [`ARCHITECTURE.md`](ARCHITECTUR
 | §P11 Satisfactory Modeler files          | Built | e2e `modeler`. Modeler's own handling of our files is inferred (A56, A58)                                                                                                                                                                            |
 | §P12 Screens                             | Built | e2e and `visibility.spec`                                                                                                                                                                                                                            |
 | §P13 Flowchart and world canvas          | Built | Graph tests, layout score, e2e `flowchart`, `areas`                                                                                                                                                                                                  |
-| §P14 Modeler add-on: purpose and scope   | Built | In Charles's Modeler copy since 2026-12-22; code in `apps/modeler-addon` since PR #93. No automated tests (§T11)                                                                                                                                     |
+| §P14 BagelSolve: purpose and scope       | Built | In Charles's Modeler copy since 2026-12-22; code in `apps/modeler-addon` since PR #93. No automated tests (§T11)                                                                                                                                     |
 | §P15 Optimal Solve                       | Built | Checked 2026-12-24 on the 104 outposts of Charles's save: 95 of 96 written plans matched Modeler exactly. Known limit: see below                                                                                                                     |
 | §P16 Add batch of parts, Clean up layout | Built | Built 2026-12-28 (MA-1, MA-2). Clean-up checked in Modeler on every outpost of two of Charles's saves (all kept every number); batch checked at T0, T3 and T5. Not verified by Charles yet                                                           |
 
 ## Known defects
 
-- **Modeler add-on, Priority Splitters.** The planner treats a Priority Splitter as one junction, but Modeler keeps a row per output belt. A plan that relies on a free connector on one output fails the read-back, and Apply undoes it. The one known case is the Brass outpost (526) in Charles's save.
+- **BagelSolve, Priority Splitters.** The planner treats a Priority Splitter as one junction, but Modeler keeps a row per output belt. A plan that relies on a free connector on one output fails the read-back, and Apply undoes it. The one known case is the Brass outpost (526) in Charles's save.
 - **BF-5.** A Smelter Module route with a fluid uses the Fluid-Crusher's power, 5 MW too high by the mod files, and its build cost (§P3.2, A11).
 
 No live trials. No place found where the code differs from the Technical part; that was spot-checked, not checked in full.

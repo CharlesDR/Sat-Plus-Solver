@@ -1,18 +1,18 @@
-# Sat-Plus-Solver — Design
+# BagelPlan and BagelSolve — Design
 
-What the planner is, as a finished product. **Part P (Product)** says what it does and why, by feature: a user would notice if any of it changed. **Part T (Technical)** says how it is built, by component, and names the P sections each part supports. Both are written in the present tense as the intended end state. What is built today is in [`STATUS.md`](STATUS.md), and what comes next is in the Plan; [`README.md`](README.md) is the index. A point still to be settled is marked "Undecided: …, see <id>", and its question is in the Plan.
+What BagelPlan and BagelSolve are, as finished products. **Part P (Product)** says what it does and why, by feature: a user would notice if any of it changed. **Part T (Technical)** says how it is built, by component, and names the P sections each part supports. Both are written in the present tense as the intended end state. What is built today is in [`STATUS.md`](STATUS.md), and what comes next is in the Plan; [`README.md`](README.md) is the index. A point still to be settled is marked "Undecided: …, see <id>", and its question is in the Plan.
 
 ---
 
 # Part P — Product
 
-§P1 is about the whole product. §P2 to §P6 are the planning rules that every plan follows. §P7 to §P13 are the web app, and §P14 to §P16 are the Satisfactory Modeler add-on.
+§P1 is about the whole product. §P2 to §P6 are the planning rules that every plan follows. §P7 to §P13 are the web app, BagelPlan, and §P14 to §P16 are BagelSolve, the Satisfactory Modeler add-on.
 
 ## P1 Purpose, principles and scope
 
 ### P1.1 Purpose
 
-Sat-Plus-Solver plans production for a whole Satisfactory Plus (SF+) save, for a player who builds separate factories and ships parts between them. It runs in the browser as a static site, with nothing to install and no account. The Satisfactory Modeler add-on uses the same planning rules inside Satisfactory Modeler.
+BagelPlan plans production for a whole Satisfactory Plus (SF+) save, for a player who builds separate factories and ships parts between them. It runs in the browser as a static site, with nothing to install and no account. BagelSolve, an add-on for Satisfactory Modeler, uses the same planning rules inside Satisfactory Modeler.
 
 It has two layers:
 
@@ -43,6 +43,7 @@ Anything on the Plan's Ideas list is not part of this design until it is approve
 ### P1.4 Glossary and units
 
 - **Units.** Items per minute, fluids in m³ per minute, power in MW with consumption positive and generation negative.
+- **BagelPlan**: the web app (§P7 to §P13). **BagelSolve**: the Satisfactory Modeler add-on (§P14 to §P16). The repository and the site's address are named BagelPlan too.
 - **World**: one game save's plan, and the save and share format. **Group**: a folder of factories, with no effect on solving. **Factory**: one site, solved on its own. **Sub-factory**: a factory nested inside another.
 - **Link**: a part shipped from one factory to another, either **fixed** (a set rate) or **pull** (whatever the consumer needs).
 - **Target**: a part a factory makes, with a **For links** rate and a **Kept** rate. **Import**: a part a factory takes in, from a link or as an **unassigned import**. **Surplus**: what a factory makes beyond what is asked. **Spare**: For links output, or surplus, that no link takes. **Shortfall**: what a held build can't deliver.
@@ -429,9 +430,9 @@ An item's raw resources are those of its simplest route: base recipes, fewest ra
 - **Opening view.** A new layout is fitted to ELK's own bounds, never past 100% and never below 75%, where card text is 9 px; a bigger world opens at its top-left and Fit shows it all.
 - A click on a card selects it and shows the raw resources it extracts. Item trace marks every factory, link and group that touches an item.
 
-## P14 Modeler add-on: purpose and scope
+## P14 BagelSolve: purpose and scope
 
-The add-on brings the planning rules of §P2 to §P6 into Satisfactory Modeler 1.8.0, for Charles's own copy. It adds three buttons under the output-port column of the open outpost: Optimal Solve (§P15), Add batch of parts and Clean up layout (§P16).
+BagelSolve, the Satisfactory Modeler add-on, brings the planning rules of §P2 to §P6 into Satisfactory Modeler 1.8.0, for Charles's own copy. It adds three buttons under the output-port column of the open outpost: Optimal Solve (§P15), Add batch of parts and Clean up layout (§P16).
 
 - **Only the open outpost changes.** Nested outposts are never edited, though a plan may link to their existing outputs. Chains end at raw resources, left as open inputs: the add-on never adds miners or extractors. Counts are fractional.
 - **Every change is one undoable step**, made through Modeler's own import, which also writes a backup. Afterwards the add-on reads Modeler's own numbers back, and it undoes the change if anything that should have stayed the same has moved.
@@ -465,8 +466,8 @@ Supports every P section.
 - `packages/solver`: one factory's LP/MILP (§T4), reached through `LpBackend` (HiGHS). `createSolver(model, backend)` holds the per-model indexes and the import-cost cache. It runs the objective stack lexicographically, prunes slivers, checks every result (balance, signs, node budget) and turns each HiGHS status into a diagnostic (§T4.5). `summarizePlan` builds the plan tables and the bill of buildings and materials, shared by the web app and `pnpm solve`.
 - `packages/world`: the `World` document and its solve (§T5). Each world names its mod version. Fixed and pull links, consumers first, the shared node pool, ledgers, groups, nested and manual factories, build marks and Modeler import.
 - `packages/graph`: the factory flowchart (hexagon nodes, areas) and the world graph, laid out with ELK. Layout quality is pinned by `fixtures/layout/scores.json`.
-- `apps/web`: React and Zustand. The store holds the `World`, which is also the save and share format (share links are deflate-raw; copies of one world are recognised by `meta.worldId`); solving runs in a Web Worker, one per mod version, that loads only that version's model. The world canvas is home; a factory opens to its flowchart and plan tables (Recipes, Items, Machines); the stats scope sums any set of factories. E2E tests are in `apps/web/e2e/`.
-- `apps/modeler-addon`: the Satisfactory Modeler add-on (§T11).
+- `apps/web`: BagelPlan, the web app, in React and Zustand. The store holds the `World`, which is also the save and share format (share links are deflate-raw; copies of one world are recognised by `meta.worldId`); solving runs in a Web Worker, one per mod version, that loads only that version's model. The world canvas is home; a factory opens to its flowchart and plan tables (Recipes, Items, Machines); the stats scope sums any set of factories. E2E tests are in `apps/web/e2e/`.
+- `apps/modeler-addon`: BagelSolve, the Satisfactory Modeler add-on (§T11).
 - `tooling`: the CLIs (`pnpm solve`, `pnpm world`, `pnpm layout-score`) and the golden, all-parts and lint-boundary tests.
 
 ```
@@ -735,7 +736,7 @@ Supports §P1.2. Every change is checked against these before it is committed.
 - Saves carry `v` and `dataHash`. A `dataHash` mismatch warns and still loads.
 - Every `localStorage` access is wrapped in try/catch. The app works without storage.
 
-**Modeler add-on**
+**BagelSolve**
 
 - The repo holds none of Satisfactory Modeler's files, code or icons, and the add-on never modifies them. It reaches Modeler's classes only by reflection.
 - The add-on's driver depends only on `@sps/data`, `@sps/solver` and `@sps/world`, never on `highs` or `@sps/data/build`. ESLint enforces it.
@@ -817,7 +818,7 @@ Supports every P section.
 | Decision ids and section links | `tooling/decisions.test.ts`: every id used in the repo has its line in `DECISIONS.md`, and every § pointer names a section here         |
 | Package boundaries             | ESLint and `tooling/eslint-boundaries.test.ts`                                                                                          |
 
-## T11 Modeler add-on
+## T11 BagelSolve (Modeler add-on)
 
 Supports §P14 to §P16. The code is in `apps/modeler-addon` (`@sps/modeler-addon`); its `README.md` has the build, install and checking steps.
 
