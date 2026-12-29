@@ -12,6 +12,9 @@ type HighsLoaderOptions = Parameters<typeof loadHighs>[0];
  * Models go in as arrays (`toLpArrays`), not LP text: parsing the text was
  * most of a solve's time (T1).
  */
+/** HiGHS's `presolve_rule_off` bit for its parallel rows and columns rule. */
+const PARALLEL_ROWS_AND_COLS = 1 << 13;
+
 export function createHighsBackend(loaderOptions?: HighsLoaderOptions): LpBackend {
   let instance: Promise<Highs> | undefined;
   const highs = () => (instance ??= loadHighs(loaderOptions));
@@ -36,7 +39,15 @@ export function createHighsBackend(loaderOptions?: HighsLoaderOptions): LpBacken
         // demand): wrongly declare it infeasible or unbounded, in presolve or
         // at its 1e-6 MIP tolerance, or throw. Confirm without presolve, then
         // at a tight tolerance, before reporting it.
-        const attempts = [{}, { presolve: 'off' }, { mip_feasibility_tolerance: 1e-10 }];
+        // HiGHS 1.15's parallel rows and columns rule (presolve rule 13) can
+        // loop forever on a MILP, past its time limit (BF-8: Packaged
+        // Chlorine Gas at T8 with alternates), so it stays off for MILPs.
+        const attempts = [{}, { presolve: 'off' }, { mip_feasibility_tolerance: 1e-10 }].map(
+          (a) => ({
+            presolve_rule_off: PARALLEL_ROWS_AND_COLS,
+            ...a,
+          }),
+        );
         let r: LpSolution = { status: 'error', rawStatus: 'not run' };
         for (const retry of attempts) {
           try {
