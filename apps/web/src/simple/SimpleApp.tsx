@@ -92,7 +92,7 @@ function SimpleFrame(props: {
         <header className="topbar">
           <div className="brand">
             <LogoMark />
-            <h1>Sat-Plus-Solver</h1>
+            <h1>BagelPlan</h1>
             <span className="mode-badge">Simple mode</span>
             {world.meta.name && (
               <span className="world-name" title="Save name">

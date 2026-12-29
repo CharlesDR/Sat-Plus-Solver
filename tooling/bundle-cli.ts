@@ -44,7 +44,7 @@ for (const { version, file } of models) {
 }
 writeFileSync(
   join(out, 'README.md'),
-  'Prebuilt Sat-Plus-Solver CLI. `node sps.mjs solve …` or `node sps.mjs world solve <world.json | share link | -> --summary`.\n' +
+  'Prebuilt BagelPlan CLI. `node sps.mjs solve …` or `node sps.mjs world solve <world.json | share link | -> --summary`.\n' +
     'A world solves on its own mod version; `--mod-version <version>` picks another (models/ lists them).\n' +
     'Rebuild with `pnpm build:data && pnpm cli:bundle <dir>` from the repo.\n',
 );

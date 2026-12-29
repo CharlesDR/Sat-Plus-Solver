@@ -1,6 +1,6 @@
 # Decisions
 
-The decision log, part of the Archive: one line per decision or assumption, by id, with its date, what was decided, why where it isn't plain, and the design section in [`ARCHITECTURE.md`](ARCHITECTURE.md) that says how it works. Read it to look up an id, not for normal work. Ids are stable and never reused. The next free id is **A117**.
+The decision log, part of the Archive: one line per decision or assumption, by id, with its date, what was decided, why where it isn't plain, and the design section in [`ARCHITECTURE.md`](ARCHITECTURE.md) that says how it works. Read it to look up an id, not for normal work. Ids are stable and never reused. The next free id is **A118**.
 
 - A new decision adds a line with the next free id and names the one it replaces. Old lines stay as written, apart from their section pointers.
 - Rows up to A114 were longer. Their full text, with measurements and rejected options, is in [`archive/DECISIONS-full.md`](archive/DECISIONS-full.md). How the section numbers before A116 map to today's is in [`archive/design-layout-2026-12-28.md`](archive/design-layout-2026-12-28.md).
@@ -117,6 +117,7 @@ The decision log, part of the Archive: one line per decision or assumption, by i
 - **A114** 2026-12-22 (Charles): a version's folder holds its corrections and what was read in game on it. §P2.5, §T9.3
 - **A115** 2026-12-22 (Charles): building power, costs, tiers and miner rows are checked against each version's mod files, and corrected per version. §P2.5
 - **A116** 2026-12-28 (Charles): the docs follow the design-doc-control skill. One Design in two parts, Product and Technical, renumbered §P1–§P13 and §T1–§T10; a Status snapshot; the Plan in the project's `todo.md`, where Phase 2 items become Ideas and open questions move from the design; and the Archive. The skill's approval rules replace the earlier build gate. Index: [`README.md`](README.md).
+- **A117** 2026-12-29 (Charles): the web app is called BagelPlan and the Satisfactory Modeler add-on BagelSolve; the repository and the site's address are renamed BagelPlan too. Saved worlds and share links keep their formats. §P1.4
 
 ## Risks
 

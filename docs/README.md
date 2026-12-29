@@ -27,7 +27,7 @@ These are the sources of truth. Any other copy, such as project memory, build-pl
 | Manual factories, build marks, Modeler files       | §P9, §P11, §T5                                     |
 | Saves, sharing, switching versions                 | §P10, §T5.3                                        |
 | Screens, tables, settings                          | §P12, §T6                                          |
-| Satisfactory Modeler add-on                        | §P14 to §P16, §T11, `apps/modeler-addon/README.md` |
+| BagelSolve, the Satisfactory Modeler add-on        | §P14 to §P16, §T11, `apps/modeler-addon/README.md` |
 | Flowchart and world canvas                         | §P13, §T7                                          |
 | Where code lives, package boundaries               | §T1                                                |
 | Tests and checks                                   | §T10, and `STATUS.md` for the latest results       |
