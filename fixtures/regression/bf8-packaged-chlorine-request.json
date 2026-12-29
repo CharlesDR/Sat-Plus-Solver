@@ -1,0 +1,41 @@
+{
+  "targets": [
+    {
+      "item": "packaged-chlorine-gas",
+      "rate": 1
+    }
+  ],
+  "objectives": ["scarcity"],
+  "tolerance": 0.0001,
+  "recipes": {
+    "alternates": true,
+    "exclude": [],
+    "maxTier": "8-5"
+  },
+  "nodeBudget": "pool",
+  "avoidFluidByproducts": true,
+  "simplicity": true,
+  "farmCap": 0.1,
+  "minerFluidSupply": "outside",
+  "scarcityWeights": {
+    "algal-mass": 0.034454,
+    "aurovite-ore": 0.03032,
+    "callanite-ore": 0.03893170731707317,
+    "chlorine-gas": 0.0165375,
+    "coal": 0.04306666666666667,
+    "crude-oil": 0.06167123287671233,
+    "dirt": 0.01068,
+    "kerr-crystal": 0.389675,
+    "kyalite": 0.044444444444444446,
+    "larrussite-ore": 0.021361038961038963,
+    "loam": 0.006891111111111111,
+    "montanion-ore": 0.028595121951219514,
+    "nitrogen-gas": 0.19087,
+    "peat": 0.010334375,
+    "sam": 0.06580588235294117,
+    "siterite-ore": 0.02446188925081433,
+    "sulfur": 0.02997222222222222,
+    "toxic-air": 0.04375714285714286,
+    "uranium": 0.20948571428571428
+  }
+}
