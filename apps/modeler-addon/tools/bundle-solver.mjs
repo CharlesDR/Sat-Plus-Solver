@@ -36,11 +36,12 @@ copyFileSync(join(dirname(highs), 'highs.wasm'), join(out, 'highs.wasm'));
 // driver.mjs bundles ELK (EPL-2.0): its licence ships beside it.
 const elk = createRequire(join(here, '..', 'package.json')).resolve('elkjs/package.json');
 copyFileSync(join(dirname(elk), 'LICENSE.md'), join(out, 'ELK-LICENSE.md'));
-// The batch pop-up's table depends only on the recipe data and the scoring code: kept while both are unchanged.
+// The batch pop-up's table depends only on the recipe data, the group list and the scoring code: kept while they are unchanged.
 const keyOf = (v) =>
   createHash('sha256')
     .update(readFileSync(join(repo, 'data', 'generated', v, 'model.json')))
     .update(readFileSync(join(here, '..', 'src', 'batch.ts')))
+    .update(readFileSync(join(here, '..', 'src', 'batch-groups.json')))
     .digest('hex');
 const cached = new Map();
 for (const v of versions) {

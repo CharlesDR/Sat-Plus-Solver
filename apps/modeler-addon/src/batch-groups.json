@@ -1,0 +1,528 @@
+{
+  "_about": "The batch pop-up's groups (Charles's list, 2026-12-29, Batch groups by tier v3): each part's tier is the first it can be made in, from its machine's unlock and the inputs it can't avoid. Part ids as in the recipe data.",
+  "tiers": [
+    {
+      "tier": 0,
+      "groups": [
+        {
+          "name": "Iron and tin",
+          "parts": [
+            "crushed-siterite",
+            "iron-ingot",
+            "iron-plate",
+            "iron-rod",
+            "iron-sheet",
+            "iron-wire",
+            "screws",
+            "tin-ingot",
+            "tin-rod"
+          ]
+        },
+        {
+          "name": "Copper and wiring",
+          "parts": [
+            "cable",
+            "copper-busbars",
+            "copper-ingot",
+            "copper-rod",
+            "crushed-callanite",
+            "wire"
+          ]
+        },
+        {
+          "name": "Other ores",
+          "parts": ["crushed-aurovite", "crushed-larrussite"]
+        },
+        {
+          "name": "Concrete",
+          "parts": ["concrete"]
+        },
+        {
+          "name": "Biomass",
+          "parts": ["biomass"]
+        },
+        {
+          "name": "Armory",
+          "parts": ["iron-rebar"]
+        },
+        {
+          "name": "Alien items",
+          "parts": ["alien-dna-capsule", "alien-protein"]
+        }
+      ]
+    },
+    {
+      "tier": 1,
+      "groups": [
+        {
+          "name": "Glass",
+          "parts": ["glass"]
+        },
+        {
+          "name": "Iron and tin parts",
+          "parts": ["reinforced-iron-plate", "tin-plate"]
+        },
+        {
+          "name": "Caterium ore",
+          "parts": ["crushed-caterium"]
+        }
+      ]
+    },
+    {
+      "tier": 2,
+      "groups": [
+        {
+          "name": "Bronze and frames",
+          "parts": ["bronze-beam", "bronze-ingot", "bronze-pipes", "bronze-plates", "modular-frame"]
+        },
+        {
+          "name": "Zinc",
+          "parts": ["crushed-zinc", "zinc-ingot", "zinc-plates"]
+        },
+        {
+          "name": "Copper and tin parts",
+          "parts": ["copper-sheet", "rotor", "smooth-belt-drive", "tinned-sheet"]
+        },
+        {
+          "name": "Space Elevator parts",
+          "parts": ["smart-plating"]
+        },
+        {
+          "name": "Dirt crops",
+          "parts": ["carrot", "corn", "potato", "wheat", "wheat-seed"]
+        },
+        {
+          "name": "Loam crops",
+          "parts": ["apple", "apple-seed", "cotton", "mycelia"]
+        },
+        {
+          "name": "Peat crops",
+          "parts": ["banana", "pumpkin", "yosse-berry", "yosse-seed"]
+        },
+        {
+          "name": "Compost and biofuel",
+          "parts": ["nutrient-mixture", "solid-biofuel"]
+        },
+        {
+          "name": "Player food",
+          "parts": ["berry-pie", "bread", "doggo-chow", "wheat-muffin"]
+        },
+        {
+          "name": "Slug meals",
+          "parts": ["basic-grain-meal", "protein-meal", "sweet-meal", "vegetable-meal"]
+        }
+      ]
+    },
+    {
+      "tier": 3,
+      "groups": [
+        {
+          "name": "Brass",
+          "parts": ["brass-ingot", "brass-pipes", "brass-plates", "molten-brass"]
+        },
+        {
+          "name": "Steel",
+          "parts": [
+            "carbon-powder",
+            "molten-steel",
+            "steel-beam",
+            "steel-bolt",
+            "steel-ingot",
+            "steel-pipe",
+            "steel-rod"
+          ]
+        },
+        {
+          "name": "Molten metals",
+          "parts": ["molten-copper", "molten-iron", "molten-tin"]
+        },
+        {
+          "name": "Caterium",
+          "parts": ["caterium-heatsink", "caterium-plate"]
+        },
+        {
+          "name": "Motor parts",
+          "parts": ["brass-belt-drive", "fan-blades", "stator"]
+        },
+        {
+          "name": "Armory",
+          "parts": ["black-powder"]
+        },
+        {
+          "name": "Slugs",
+          "parts": [
+            "blue-slug",
+            "lime-slug",
+            "orange-slug",
+            "pink-slug",
+            "purple-slug",
+            "red-slug",
+            "white-slug",
+            "yellow-slug"
+          ]
+        },
+        {
+          "name": "Power Shards",
+          "parts": ["power-shard-fragment"]
+        }
+      ]
+    },
+    {
+      "tier": 4,
+      "groups": [
+        {
+          "name": "Quartz and salt",
+          "parts": ["quartz-crystal", "salt", "silica"]
+        },
+        {
+          "name": "Space Elevator parts",
+          "parts": ["automated-wiring", "versatile-framework"]
+        },
+        {
+          "name": "Frames and motors",
+          "parts": ["encased-industrial-beam", "heavy-modular-frame", "motor"]
+        }
+      ]
+    },
+    {
+      "tier": 5,
+      "groups": [
+        {
+          "name": "Crude oil, plastic and rubber",
+          "parts": [
+            "crude-oil",
+            "ethylene-gas",
+            "fuel",
+            "heavy-oil-residue",
+            "natural-gas",
+            "petroleum-coke",
+            "plastic",
+            "polymer-resin",
+            "purified-crude-oil",
+            "raw-sludge",
+            "rubber",
+            "turbofuel"
+          ]
+        },
+        {
+          "name": "Electronics",
+          "parts": [
+            "ai-limiter",
+            "battery",
+            "caterium-ingot",
+            "circuit-board",
+            "computer",
+            "quickwire"
+          ]
+        },
+        {
+          "name": "Lead and solder",
+          "parts": [
+            "crushed-lead",
+            "lead-ingot",
+            "lead-sheet",
+            "molten-solder",
+            "solder-rod",
+            "solder-wire"
+          ]
+        },
+        {
+          "name": "Sulfur and chemicals",
+          "parts": ["hydrogen", "sour-gas", "sulfur-powder", "sulfuric-acid", "toxic-air"]
+        },
+        {
+          "name": "Biofuel and slug slime",
+          "parts": ["energized-slug-slime", "liquid-biofuel", "slug-slime", "spent-slug-slime"]
+        },
+        {
+          "name": "Armory",
+          "parts": [
+            "cluster-nobelisk",
+            "gas-nobelisk",
+            "nobelisk",
+            "rifle-ammo",
+            "smokeless-powder",
+            "stun-rebar"
+          ]
+        },
+        {
+          "name": "Space Elevator parts",
+          "parts": ["modular-engine"]
+        },
+        {
+          "name": "Components and containers",
+          "parts": [
+            "empty-canister",
+            "empty-cryo-tank",
+            "empty-fluid-tank",
+            "rubberized-belt-drive"
+          ]
+        },
+        {
+          "name": "Power Shards",
+          "parts": ["power-shard"]
+        },
+        {
+          "name": "Packaged fluids",
+          "parts": [
+            "packaged-air",
+            "packaged-algal-mass",
+            "packaged-crude-oil",
+            "packaged-energized-slug-slime",
+            "packaged-ethylene-gas",
+            "packaged-flue-gas",
+            "packaged-fuel",
+            "packaged-heavy-oil-residue",
+            "packaged-hydrogen",
+            "packaged-liquid-biofuel",
+            "packaged-natural-gas",
+            "packaged-purified-crude-oil",
+            "packaged-raw-sludge",
+            "packaged-slug-slime",
+            "packaged-sour-gas",
+            "packaged-spent-slug-slime",
+            "packaged-steam",
+            "packaged-sulfuric-acid",
+            "packaged-toxic-air",
+            "packaged-turbofuel",
+            "packaged-water"
+          ]
+        }
+      ]
+    },
+    {
+      "tier": 6,
+      "groups": [
+        {
+          "name": "Cobalt",
+          "parts": [
+            "cobalt-ingot",
+            "cobalt-plates",
+            "crushed-cobalt",
+            "crushed-montanion",
+            "molten-cobalt"
+          ]
+        },
+        {
+          "name": "Nickel, magnitar and magnets",
+          "parts": [
+            "bar-magnet",
+            "crushed-nickel",
+            "magnetic-core",
+            "magnitar-billet",
+            "molten-magnitar",
+            "molten-nickel"
+          ]
+        },
+        {
+          "name": "Molten metals",
+          "parts": ["molten-caterium", "molten-lead", "molten-zinc"]
+        },
+        {
+          "name": "Chemicals",
+          "parts": ["caustic-soda", "muriatic-acid"]
+        },
+        {
+          "name": "Space Elevator parts",
+          "parts": ["adaptive-control-unit", "power-management-relay"]
+        },
+        {
+          "name": "Armory",
+          "parts": ["explosive-rebar", "homing-rifle-ammo"]
+        },
+        {
+          "name": "Components",
+          "parts": ["ep-control-rod", "fabric", "high-speed-connector"]
+        },
+        {
+          "name": "Packaged fluids",
+          "parts": ["packaged-caustic-soda", "packaged-muriatic-acid", "packaged-wastewater"]
+        }
+      ]
+    },
+    {
+      "tier": 7,
+      "groups": [
+        {
+          "name": "Aluminum",
+          "parts": [
+            "alclad-belt-drive",
+            "alclad-aluminum-plate",
+            "alumina-solution",
+            "aluminum-casing",
+            "aluminum-coil",
+            "aluminum-ingot",
+            "crushed-bauxite",
+            "kyalite-residue"
+          ]
+        },
+        {
+          "name": "Nitrogen and cooling",
+          "parts": ["coolant", "cooling-system", "fused-modular-frame", "nitrogen-gas", "radiator"]
+        },
+        {
+          "name": "Fuels",
+          "parts": ["ionized-fuel", "rocket-fuel"]
+        },
+        {
+          "name": "Electronics",
+          "parts": ["crystal-oscillator", "radio-control-unit", "supercomputer"]
+        },
+        {
+          "name": "Armory",
+          "parts": ["pulse-nobelisk"]
+        },
+        {
+          "name": "Space Elevator parts",
+          "parts": ["assembly-director-system"]
+        },
+        {
+          "name": "Slugs",
+          "parts": ["turquise-slug"]
+        },
+        {
+          "name": "Packaged fluids",
+          "parts": [
+            "packaged-alumina-solution",
+            "packaged-coolant",
+            "packaged-ionized-fuel",
+            "packaged-nitric-acid",
+            "packaged-nitrogen-gas",
+            "packaged-rocket-fuel"
+          ]
+        }
+      ]
+    },
+    {
+      "tier": 8,
+      "groups": [
+        {
+          "name": "Titanium",
+          "parts": ["chlorine-gas", "pure-rutile", "ticl-gas", "titanium-pipe", "titanium-plates"]
+        },
+        {
+          "name": "Nuclear",
+          "parts": [
+            "encased-plutonium-cell",
+            "encased-uranium-cell",
+            "nitric-acid",
+            "non-fissile-uranium",
+            "plutonium-fuel-rod",
+            "uranium-fuel-rod"
+          ]
+        },
+        {
+          "name": "Armory",
+          "parts": ["gas-filter", "iodine-infused-filter", "nuke-nobelisk"]
+        },
+        {
+          "name": "Space Elevator parts",
+          "parts": ["magnetic-field-generator", "titan-frame", "thermal-propulsion-rocket"]
+        },
+        {
+          "name": "Motors",
+          "parts": ["turbo-motor"]
+        },
+        {
+          "name": "Packaged fluids",
+          "parts": ["packaged-chlorine-gas", "packaged-ticl-gas"]
+        }
+      ]
+    },
+    {
+      "tier": 9,
+      "groups": [
+        {
+          "name": "Ficsite, dark matter and crystals",
+          "parts": [
+            "dark-matter-crystal",
+            "diamonds",
+            "energetic-dark-matter",
+            "ficsite-ingot",
+            "ficsite-trigon",
+            "time-crystal"
+          ]
+        },
+        {
+          "name": "Kerr crystals and photonics",
+          "parts": [
+            "data-cable",
+            "kerr-crystal",
+            "photon-pair-converter",
+            "photonic-processor",
+            "poled-kerr-crystal"
+          ]
+        },
+        {
+          "name": "FaxIT disks",
+          "parts": ["huge-faxit-disk", "large-faxit-disk", "medium-faxit-disk", "small-faxit-disk"]
+        },
+        {
+          "name": "Quantum computing",
+          "parts": ["neural-quantum-processor", "quantum-oscillator"]
+        },
+        {
+          "name": "Ficsonium and neutrium",
+          "parts": ["condensed-neutrium-gas", "copper-powder", "ficsonium", "ficsonium-fuel-rod"]
+        },
+        {
+          "name": "Space Elevator parts",
+          "parts": [
+            "ai-expansion-server",
+            "ballistic-warp-drive",
+            "biochemical-sculptor",
+            "nuclear-pasta"
+          ]
+        },
+        {
+          "name": "Components and paint",
+          "parts": [
+            "alien-power-matrix",
+            "polarization-frame",
+            "pressure-conversion-cube",
+            "universal-paint"
+          ]
+        },
+        {
+          "name": "Packaged fluids",
+          "parts": ["packaged-universal-paint"]
+        }
+      ]
+    }
+  ],
+  "intermediates": [
+    "alumina-solution",
+    "apple-seed",
+    "crushed-aurovite",
+    "crushed-bauxite",
+    "crushed-callanite",
+    "crushed-caterium",
+    "crushed-cobalt",
+    "crushed-larrussite",
+    "crushed-lead",
+    "crushed-montanion",
+    "crushed-nickel",
+    "crushed-siterite",
+    "crushed-zinc",
+    "encased-plutonium-cell",
+    "encased-uranium-cell",
+    "kyalite-residue",
+    "magnitar-billet",
+    "molten-brass",
+    "molten-caterium",
+    "molten-cobalt",
+    "molten-copper",
+    "molten-iron",
+    "molten-lead",
+    "molten-magnitar",
+    "molten-nickel",
+    "molten-solder",
+    "molten-steel",
+    "molten-tin",
+    "molten-zinc",
+    "pure-rutile",
+    "ticl-gas",
+    "wheat-seed",
+    "yosse-seed"
+  ]
+}

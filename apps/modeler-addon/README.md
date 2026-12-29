@@ -5,8 +5,9 @@ buttons under the output-port column of the open outpost:
 
 - **Optimal Solve** fills what the outpost still needs with an optimal chain, offers several plans
   (Optimal, Balanced, Least power and more), and applies the one you pick.
-- **Add batch of parts** adds one machine for each part a Tier unlocks, on the recipe whose chain
-  uses the fewest scarcity-weighted raws (all upstream recipes limited to that Tier).
+- **Add batch of parts** adds one machine for each part you tick in a tree of Tier, group and
+  part, on the recipe whose chain uses the fewest scarcity-weighted raws (all upstream recipes
+  limited to the part's Tier). The groups and tiers are in `src/batch-groups.json`.
 - **Clean up layout** lays the outpost out again and removes or adds Splurgers where that draws
   fewer lines. Machine counts don't change.
 
@@ -48,7 +49,7 @@ pnpm typecheck
 
 `pnpm bundle` also works out the batch pop-up's recipe picks for every Tier
 (`models/<version>/batch.json`). That takes about 12 minutes for two versions. The result is
-cached by a hash of the recipe data and `src/batch.ts`.
+cached by a hash of the recipe data, `src/batch.ts` and `src/batch-groups.json`.
 
 ## Install into a Modeler folder
 
