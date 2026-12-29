@@ -1,37 +1,30 @@
 package sfplus.addon;
 
-import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.GridLayout;
-import java.awt.Insets;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.Timer;
 
 /**
  * The "++" button (add a batch of parts) and the Clean up layout button.
  *
- * Add batch: one full machine (Max 1) for each part a tier unlocks, unlinked,
- * on the recipe the build scored best (basic recipes, or alternates too),
- * then the clean-up. Clean up layout: the whole outpost laid out again, with
+ * Add batch: one full machine (Max 1) for each part ticked in the pop-up's
+ * tree (BatchTree), unlinked, on the recipe the build scored best for its
+ * tier (basic recipes, or alternates too), then the clean-up. Clean up layout: the whole outpost laid out again, with
  * pass-through Splurgers taken out and hubs added where they save lines.
  *
  * Both import the new save through Modeler's undoable import, then compare
@@ -40,7 +33,7 @@ import javax.swing.Timer;
  * again without touching the Splurgers.
  */
 final class BatchAction {
-    static final String BATCH_TOOLTIP = "BagelSolve: Add batch of parts adds one machine for each part a tier unlocks";
+    static final String BATCH_TOOLTIP = "BagelSolve: Add batch of parts adds one machine for each part you tick";
     static final String CLEANUP_TOOLTIP = "BagelSolve: Clean up layout arranges this outpost's machines (and tidies its Splurgers)";
     static final Color WARN = new Color(0xe8, 0xb3, 0x4a);
 
@@ -59,233 +52,41 @@ final class BatchAction {
             }
             @SuppressWarnings("unchecked")
             Map<String, Object> picks = (Map<String, Object>) Json.parse(Files.readString(file, StandardCharsets.UTF_8));
-            Map<String, Object> s = Settings.read();
-            Choice c = new Choice();
-            List<Object> tiers = list(picks.get("tiers"));
-            c.tier = num(s.get("batchTier"));
-            if (tiers.stream().noneMatch(t -> t instanceof Map<?, ?> m && num(m.get("tier")) == c.tier))
-                c.tier = tiers.isEmpty() ? 0 : num(((Map<?, ?>) tiers.get(0)).get("tier"));
-            c.alts = Boolean.TRUE.equals(s.get("batchAlts"));
-            c.unscored = !Boolean.FALSE.equals(s.get("batchUnscored"));
-            c.fluids = Boolean.TRUE.equals(s.get("batchFluids"));
-            c.packager = Boolean.TRUE.equals(s.get("batchPackager"));
-            showBatch(ctx, tiers, c);
+            BatchTree.Choice c = BatchTree.Choice.load();
+            Bridge.showPopup(BatchTree.build(ctx.title, list(picks.get("tiers")), c, madeHere(ctx), parts -> {
+                Bridge.closePopup();
+                Map<String, Object> req = ctx.request("batch");
+                req.put("picks", file.toString());
+                List<Object> items = new ArrayList<>();
+                for (Map<Object, Object> m : parts) items.add(str(m.get("item")));
+                req.put("items", items);
+                req.put("alts", c.alts);
+                req.put("fluids", c.fluids);
+                req.put("packager", c.packager);
+                req.put("intermediates", c.intermediates);
+                int n = parts.size();
+                run(ctx, req, "Adding " + n + " machine" + (n == 1 ? "" : "s") + " to " + ctx.title + "...");
+            }));
         } catch (Exception e) {
             ErrorReport.show("Could not read the open outpost", e);
         }
     }
 
-    /** The pop-up's choices, kept for next time. */
-    private static final class Choice {
-        int tier;
-        boolean alts;
-        boolean unscored;
-        boolean fluids;
-        boolean packager;
-
-        void save() {
-            try {
-                Map<String, Object> s = Settings.read();
-                s.put("batchTier", tier);
-                s.put("batchAlts", alts);
-                s.put("batchUnscored", unscored);
-                s.put("batchFluids", fluids);
-                s.put("batchPackager", packager);
-                Settings.write(s);
-            } catch (IOException ignored) {
-                // The choices are only a convenience; the batch works without them.
-            }
-        }
-    }
-
-    private record Tier(int tier, int count) {
-        @Override public String toString() { return "T" + tier + " (" + count + " part" + (count == 1 ? "" : "s") + ")"; }
-    }
-
-    /** Shows the pop-up again for a new choice, in place of this one (after a dropdown list has closed). */
-    private static void redraw(SolveAction.Context ctx, List<Object> tiers, Choice c) {
-        SwingUtilities.invokeLater(() -> {
-            Bridge.closePopup();
-            showBatch(ctx, tiers, c);
-        });
-    }
-
-    private static void showBatch(SolveAction.Context ctx, List<Object> tiers, Choice c) {
-        List<Tier> options = new ArrayList<>();
-        Tier selected = null;
-        List<Object> parts = List.of();
-        for (Object o : tiers) {
-            if (!(o instanceof Map<?, ?> m)) continue;
-            List<Object> ps = choose(list(m.get(c.alts ? "alts" : "basic")), c, true);
-            Tier t = new Tier(num(m.get("tier")), ps.size());
-            options.add(t);
-            if (t.tier() == c.tier) {
-                selected = t;
-                parts = ps;
-            }
-        }
-        JPanel p = Bridge.panel();
-        p.add(Bridge.label("Add batch of parts: " + ctx.title));
-        p.add(Bridge.label(" "));
-        p.add(Bridge.label("Adds one full machine (Max 1) for each part the tier unlocks. They are not linked;"));
-        p.add(Bridge.label("Clean up layout then arranges the whole outpost. One Undo takes it all back."));
-        p.add(Bridge.label(" "));
-        JPanel tierRow = Bridge.row(new BorderLayout(12, 0));
-        tierRow.add(Bridge.label("Tier"), BorderLayout.WEST);
-        tierRow.add(Bridge.dropdown(options, selected, t -> {
-            c.tier = t.tier();
-            redraw(ctx, tiers, c);
-        }), BorderLayout.CENTER);
-        p.add(tierRow);
-        JPanel radio = Bridge.row(new GridLayout(1, 0, 16, 0));
-        JCheckBox basic = Bridge.checkBox();
-        JCheckBox alts = Bridge.checkBox();
-        basic.setSelected(!c.alts);
-        alts.setSelected(c.alts);
-        basic.addItemListener(e -> {
-            if (basic.isSelected() == !c.alts) return;
-            c.alts = !basic.isSelected();
-            redraw(ctx, tiers, c);
-        });
-        alts.addItemListener(e -> {
-            if (alts.isSelected() == c.alts) return;
-            c.alts = alts.isSelected();
-            redraw(ctx, tiers, c);
-        });
-        radio.add(Bridge.checkRow("Basic recipes", basic));
-        radio.add(Bridge.checkRow("Include alts", alts));
-        JPanel recipeRow = Bridge.row(new BorderLayout(12, 0));
-        recipeRow.add(Bridge.label("Recipes"), BorderLayout.WEST);
-        recipeRow.add(radio, BorderLayout.CENTER);
-        p.add(recipeRow);
-        JPanel include = Bridge.row(new GridLayout(1, 0, 16, 0));
-        JCheckBox fluids = Bridge.checkBox();
-        fluids.setSelected(c.fluids);
-        fluids.addItemListener(e -> {
-            if (fluids.isSelected() == c.fluids) return;
-            c.fluids = fluids.isSelected();
-            redraw(ctx, tiers, c);
-        });
-        JCheckBox packager = Bridge.checkBox();
-        packager.setSelected(c.packager);
-        packager.addItemListener(e -> {
-            if (packager.isSelected() == c.packager) return;
-            c.packager = packager.isSelected();
-            redraw(ctx, tiers, c);
-        });
-        include.add(Bridge.checkRow("Liquids and gases", fluids));
-        include.add(Bridge.checkRow("Packager recipes", packager));
-        JPanel includeRow = Bridge.row(new BorderLayout(12, 0));
-        includeRow.add(Bridge.label("Include"), BorderLayout.WEST);
-        includeRow.add(include, BorderLayout.CENTER);
-        p.add(includeRow);
-        p.add(Bridge.label(" "));
-
-        int altCount = 0;
-        Map<String, List<String>> why = new LinkedHashMap<>();
-        for (Object o : parts)
-            if (o instanceof Map<?, ?> m) {
-                if (Boolean.TRUE.equals(m.get("alt"))) altCount++;
-                if (!Boolean.TRUE.equals(m.get("scored"))) why.computeIfAbsent(str(m.get("why")), k -> new ArrayList<>()).add(str(m.get("part")));
-            }
-        int unscored = why.values().stream().mapToInt(List::size).sum();
-        p.add(Bridge.label(parts.size() + " machines" + (c.alts ? ", " + altCount + " with an alternate" : "")
-            + ". Each part gets the recipe whose chain uses the least scarcity-weighted raws by T" + c.tier + ":"));
-        p.add(table(parts));
-        if (unscored > 0) {
-            p.add(Bridge.label(" "));
-            warn(p, "* Needs something from outside T" + c.tier + ": scored with it brought in, or with the fluid left over.");
-            for (Map.Entry<String, List<String>> e : why.entrySet())
-                for (String line : wrap("   " + capital(e.getKey()) + ": ", e.getValue(), 120)) warn(p, line);
-            warn(p, "   Their machines are added like the others. Untick to leave them out:");
-            JCheckBox keep = Bridge.checkBox();
-            keep.setSelected(c.unscored);
-            keep.addItemListener(e -> {
-                if (keep.isSelected() == c.unscored) return;
-                c.unscored = keep.isSelected();
-                redraw(ctx, tiers, c);
-            });
-            p.add(Bridge.checkRow("Add parts that need something from outside the tier", keep));
-        }
-        p.add(Bridge.label(" "));
-        int adding = choose(parts, c, false).size();
-        JPanel buttons = Bridge.row(new GridLayout(1, 0, 8, 0));
-        JButton add = Bridge.button("Add " + adding + " machine" + (adding == 1 ? "" : "s"));
-        add.setEnabled(adding > 0);
-        add.addActionListener(e -> {
-            c.save();
-            Bridge.closePopup();
-            Map<String, Object> req = ctx.request("batch");
-            req.put("picks", picksFile(ctx.version).toString());
-            req.put("tier", c.tier);
-            req.put("alts", c.alts);
-            req.put("unscored", c.unscored);
-            req.put("fluids", c.fluids);
-            req.put("packager", c.packager);
-            run(ctx, req, "Adding " + adding + " machines to " + ctx.title + "...");
-        });
-        buttons.add(add);
-        JButton close = Bridge.button("Close");
-        close.addActionListener(e -> Bridge.closePopup());
-        buttons.add(close);
-        p.add(buttons);
-        Bridge.showPopup(p);
-    }
-
     /**
-     * The parts the batch adds, each on the recipe it shows: fluid parts only when
-     * ticked, and a Packager recipe swapped for the part's best other recipe (or the
-     * part left out) unless ticked. Mirrors chooseParts in src/batch.ts. With
-     * {@code shown}, parts that need something from outside the tier stay, to list.
+     * The parts the open outpost's own nodes already make: what comes out of a
+     * node directly inside it and doesn't also go in (so a Splurger that passes
+     * a part on doesn't count).
      */
-    private static List<Object> choose(List<Object> parts, Choice c, boolean shown) {
-        List<Object> out = new ArrayList<>();
-        for (Object o : parts) {
-            if (!(o instanceof Map<?, ?> m)) continue;
-            if (Boolean.TRUE.equals(m.get("fluid")) && !c.fluids) continue;
-            Map<Object, Object> pick = new LinkedHashMap<>(m);
-            if (Boolean.TRUE.equals(m.get("packager")) && !c.packager) {
-                if (!(m.get("other") instanceof Map<?, ?> other)) continue;
-                pick.remove("why");
-                pick.putAll(other);
-            }
-            if (!shown && !c.unscored && !Boolean.TRUE.equals(pick.get("scored"))) continue;
-            out.add(pick);
+    private static Set<String> madeHere(SolveAction.Context ctx) {
+        Set<String> out = new HashSet<>();
+        for (Object o : list(ctx.live.get("nodes"))) {
+            if (!(o instanceof Map<?, ?> n) || num(n.get("parent")) != ctx.outpost) continue;
+            Set<String> in = new HashSet<>();
+            for (Object k : list(n.get("in"))) if (k instanceof Map<?, ?> m && m.get("part") != null) in.add(str(m.get("part")));
+            for (Object k : list(n.get("out")))
+                if (k instanceof Map<?, ?> m && m.get("part") != null && !in.contains(str(m.get("part")))) out.add(str(m.get("part")));
         }
         return out;
-    }
-
-    /** Part, machine, recipe: in two or three groups side by side, so a big tier still fits. */
-    private static JPanel table(List<Object> parts) {
-        JPanel grid = Bridge.row(new GridBagLayout());
-        GridBagConstraints g = new GridBagConstraints();
-        g.anchor = GridBagConstraints.WEST;
-        g.insets = new Insets(1, 6, 1, 18);
-        int groups = parts.size() > 40 ? 3 : parts.size() > 8 ? 2 : 1;
-        int rows = Math.max(1, (parts.size() + groups - 1) / groups);
-        String[] head = {"Part", "Machine", "Recipe"};
-        g.gridy = 0;
-        for (int side = 0; side < groups; side++)
-            for (int k = 0; k < 3; k++) {
-                g.gridx = side * 3 + k;
-                grid.add(Bridge.label(head[k]), g);
-            }
-        for (int r = 0; r < parts.size(); r++) {
-            if (!(parts.get(r) instanceof Map<?, ?> m)) continue;
-            boolean scored = Boolean.TRUE.equals(m.get("scored"));
-            String[] cells = {
-                str(m.get("part")) + (scored ? "" : " *"),
-                str(m.get("machine")),
-                str(m.get("recipe")) + (Boolean.TRUE.equals(m.get("alt")) ? " (alt)" : "")};
-            g.gridy = 1 + r % rows;
-            for (int k = 0; k < 3; k++) {
-                g.gridx = (r / rows) * 3 + k;
-                JLabel l = Bridge.label(cells[k]);
-                if (!scored) l.setForeground(WARN);
-                grid.add(l, g);
-            }
-        }
-        return grid;
     }
 
     // ----- Clean up layout -----
@@ -437,30 +238,6 @@ final class BatchAction {
     private static void message(String title, List<String> lines) {
         Bridge.showPopup(SolveDialog.lines(title, lines, SolveDialog.button("Close", Bridge::closePopup)));
     }
-
-    private static void warn(JPanel p, String text) {
-        JLabel l = Bridge.label(text);
-        l.setForeground(WARN);
-        p.add(l);
-    }
-
-    /** "head" then the items, comma-separated, wrapped at {@code width} characters. */
-    private static List<String> wrap(String head, List<String> items, int width) {
-        List<String> out = new ArrayList<>();
-        StringBuilder line = new StringBuilder(head);
-        for (int k = 0; k < items.size(); k++) {
-            String item = items.get(k) + (k < items.size() - 1 ? ", " : ".");
-            if (line.length() + item.length() > width && line.length() > head.length()) {
-                out.add(line.toString().stripTrailing());
-                line = new StringBuilder("      ");
-            }
-            line.append(item);
-        }
-        out.add(line.toString());
-        return out;
-    }
-
-    private static String capital(String s) { return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1); }
 
     private static List<String> first(List<String> xs, int n) {
         if (xs.size() <= n) return xs;

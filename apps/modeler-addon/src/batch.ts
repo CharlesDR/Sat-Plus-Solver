@@ -1,9 +1,11 @@
 /**
- * "Add batch of parts": one full machine for each part a tier unlocks.
+ * "Add batch of parts": one full machine for each part ticked in the pop-up.
  *
- * A part is in tier N when its own tier says so (or `LISTED_LATER` moves it)
- * and a production recipe that Modeler knows, unlocked by tier N, makes it as
- * its main output. Each such recipe is scored by the scarcity-weighted raws of
+ * The parts, their tiers and their groups are Charles's list
+ * (batch-groups.json): a part is in the first tier it can really be made in,
+ * by its machine's unlock and the inputs it can't avoid. Its candidates are
+ * the production recipes that Modeler knows, unlocked by its tier N, that make
+ * it as their main output. Each such recipe is scored by the scarcity-weighted raws of
  * the chain that makes 1/min of the part with it as the last step (the Optimal
  * objective at the web app's defaults), every recipe upstream limited to tier
  * N as well, and with "Include alts" the alternates unlocked by then. The
@@ -18,8 +20,9 @@
  * that can't be scored even so (a fluid only made from its own package) goes
  * after the others.
  *
- * The pop-up can leave out parts that are fluids and recipes that run in the
- * Packager, so each part also carries its best recipe outside the Packager.
+ * The pop-up can leave out parts that are fluids, intermediates and recipes
+ * that run in the Packager, so each part also carries its best recipe outside
+ * the Packager.
  *
  * The scores depend only on the recipe data, so `batchPicks` runs once per
  * version when the add-on is built and the pop-up reads its table.
@@ -27,7 +30,16 @@
 import { MW_ITEM_ID, type Model, type Recipe } from '@sps/data';
 import { compareTiers, createSolver, type LpBackend } from '@sps/solver';
 import { createWorld, factorySolveRequest } from '@sps/world';
+import groupList from './batch-groups.json';
 import { namesOf, type Save } from './outpost';
+
+/** The pop-up's tree: per tier, named groups of part ids, and the parts that are intermediates. */
+export interface BatchGroups {
+  tiers: { tier: number; groups: { name: string; parts: string[] }[] }[];
+  intermediates: string[];
+}
+
+export const GROUPS: BatchGroups = groupList;
 
 export interface BatchPick {
   /** The recipe as Modeler names it. */
@@ -45,8 +57,12 @@ export interface BatchPick {
 export interface BatchPart extends BatchPick {
   item: string;
   part: string;
+  /** Its group in the pop-up's tree. */
+  group: string;
   /** The part is a liquid or a gas. */
   fluid: boolean;
+  /** An in-between product (crushed ore, molten metal, seed...), hidden unless asked for. */
+  intermediate: boolean;
   /** When the pick runs in the Packager: the best recipe that doesn't (absent: none does). */
   other?: BatchPick;
 }
@@ -64,15 +80,6 @@ export interface BatchPicks {
 
 /** SF+'s Packager. */
 const PACKAGER = 'a-i-fluid-packer';
-
-/**
- * Parts listed in a later tier than their own (Charles, 2026-12-28): they
- * need Copper Sheet, which the recipe data first makes at 2-1.
- */
-const LISTED_LATER: Readonly<Record<string, number>> = {
-  'smooth-belt-drive': 2,
-  'tinned-sheet': 2,
-};
 
 /** Big enough for any 1/min chain, finite so the LP stays bounded. */
 const OUTSIDE_CAP = 1e6;
@@ -92,6 +99,7 @@ export async function batchPicks(
   model: Model,
   version: string,
   backend: LpBackend,
+  groups: BatchGroups = GROUPS,
 ): Promise<BatchPicks> {
   const names = namesOf(model);
   const solver = createSolver(model, backend);
@@ -102,11 +110,12 @@ export async function batchPicks(
     .sort(compareTiers);
   const known = (r: Recipe) =>
     r.source === 'dataset' && names.recipe.get(r.datasetName ?? r.name) === r;
-  const listedIn = (item: { id: string; tier: string }) =>
-    LISTED_LATER[item.id] ?? major(item.tier);
+  const items = new Map(model.items.map((i) => [i.id, i]));
+  const intermediate = new Set(groups.intermediates);
   const out: BatchTier[] = [];
-  for (const N of [...new Set(tiers.map(major))].sort((a, b) => a - b)) {
-    const maxTier = tiers.filter((t) => major(t) === N).at(-1)!;
+  for (const { tier: N, groups: gs } of groups.tiers) {
+    const maxTier = tiers.filter((t) => major(t) <= N).at(-1);
+    if (!maxTier) continue;
     const unlocked = (r: Recipe) => compareTiers(r.tier, maxTier) <= 0;
     const tier: BatchTier = { tier: N, basic: [], alts: [] };
     for (const alts of [false, true]) {
@@ -154,56 +163,58 @@ export async function batchPicks(
           };
         return { r, cost: Infinity, strict: false, why: explain.text(r, leftovers, true) };
       };
-      for (const it of model.items) {
-        if (listedIn(it) !== N || it.form === 'virtual' || it.id === MW_ITEM_ID) continue;
-        const candidates = model.recipes
-          .filter(
-            (r) =>
-              r.kind === 'production' &&
-              !r.heater &&
-              known(r) &&
-              r.outputs[0]?.item === it.id &&
-              unlocked(r) &&
-              (alts || !r.alternate),
-          )
-          .sort(
-            (a, b) =>
-              Number(a.alternate ?? false) - Number(b.alternate ?? false) ||
-              compareTiers(a.tier, b.tier) ||
-              (a.name < b.name ? -1 : 1),
-          );
-        if (!candidates.length) continue;
-        const ranked: Scored[] = [];
-        for (const r of candidates) ranked.push(await score(it.id, r));
-        // Stable sort: equal scores keep the candidates' order (basic, earlier tier, name).
-        ranked.sort((a, b) => Number(b.strict) - Number(a.strict) || a.cost - b.cost);
-        const pickOf = (s: Scored): BatchPick => {
-          const p: BatchPick = {
-            recipe: s.r.datasetName ?? s.r.name,
-            machine: machineName.get(s.r.machine) ?? s.r.machine,
-            alt: s.r.alternate === true,
-            packager: s.r.machine === PACKAGER,
-            scored: s.strict,
+      for (const g of gs)
+        for (const id of g.parts) {
+          const it = items.get(id);
+          // A part this version of the recipe data doesn't have.
+          if (!it || it.form === 'virtual' || it.id === MW_ITEM_ID) continue;
+          const candidates = model.recipes
+            .filter(
+              (r) =>
+                r.kind === 'production' &&
+                !r.heater &&
+                known(r) &&
+                r.outputs[0]?.item === it.id &&
+                unlocked(r) &&
+                (alts || !r.alternate),
+            )
+            .sort(
+              (a, b) =>
+                Number(a.alternate ?? false) - Number(b.alternate ?? false) ||
+                compareTiers(a.tier, b.tier) ||
+                (a.name < b.name ? -1 : 1),
+            );
+          if (!candidates.length) continue;
+          const ranked: Scored[] = [];
+          for (const r of candidates) ranked.push(await score(it.id, r));
+          // Stable sort: equal scores keep the candidates' order (basic, earlier tier, name).
+          ranked.sort((a, b) => Number(b.strict) - Number(a.strict) || a.cost - b.cost);
+          const pickOf = (s: Scored): BatchPick => {
+            const p: BatchPick = {
+              recipe: s.r.datasetName ?? s.r.name,
+              machine: machineName.get(s.r.machine) ?? s.r.machine,
+              alt: s.r.alternate === true,
+              packager: s.r.machine === PACKAGER,
+              scored: s.strict,
+            };
+            if (s.why) p.why = s.why;
+            return p;
           };
-          if (s.why) p.why = s.why;
-          return p;
-        };
-        const part: BatchPart = {
-          item: it.id,
-          part: itemName(it.id),
-          fluid: it.form === 'fluid',
-          ...pickOf(ranked[0]!),
-        };
-        if (part.packager) {
-          const other = ranked.find((s) => s.r.machine !== PACKAGER);
-          if (other) part.other = pickOf(other);
+          const part: BatchPart = {
+            item: it.id,
+            part: itemName(it.id),
+            group: g.name,
+            fluid: it.form === 'fluid',
+            intermediate: intermediate.has(it.id),
+            ...pickOf(ranked[0]!),
+          };
+          if (part.packager) {
+            const other = ranked.find((s) => s.r.machine !== PACKAGER);
+            if (other) part.other = pickOf(other);
+          }
+          (alts ? tier.alts : tier.basic).push(part);
         }
-        (alts ? tier.alts : tier.basic).push(part);
-      }
     }
-    const byName = (a: BatchPart, b: BatchPart) => (a.part < b.part ? -1 : a.part > b.part ? 1 : 0);
-    tier.basic.sort(byName);
-    tier.alts.sort(byName);
     if (tier.basic.length || tier.alts.length) out.push(tier);
   }
   return { version, tiers: out };
@@ -297,28 +308,48 @@ function explainer(
   };
 }
 
-/** The pop-up's choices of what to leave out. */
+/** The pop-up's choices: what the Include options let in, and the parts ticked. */
 export interface BatchOptions {
+  /** Alternate recipes too. Default false. */
+  alts?: boolean;
   /** Parts that are liquids or gases. Default false. */
   fluids?: boolean;
   /** Recipes that run in the Packager. Default false. */
   packager?: boolean;
-  /** Parts whose recipe needs something from outside the tier. Default true. */
-  unscored?: boolean;
+  /** Parts marked as intermediates. Default false. */
+  intermediates?: boolean;
+  /** The parts ticked, by id. Absent: every part the options let in. */
+  items?: readonly string[];
 }
 
-/** The parts the pop-up adds, each on the recipe it shows (the Java side mirrors this). */
-export function chooseParts(parts: readonly BatchPart[], o: BatchOptions): BatchPart[] {
-  return parts.flatMap((p) => {
-    if (p.fluid && !o.fluids) return [];
-    const pick: BatchPart =
-      p.packager && !o.packager && p.other
-        ? { item: p.item, part: p.part, fluid: p.fluid, ...p.other }
-        : p;
-    if (pick.packager && !o.packager) return [];
-    if (!pick.scored && o.unscored === false) return [];
-    return [pick];
-  });
+/**
+ * The parts the pop-up adds, from every tier, each on the recipe it shows:
+ * fluids and intermediates only when let in, and a Packager pick swapped for
+ * the part's best other recipe (or the part left out) unless Packager recipes
+ * are. The Java side mirrors this.
+ */
+export function chooseParts(picks: BatchPicks, o: BatchOptions): BatchPart[] {
+  const ticked = o.items ? new Set(o.items) : undefined;
+  return picks.tiers.flatMap((t) =>
+    (o.alts ? t.alts : t.basic).flatMap((p) => {
+      if (ticked && !ticked.has(p.item)) return [];
+      if (p.fluid && !o.fluids) return [];
+      if (p.intermediate && !o.intermediates) return [];
+      const pick: BatchPart =
+        p.packager && !o.packager && p.other
+          ? {
+              item: p.item,
+              part: p.part,
+              group: p.group,
+              fluid: p.fluid,
+              intermediate: p.intermediate,
+              ...p.other,
+            }
+          : p;
+      if (pick.packager && !o.packager) return [];
+      return [pick];
+    }),
+  );
 }
 
 /**

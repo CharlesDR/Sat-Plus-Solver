@@ -57,14 +57,14 @@ interface Request {
   /** `picks`: where to write the table; `batch`: where to read it. */
   picks?: string;
   /**
-   * `batch`: the tier, the recipes, and whether fluid parts, Packager recipes
-   * and parts that need something from outside the tier come too.
+   * `batch`: the parts ticked (ids), and whether alternates, fluid parts,
+   * Packager recipes and intermediates are let in.
    */
-  tier?: number;
+  items?: string[];
   alts?: boolean;
   fluids?: boolean;
   packager?: boolean;
-  unscored?: boolean;
+  intermediates?: boolean;
   /** `batch`, `cleanup`: take out and add Splurgers (default) or only move nodes. */
   splurgers?: boolean;
 }
@@ -354,9 +354,7 @@ async function tidy(req: Request, save: Save, names: Names): Promise<Response> {
   let added: number[] = [];
   if (req.mode === 'batch') {
     const picks = JSON.parse(readFileSync(req.picks!, 'utf8')) as BatchPicks;
-    const tier = picks.tiers.find((t) => t.tier === req.tier);
-    if (!tier) throw new Error(`No parts for T${req.tier} in this recipe data.`);
-    const parts = chooseParts(req.alts ? tier.alts : tier.basic, req);
+    const parts = chooseParts(picks, { ...req, items: req.items ?? [] });
     added = addBatch(out, req.outpost, parts);
   }
   const t = req.splurgers === false ? { removed: 0, added: 0 } : tidySplurgers(out, req.outpost);
