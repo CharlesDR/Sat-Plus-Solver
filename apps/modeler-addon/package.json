@@ -1,0 +1,22 @@
+{
+  "name": "@sps/modeler-addon",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "bundle": "node tools/bundle-solver.mjs",
+    "build:java": "node tools/build-java.mjs",
+    "game-data": "tsx tools/game-data.ts"
+  },
+  "dependencies": {
+    "@sps/data": "workspace:*",
+    "@sps/solver": "workspace:*",
+    "@sps/world": "workspace:*",
+    "elkjs": "^0.12.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "0.28.2"
+  }
+}

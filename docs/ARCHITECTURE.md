@@ -6,7 +6,7 @@ What the planner is, as a finished product. **Part P (Product)** says what it do
 
 # Part P — Product
 
-§P1 is about the whole product. §P2 to §P6 are the planning rules that every plan follows. §P7 to §P13 are the web app.
+§P1 is about the whole product. §P2 to §P6 are the planning rules that every plan follows. §P7 to §P13 are the web app, and §P14 to §P16 are the Satisfactory Modeler add-on.
 
 ## P1 Purpose, principles and scope
 
@@ -429,6 +429,30 @@ An item's raw resources are those of its simplest route: base recipes, fewest ra
 - **Opening view.** A new layout is fitted to ELK's own bounds, never past 100% and never below 75%, where card text is 9 px; a bigger world opens at its top-left and Fit shows it all.
 - A click on a card selects it and shows the raw resources it extracts. Item trace marks every factory, link and group that touches an item.
 
+## P14 Modeler add-on: purpose and scope
+
+The add-on brings the planning rules of §P2 to §P6 into Satisfactory Modeler 1.8.0, for Charles's own copy. It adds three buttons under the output-port column of the open outpost: Optimal Solve (§P15), Add batch of parts and Clean up layout (§P16).
+
+- **Only the open outpost changes.** Nested outposts are never edited, though a plan may link to their existing outputs. Chains end at raw resources, left as open inputs: the add-on never adds miners or extractors. Counts are fractional.
+- **Every change is one undoable step**, made through Modeler's own import, which also writes a backup. Afterwards the add-on reads Modeler's own numbers back, and it undoes the change if anything that should have stayed the same has moved.
+- **Recipe data.** The add-on gives Modeler the corrected recipes of one SF+ version (§P2.5), 2026.4.842 by default, with 2026.4.651 to pick in the pop-up. Modeler reads recipes when it starts, so a switch needs a restart. Parts keep the dataset's names, so existing saves still load.
+- **Settings.** Plans use the web app's defaults (§P5). Heaters are left out, because Modeler's heater recipes burn fuel into Energized Slug Slime where ours make Steam.
+
+## P15 Optimal Solve
+
+The pop-up first sums up what the open outpost needs, has spare and can import. The person sets the Max tier, which alternate recipes the solve may use (off by default), whether existing machines **may change** (the default; the outpost's outputs stay the same) or **keep as they are**, and whether **provided inputs** come first (more through the input ports and spare outputs, from the start) or the **optimal chain** does (provided inputs only for parts the plan can't make itself).
+
+- **Plans offered.** Optimal (scarcity), Balanced (scarcity, then power within 5%), Least power, Fewest machines, Fewest raws, Fewest kinds of raw, With all alternates, and an extra plan that mines none of the raws the person picks. Each shows its details; Apply writes it in.
+- **Input ports.** A port brings up to what it brings today. A port nothing feeds may take more without asking. When a plan wants more from a fed port, the add-on asks per part where the rest comes from: a **new input port** (the default), **made here from raws**, or **through the existing port**. Answers are kept for next time.
+- **Writing a plan.** Each new recipe group is one machine node, and existing machines get their planned counts. Makers are linked to takers directly when one side has one member, and through a Splurger otherwise. What a plan leaves over of a part that is also used goes to an AWESOME Sink. A Max goes only where Modeler's Manual calculator needs one to fix the counts, and a machine that had a Max keeps one at its new count. Counts are exact, so nothing Modeler derives drifts by rounding.
+- **Layout.** New machines go in one block beside the existing ones ("Add beside yours"), or the whole outpost is laid out again ("Redo the whole outpost"), as in §P16.
+
+## P16 Add batch of parts and Clean up layout
+
+**Add batch of parts** adds one full machine for each part that a chosen tier unlocks, then cleans up the layout. It adds no other nodes and no links. Each part's recipe is the one whose chain uses the fewest scarcity-weighted raws to make 1/min of it, with every recipe upstream limited to that tier, and with "include alts" the alternates unlocked by then. Ties go to the basic recipe, then the earlier tier, then the name. A part whose chain needs something nothing makes by that tier stays in its tier (Charles's answers, 2026-12-28): it is scored with what it lacks brought in from outside, or with the fluid left over, and flagged with what it needs. Smooth Belt Drive and Tinned Sheet are listed at T2, where Copper Sheet is first made. Parts that are a liquid or a gas, and recipes that run in the Packager, are left out unless ticked; a part whose best recipe runs in the Packager then gets its best other recipe.
+
+**Clean up layout** lays the open outpost out again and changes no counts. Machines take inputs on the left and give outputs on the right, with the outpost's ports at the sides. Each line between neighbouring columns gets its own lane, and the same outpost always gets the same layout. A Splurger without a Max that only passes one belt on, or splits one belt, is removed, and one Splurger is added where several machines each feed the same several machines, when that draws fewer lines. Priority Splitters, Splurgers with a Max or an open side, and a Splurger between an input port and an output port are never touched.
+
 ---
 
 # Part T — Technical
@@ -442,6 +466,7 @@ Supports every P section.
 - `packages/world`: the `World` document and its solve (§T5). Each world names its mod version. Fixed and pull links, consumers first, the shared node pool, ledgers, groups, nested and manual factories, build marks and Modeler import.
 - `packages/graph`: the factory flowchart (hexagon nodes, areas) and the world graph, laid out with ELK. Layout quality is pinned by `fixtures/layout/scores.json`.
 - `apps/web`: React and Zustand. The store holds the `World`, which is also the save and share format (share links are deflate-raw; copies of one world are recognised by `meta.worldId`); solving runs in a Web Worker, one per mod version, that loads only that version's model. The world canvas is home; a factory opens to its flowchart and plan tables (Recipes, Items, Machines); the stats scope sums any set of factories. E2E tests are in `apps/web/e2e/`.
+- `apps/modeler-addon`: the Satisfactory Modeler add-on (§T11).
 - `tooling`: the CLIs (`pnpm solve`, `pnpm world`, `pnpm layout-score`) and the golden, all-parts and lint-boundary tests.
 
 ```
@@ -710,6 +735,11 @@ Supports §P1.2. Every change is checked against these before it is committed.
 - Saves carry `v` and `dataHash`. A `dataHash` mismatch warns and still loads.
 - Every `localStorage` access is wrapped in try/catch. The app works without storage.
 
+**Modeler add-on**
+
+- The repo holds none of Satisfactory Modeler's files, code or icons, and the add-on never modifies them. It reaches Modeler's classes only by reflection.
+- The add-on's driver depends only on `@sps/data`, `@sps/solver` and `@sps/world`, never on `highs` or `@sps/data/build`. ESLint enforces it.
+
 ## T9 Dependencies and assumptions
 
 Supports every P section.
@@ -727,6 +757,7 @@ Supports every P section.
 | Vitest, fast-check, Playwright          | Vitest 5, fast-check 5; Playwright pinned to CI's container image                                                                                                                                                                         | The test run itself                                                                                                                                      |
 | Browsers                                | Current browsers with Web Workers, WASM, IndexedDB and `CompressionStream("deflate-raw")`                                                                                                                                                 | Solving and share links. e2e in Chromium                                                                                                                 |
 | GitHub Actions and Pages                | PRs run lint, typecheck, tests, and build and e2e when code changed; `main` builds, bundles the CLI and deploys; stale runs are cancelled. Dependabot opens at most one grouped npm PR and one GitHub Actions PR a month, majors included | Deploys                                                                                                                                                  |
+| Satisfactory Modeler                    | 1.8.0, Charles's copy; built with JDK 21, run on a Windows `node.exe` that is not in the repo                                                                                                                                             | The add-on's hook: Modeler's class names are obfuscated, so a new Modeler release can move them (`Bridge.java`, `State.java`). Checked by running it     |
 
 ### T9.2 Outside sources and terms
 
@@ -785,3 +816,16 @@ Supports every P section.
 | What must be visible (§P12.5)  | `visibility.spec` at 1366×768, plus a weekly sweep for more                                                                             |
 | Decision ids and section links | `tooling/decisions.test.ts`: every id used in the repo has its line in `DECISIONS.md`, and every § pointer names a section here         |
 | Package boundaries             | ESLint and `tooling/eslint-boundaries.test.ts`                                                                                          |
+
+## T11 Modeler add-on
+
+Supports §P14 to §P16. The code is in `apps/modeler-addon` (`@sps/modeler-addon`); its `README.md` has the build, install and checking steps.
+
+- **Java side** (`java/sfplus/addon/`). Modeler's launcher config points `app.mainjar` at `optimal-solver.jar`. Its `Launcher` installs a Swing component listener, then starts Modeler as usual, and adds the buttons when Modeler builds its canvas. It reads Modeler's live numbers (counts, flags, and each connector's part, rate and flow), shows the pop-ups, imports the result as one undoable step and undoes it if the read-back differs. It compiles without Modeler; the class names it looks up by reflection are in `Bridge.java` and `State.java`.
+- **Driver** (`src/`). The Java side writes a request file and runs `node driver.mjs <request> <answer>` from `app\optimal-solve\`. Its commands are `analyze`, `solve`, `write`, `picks`, `batch` and `cleanup`. `tools/bundle-solver.mjs` bundles it with the data, solver and world packages, HiGHS, ELK and each version's model.
+- **The outpost as a plan** (`network.ts`, `plan.ts`). Every connector is a junction, except that a Splurger or Priority Splitter is one junction for all its connectors, since Modeler's Manual calculator ignores split rules. Each link is a step that moves an item from one junction to the next and never back. Each existing machine is a recipe over those items at Modeler's own rates. What stays as it is (nested outposts, depots, generators, held machines, the outpost's outputs) is one step that runs exactly once. A junction Modeler balances exactly may not be left over, as the solver's rule for fluids. Each plan is a `factorySolveRequest` at the web app's defaults, with the pop-up's choices and one profile on top.
+- **Exact counts** (`exact.ts`, `write.ts`). Modeler's Manual calculator works in exact fractions, so the writer solves Modeler's balances exactly. Everything the plan leaves alone is held at today's exact value, and it takes a planned count only where nothing else fixes one.
+- **Layout** (`layout.ts`, `cleanup.ts`). ELK's layered layout with a fixed seed, with one bend per line, where Modeler shows its rate.
+- **Batch picks** (`batch.ts`). The picks depend only on the recipe data, so `pnpm bundle` works them out once per version (`models/<version>/batch.json`), cached by a hash of the data and `batch.ts`.
+- **Recipe data** (`tools/game-data.ts`). It writes Modeler's `game_data.json` per version from `mod-versions/` with its corrections, keeping dataset names. At start the add-on copies the chosen version's file to `game_data\game_data.json`, the only name Modeler reads.
+- **Verification.** There are no automated tests yet beyond `pnpm typecheck` and lint. Each change is checked at run time by the read-back. To check a change by hand, run Modeler with `-Doptimalsolve.dump=<file>` and compare the dumps, or run the driver on its own.

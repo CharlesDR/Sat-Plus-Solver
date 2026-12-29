@@ -1,0 +1,4 @@
+Manifest-Version: 1.0
+Main-Class: sfplus.addon.Launcher
+Class-Path: satisfactory_modeler.jar ../modeler.jar
+Premain-Class: sfplus.addon.Agent

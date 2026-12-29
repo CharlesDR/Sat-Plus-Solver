@@ -17,18 +17,19 @@ These are the sources of truth. Any other copy, such as project memory, build-pl
 
 ## What to read for a task
 
-| Task                                               | Read                                         |
-| -------------------------------------------------- | -------------------------------------------- |
-| Any code change                                    | §T8 first, then the rows below               |
-| Game data, recipes, tiers, mod versions            | §P2, §T2, §T9.1                              |
-| Mining and miners                                  | §P3, §T3                                     |
-| Solver: recipes, objectives, clean-up, diagnostics | §P4 to §P6, §T4                              |
-| World: links, solve order, nodes, power            | §P7, §P8, §T5                                |
-| Manual factories, build marks, Modeler files       | §P9, §P11, §T5                               |
-| Saves, sharing, switching versions                 | §P10, §T5.3                                  |
-| Screens, tables, settings                          | §P12, §T6                                    |
-| Flowchart and world canvas                         | §P13, §T7                                    |
-| Where code lives, package boundaries               | §T1                                          |
-| Tests and checks                                   | §T10, and `STATUS.md` for the latest results |
-| A dependency or mod update                         | §T9, and `STATUS.md`                         |
-| Why something is the way it is                     | `DECISIONS.md`, by id                        |
+| Task                                               | Read                                               |
+| -------------------------------------------------- | -------------------------------------------------- |
+| Any code change                                    | §T8 first, then the rows below                     |
+| Game data, recipes, tiers, mod versions            | §P2, §T2, §T9.1                                    |
+| Mining and miners                                  | §P3, §T3                                           |
+| Solver: recipes, objectives, clean-up, diagnostics | §P4 to §P6, §T4                                    |
+| World: links, solve order, nodes, power            | §P7, §P8, §T5                                      |
+| Manual factories, build marks, Modeler files       | §P9, §P11, §T5                                     |
+| Saves, sharing, switching versions                 | §P10, §T5.3                                        |
+| Screens, tables, settings                          | §P12, §T6                                          |
+| Satisfactory Modeler add-on                        | §P14 to §P16, §T11, `apps/modeler-addon/README.md` |
+| Flowchart and world canvas                         | §P13, §T7                                          |
+| Where code lives, package boundaries               | §T1                                                |
+| Tests and checks                                   | §T10, and `STATUS.md` for the latest results       |
+| A dependency or mod update                         | §T9, and `STATUS.md`                               |
+| Why something is the way it is                     | `DECISIONS.md`, by id                              |

@@ -32,6 +32,9 @@ export const boundaries = {
   'apps/web/**': {
     paths: [HIGHS, DATA_BUILD],
   },
+  'apps/modeler-addon/**': {
+    paths: [HIGHS, DATA_BUILD],
+  },
 };
 
 const boundaryConfigs = Object.entries(boundaries).map(([files, { paths }]) => ({
@@ -78,7 +81,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['packages/data/**', 'tooling/**', '*.config.{js,ts}', '**/vite.config.ts'],
+    files: [
+      'packages/data/**',
+      'tooling/**',
+      'apps/modeler-addon/**',
+      '*.config.{js,ts}',
+      '**/vite.config.ts',
+    ],
     languageOptions: { globals: { ...globals.node } },
   },
   {
