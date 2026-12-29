@@ -24,7 +24,7 @@ import javax.swing.SwingUtilities;
  * port column at top right.
  */
 public final class Agent {
-    static final String TOOLTIP = "Optimal Solve: fill in this outpost's unmet demands";
+    static final String TOOLTIP = "BagelSolve: Optimal Solve fills in this outpost's unmet demands";
 
     private Agent() {}
 
@@ -40,7 +40,7 @@ public final class Agent {
             TopBarButton.install(bar);
         } catch (RuntimeException e) {
             // Never break Modeler's own screen; say what went wrong instead.
-            SwingUtilities.invokeLater(() -> ErrorReport.show("Could not add the Optimal Solve buttons", e));
+            SwingUtilities.invokeLater(() -> ErrorReport.show("Could not add the BagelSolve buttons", e));
         }
     }
 

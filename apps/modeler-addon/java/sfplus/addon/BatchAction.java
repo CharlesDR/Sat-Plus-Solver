@@ -40,8 +40,8 @@ import javax.swing.Timer;
  * again without touching the Splurgers.
  */
 final class BatchAction {
-    static final String BATCH_TOOLTIP = "Add batch of parts: one machine for each part a tier unlocks";
-    static final String CLEANUP_TOOLTIP = "Clean up layout: arrange this outpost's machines (and tidy its Splurgers)";
+    static final String BATCH_TOOLTIP = "BagelSolve: Add batch of parts adds one machine for each part a tier unlocks";
+    static final String CLEANUP_TOOLTIP = "BagelSolve: Clean up layout arranges this outpost's machines (and tidies its Splurgers)";
     static final Color WARN = new Color(0xe8, 0xb3, 0x4a);
 
     private BatchAction() {}
@@ -308,7 +308,7 @@ final class BatchAction {
             return false;
         }
         if (ctx.version == null || !Files.exists(Driver.model(ctx.version))) {
-            message(title, List.of("The add-on's recipe data is missing.",
+            message(title, List.of("BagelSolve's recipe data is missing.",
                 "Expected " + (ctx.version == null ? "app\\optimal-solve\\models" : Driver.model(ctx.version))));
             return false;
         }
@@ -424,11 +424,11 @@ final class BatchAction {
                 try {
                     then.accept(get());
                 } catch (java.util.concurrent.ExecutionException e) {
-                    ErrorReport.show("The add-on failed", e.getCause());
+                    ErrorReport.show("BagelSolve failed", e.getCause());
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (RuntimeException e) {
-                    ErrorReport.show("The add-on failed", e);
+                    ErrorReport.show("BagelSolve failed", e);
                 }
             }
         }.execute();
