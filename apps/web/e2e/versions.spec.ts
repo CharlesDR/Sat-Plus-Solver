@@ -9,8 +9,8 @@ import { autosaved, openFactory } from './helpers';
 test('switch a world between SF+ versions', async ({ page }) => {
   await openFactory(page);
   const chip = page.getByRole('combobox', { name: 'SF+ mod version' });
-  await expect(chip).toHaveValue('2026.4.842');
-  await expect(chip.locator('option:checked')).toHaveText('2026.4.842 (newest)');
+  await expect(chip).toHaveValue('2026.4.858');
+  await expect(chip.locator('option:checked')).toHaveText('2026.4.858 (newest)');
 
   // A part renamed in this version goes by its new name, and is the same part (A114).
   await page.getByLabel('Per minute').fill('30');
