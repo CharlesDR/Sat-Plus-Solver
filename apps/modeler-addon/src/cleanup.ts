@@ -16,7 +16,7 @@
  * part from Modeler's outpost summary). The add-on still checks Modeler's numbers afterwards and puts
  * the Splurgers back if anything moved.
  */
-import { OUTPOST, type RawNode, type Save } from './outpost';
+import { OUTPOST, type Live, type RawNode, type Save } from './outpost';
 
 export const SPLURGER = 'Splurger';
 const PRIORITY = 'Priority Splitter';
@@ -188,4 +188,65 @@ export function tidySplurgers(save: Save, o: number): Tidied {
   save.Data = kept;
   if (typeof save.Outpost === 'number') save.Outpost = map(save.Outpost) as number;
   return { removed: gone.size, added, renumber };
+}
+
+/**
+ * The leftovers option: every part that machines inside the Outpost leave on an
+ * open output goes through one Splurger per part, whose output stays open.
+ * Only machines with at least one link count; a machine with none (a batch
+ * row) keeps its outputs as they are. Returns the new Splurgers' indexes, for
+ * the layout to put in the right-hand column with the output ports.
+ */
+export function gatherLeftovers(
+  save: Save,
+  o: number,
+  live: Live,
+  isRecipe: (name: string) => boolean,
+): number[] {
+  const data = save.Data;
+  const linked = new Set<number>();
+  data.forEach((n, i) => {
+    for (const { list } of listsOf(n))
+      for (const r of list) {
+        const from = head(r)[0];
+        if (typeof from === 'number' && list.length) {
+          linked.add(from);
+          linked.add(i);
+        }
+      }
+  });
+  const open = new Map<string, number[]>();
+  for (const n of [...live.nodes].sort((a, b) => a.i - b.i)) {
+    const node = data[n.i];
+    if (!node || node.Parent !== o || !linked.has(n.i) || !isRecipe(node.Name)) continue;
+    for (const c of n.out)
+      if (c.part && c.links === 0 && c.rate !== null && c.rate !== '0')
+        open.set(c.part, [...(open.get(c.part) ?? []), n.i]);
+  }
+  const added: number[] = [];
+  for (const [part, makers] of [...open].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    const x = Math.max(...makers.map((m) => data[m]!.X)) + 150;
+    const y = Math.round(makers.reduce((a, m) => a + data[m]!.Y, 0) / makers.length);
+    added.push(
+      data.push({ Name: SPLURGER, X: x, Y: y, Parent: o, Inputs: [makers.map((m) => [m, part])] }) -
+        1,
+    );
+  }
+  return added;
+}
+
+/** Splurgers inside the Outpost whose output nothing takes: the leftovers, which the layout keeps in the last column. */
+export function leftoverSplurgers(save: Save, o: number): number[] {
+  const taken = new Set<number>();
+  for (const n of save.Data)
+    for (const { list } of listsOf(n))
+      for (const r of list) {
+        const from = head(r)[0];
+        if (typeof from === 'number') taken.add(from);
+      }
+  const out: number[] = [];
+  save.Data.forEach((n, i) => {
+    if (n.Parent === o && n.Name === SPLURGER && !taken.has(i)) out.push(i);
+  });
+  return out;
 }

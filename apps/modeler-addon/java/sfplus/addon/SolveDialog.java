@@ -3,6 +3,7 @@ package sfplus.addon;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -363,6 +364,8 @@ final class SolveDialog {
         JLabel label = Bridge.label(loaded == null ? "Modeler's own" : "SF+ " + loaded
             + (chosen != null && !chosen.equals(loaded) ? " (" + chosen + " after restart)" : ""));
         row.add(label, BorderLayout.CENTER);
+        JPanel buttons = Bridge.row(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        List<JButton> all = new ArrayList<>();
         for (String v : DataVersions.available()) {
             if (v.equals(chosen)) continue;
             JButton b = Bridge.button("Use " + v);
@@ -371,14 +374,15 @@ final class SolveDialog {
                 try {
                     DataVersions.choose(v);
                     label.setText("SF+ " + loaded + " (" + v + " after restart)");
-                    b.setEnabled(false);
+                    for (JButton o : all) o.setEnabled(o != b);
                 } catch (IOException ex) {
                     ErrorReport.show("Could not save the version choice", ex);
                 }
             });
-            row.add(b, BorderLayout.EAST);
-            break;
+            all.add(b);
+            buttons.add(b);
         }
+        row.add(buttons, BorderLayout.EAST);
         return row;
     }
 

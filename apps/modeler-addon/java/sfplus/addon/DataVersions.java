@@ -24,6 +24,8 @@ final class DataVersions {
     static final Path VERSIONS = Path.of("game_data", "versions");
     static final Path ACTIVE = Path.of("game_data", "game_data.json");
     static final Path ORIGINAL = Path.of("game_data", "game_data.original.json");
+    /** Used until another version is picked, even when a newer one ships (Charles's choice). */
+    static final String DEFAULT = "2026.4.842";
 
     private static String loaded;
 
@@ -65,6 +67,7 @@ final class DataVersions {
         List<String> all = available();
         String v = settings().get("dataVersion") instanceof String s ? s : null;
         if (v != null && all.contains(v)) return v;
+        if (all.contains(DEFAULT)) return DEFAULT;
         return all.isEmpty() ? null : all.get(0);
     }
 
