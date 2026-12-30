@@ -67,6 +67,8 @@ interface Request {
   intermediates?: boolean;
   /** `batch`, `cleanup`: take out and add Splurgers (default) or only move nodes. */
   splurgers?: boolean;
+  /** `write` for one-click solve: report a failed plan, a shortfall or nothing to change instead of writing. */
+  quick?: boolean;
 }
 
 interface Response {
@@ -142,9 +144,45 @@ async function main(argv: string[]): Promise<Response> {
     // The plan the person picked: solved again (the same input gives the same plan), written and laid out.
     const profile = profiles.find((p) => p.name === req.plan) ?? profiles[0]!;
     const planned = await plan(prep, req.version, params, profile);
+    if (req.quick) {
+      // One-click solve: the plan has not been shown, so anything the full pop-up would stop at is reported instead.
+      if (planned.result.status !== 'ok')
+        return { ok: true, title: network.title, ready: false, lines: failure(planned, name) };
+      if (planned.shortfalls.length)
+        return {
+          ok: true,
+          title: network.title,
+          ready: false,
+          lines: [],
+          shortfalls: planned.shortfalls
+            .map((s) => ({
+              item: s.item,
+              name: name(s.item),
+              today: s.today,
+              more: s.wanted - s.today,
+            }))
+            .sort((a, b) => b.more - a.more || (a.name < b.name ? -1 : 1)),
+          openPorts: openPorts(prep, name),
+        };
+    }
     if (planned.result.status !== 'ok')
       throw new Error(`The ${profile.name} plan could not be made again.`);
     const written = writePlan(save, req.live, planned, model, names);
+    if (
+      req.quick &&
+      written.groups.length === 0 &&
+      written.changed.length === 0 &&
+      planned.taps.length === 0 &&
+      planned.injections.length === 0
+    )
+      return {
+        ok: true,
+        title: network.title,
+        ready: false,
+        lines: [
+          'Nothing to change: with your last settings, the outpost is already the best plan.',
+        ],
+      };
     if (!req.out) throw new Error('No output path for the new save.');
     const fresh = new Set<number>();
     for (let i = save.Data.length; i < written.save.Data.length; i++)

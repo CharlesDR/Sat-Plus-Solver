@@ -33,8 +33,8 @@ import javax.swing.Timer;
  * again without touching the Splurgers.
  */
 final class BatchAction {
-    static final String BATCH_TOOLTIP = "BagelSolve: Add batch of parts adds one machine for each part you tick";
-    static final String CLEANUP_TOOLTIP = "BagelSolve: Clean up layout arranges this outpost's machines, tidies its Splurgers and gathers leftovers on the right";
+    static final String BATCH_TOOLTIP = "BagelSolve: Add batch of parts adds one machine for each part you tick (Ctrl+Shift+B)";
+    static final String CLEANUP_TOOLTIP = "BagelSolve: Clean up layout arranges this outpost's machines, tidies its Splurgers and gathers leftovers on the right (Ctrl+Shift+L)";
     static final Color WARN = new Color(0xe8, 0xb3, 0x4a);
 
     private BatchAction() {}
@@ -238,7 +238,7 @@ final class BatchAction {
     }
 
     private static void message(String title, List<String> lines) {
-        Bridge.showPopup(SolveDialog.lines(title, lines, SolveDialog.button("Close", Bridge::closePopup)));
+        Bridge.showPopup(SolveDialog.lines(title, lines, SolveDialog.primaryButton("Close", Bridge::closePopup)));
     }
 
     private static List<String> first(List<String> xs, int n) {

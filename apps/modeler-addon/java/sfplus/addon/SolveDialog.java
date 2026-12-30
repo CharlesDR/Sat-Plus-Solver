@@ -126,7 +126,7 @@ final class SolveDialog {
         p.add(row("Recipe data", versionControl()));
         p.add(Bridge.label(" "));
         JPanel buttons = Bridge.row(new GridLayout(1, 0, 8, 0));
-        JButton calc = Bridge.button("Calculate");
+        JButton calc = Bridge.primary(Bridge.button("Calculate"));
         calc.setEnabled(ready);
         calc.addActionListener(e -> onCalculate.run());
         buttons.add(calc);
@@ -178,6 +178,12 @@ final class SolveDialog {
      */
     static JPanel imports(String title, List<Short> shorts, List<String> openPorts, Params params,
                           Runnable onShow, Runnable onBack) {
+        return imports(title, shorts, openPorts, params, "Show the plans", onShow, onBack);
+    }
+
+    /** {@code go} names the button that goes on: one-click solve applies the plan straight away. */
+    static JPanel imports(String title, List<Short> shorts, List<String> openPorts, Params params, String go,
+                          Runnable onShow, Runnable onBack) {
         JPanel p = Bridge.panel();
         p.add(Bridge.label(title));
         p.add(Bridge.label(" "));
@@ -218,7 +224,7 @@ final class SolveDialog {
         }
         p.add(Bridge.label(" "));
         JPanel buttons = Bridge.row(new GridLayout(1, 0, 8, 0));
-        buttons.add(button("Show the plans", () -> {
+        buttons.add(primaryButton(go, () -> {
             params.shortfall.putAll(picked);
             onShow.run();
         }));
@@ -284,6 +290,10 @@ final class SolveDialog {
         return p;
     }
 
+    static JButton primaryButton(String text, Runnable action) {
+        return Bridge.primary(button(text, action));
+    }
+
     static JButton button(String text, Runnable action) {
         JButton b = Bridge.button(text);
         b.addActionListener(e -> action.run());
@@ -336,7 +346,7 @@ final class SolveDialog {
         JPanel buttons = Bridge.row(new GridLayout(1, 0, 8, 0));
         buttons.add(button("Tick shown", () -> rows.forEach((a, r) -> { if (r.isVisible()) boxes.get(a).setSelected(true); })));
         buttons.add(button("Clear shown", () -> rows.forEach((a, r) -> { if (r.isVisible()) boxes.get(a).setSelected(false); })));
-        buttons.add(button("Done", () -> {
+        buttons.add(primaryButton("Done", () -> {
             TreeSet<String> chosen = new TreeSet<>();
             boxes.forEach((a, b) -> { if (b.isSelected()) chosen.add(a.id()); });
             onDone.accept(new ArrayList<>(chosen));
@@ -400,6 +410,8 @@ final class SolveDialog {
         Map<String, String> shortfall = new LinkedHashMap<>();
         /** How Apply lays out the outpost: "all" redoes it, "beside" adds the new machines beside yours. */
         String layout = "all";
+        /** The plan last applied (its name in the table); one-click solve applies it again. Empty until the first Apply. */
+        String plan = "";
 
         static Params load() {
             Params p = new Params();
@@ -415,6 +427,7 @@ final class SolveDialog {
                 }
                 if (m.get("machines") instanceof String s) p.machines = s;
                 if (m.get("layout") instanceof String s) p.layout = s;
+                if (m.get("plan") instanceof String s) p.plan = s;
                 if (m.get("shortfall") instanceof Map<?, ?> sm)
                     sm.forEach((k, v) -> { if (k instanceof String item && v instanceof String a) p.shortfall.put(item, a); });
             }
@@ -441,6 +454,7 @@ final class SolveDialog {
             m.put("machines", machines);
             m.put("shortfall", new LinkedHashMap<String, Object>(shortfall));
             m.put("layout", layout);
+            m.put("plan", plan);
             return m;
         }
     }

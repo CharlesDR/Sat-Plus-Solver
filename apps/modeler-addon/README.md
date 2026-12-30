@@ -3,14 +3,18 @@
 BagelSolve is an add-on for Satisfactory Modeler 1.8.0 that runs this repo's solver inside Modeler. It adds three
 buttons under the output-port column of the open outpost:
 
-- **Optimal Solve** fills what the outpost still needs with an optimal chain, offers several plans
-  (Optimal, Balanced, Least power and more), and applies the one you pick.
+- **Optimal Solve** fills what the outpost still needs with an optimal chain. One click applies the
+  plan you last applied, with your last settings; the gear beside it opens all the settings and the
+  plans (Optimal, Balanced, Least power and more) to pick from.
 - **Add batch of parts** adds one machine for each part you tick in a tree of Tier, group and
   part, on the recipe whose chain uses the fewest scarcity-weighted raws (all upstream recipes
   limited to the part's Tier). The groups and tiers are in `src/batch-groups.json`.
 - **Clean up layout** lays the outpost out again and removes or adds Splurgers where that draws
   fewer lines. Each part left unused goes through a Splurger of its own, and those Splurgers sit
   together on the right, beside the output ports. Machine counts don't change.
+
+Shortcuts: Ctrl+Shift+S (solve), O (gear), B (batch), L (clean up). In the pop-ups, Enter presses the
+main button and Esc closes them. In the batch search, Enter ticks the best match and empties the box.
 
 After every change, the add-on reads Modeler's own numbers back. It undoes the change if anything
 that should have stayed the same has moved.
