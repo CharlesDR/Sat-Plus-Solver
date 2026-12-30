@@ -128,6 +128,7 @@ describe('real dataset (A62)', () => {
       overrides: read('data/overrides.json'),
       areas: read('data/areas.json'),
       alternateUnlocks: read('data/alternate-unlocks.json'),
+      buildingUnlocks: read('data/building-unlocks.json'),
       scarcityUsage: read('data/scarcity-usage.json'),
     });
   });
@@ -159,6 +160,7 @@ describe('real dataset (A62)', () => {
         overrides: read('data/overrides.json'),
         areas: read('data/areas.json'),
         alternateUnlocks: read('data/alternate-unlocks.json'),
+        buildingUnlocks: read('data/building-unlocks.json'),
         scarcityUsage: read('data/scarcity-usage.json'),
       }).details!.areas,
     );

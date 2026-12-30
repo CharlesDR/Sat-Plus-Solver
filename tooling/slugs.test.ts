@@ -85,16 +85,17 @@ describe('slug production on the SF+ model (S2, A74)', () => {
     expect(capped.status).toBe('unreachable');
   });
 
-  test('slug recipes obey max tier: below 1-1 no Blue Slug breeding is used', async () => {
+  test('slug recipes obey max tier: before the Slug Hatchery no Blue Slug breeding is used', async () => {
+    // Its own tier is 1-1; the Slug Hatchery's research costs parts first made at 2-1 (MV-9).
     const tier = model.recipes.find((x) => x.id === 'blue-slug-breeding')?.tier;
-    expect(tier).toBe('1-1');
+    expect(tier).toBe('2-1');
+    // Every slug is bred in a Hatchery, so before it no plan makes Blue Slugs.
     const r = await solve(
       model,
       { targets: [{ item: 'blue-slug', rate: 3 }], recipes: { maxTier: '1-0' } },
       backend,
     );
-    expect(r.status).toBe('ok');
-    expect(r.recipes.map((x) => x.id)).not.toContain('blue-slug-breeding');
+    expect(r.status).toBe('unreachable');
     const open = await solve(model, { targets: [{ item: 'blue-slug', rate: 3 }] }, backend);
     expect(open.recipes.map((x) => x.id)).toContain('blue-slug-breeding');
   });

@@ -375,6 +375,29 @@ export function renderReport(result: BuildResult, extra: ReportSection[] = []): 
         `Alternates not listed: ${details.unlocks.unlisted.join(', ') || '_none_'}.`,
       );
     }
+    if (details.buildings && model) {
+      const b = details.buildings;
+      s.push('', '## Building unlocks (data/building-unlocks.json, MV-9)', '');
+      s.push(
+        'When each building can be placed. A recipe whose building comes in a later major tier takes the building’s tier.',
+        '',
+        table(
+          ['Building', 'Tier', 'From'],
+          model.machines.map((m) => [
+            m.name,
+            b.machines.get(m.id)?.tier ?? '',
+            b.machines.get(m.id)?.why ?? '',
+          ]),
+        ),
+        '',
+        `${b.raised.length} recipe tier(s) raised to their building's:`,
+        '',
+        table(
+          ['Recipe', 'Own tier', 'Tier'],
+          b.raised.map((r) => [r.recipe, r.from, r.to]),
+        ),
+      );
+    }
     if (details.scarcityUsage && model) {
       const name = new Map(model.items.map((i) => [i.id, i.name]));
       const total = new Map<string, number>();

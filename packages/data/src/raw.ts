@@ -160,6 +160,28 @@ export const AreasConfig = z.object({
 });
 export type AreasConfig = z.infer<typeof AreasConfig>;
 
+/**
+ * data/building-unlocks.json (MV-9): when a building can be placed, where the
+ * dataset's tier is not enough. Names are game_data.json names.
+ */
+export const BuildingUnlocksConfig = z.object({
+  /** A building whose whole dataset tier is wrong, with why. */
+  tiers: z.record(
+    z.string(),
+    z.object({ tier: z.string().regex(/^\d+-\d+$/), reason: z.string().min(1) }),
+  ),
+  /** MAM research: name → the parts it costs. */
+  research: z.record(z.string(), z.array(z.string().min(1)).min(1)),
+  /** Buildings research unlocks: each entry is needed; a list entry needs any one of its research. */
+  machines: z.record(
+    z.string(),
+    z.array(z.union([z.string().min(1), z.array(z.string().min(1)).min(2)])).min(1),
+  ),
+  /** Crops paid into research are grown on the `plot` research's plain plot and picked by hand. */
+  handPicked: z.object({ plot: z.string().min(1), machines: z.array(z.string().min(1)) }),
+});
+export type BuildingUnlocksConfig = z.infer<typeof BuildingUnlocksConfig>;
+
 /** data/alternate-unlocks.json: how each alternate recipe is unlocked (D1, A82). */
 export const AlternateUnlocksConfig = z.object({
   alternates: z.array(
