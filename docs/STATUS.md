@@ -2,7 +2,7 @@
 
 What is built today, compared with the Design in [`ARCHITECTURE.md`](ARCHITECTURE.md). This is a snapshot: each delivery overwrites it, in the same PR as the code.
 
-- **Version:** `main` at `b94bcf7` (PR #91, 2026-12-28), deployed to https://charlesdr.github.io/BagelPlan/ by that commit's CI run. `World.v` is 18. Mod versions 2026.3.489, 2026.4.651 and 2026.4.842; new worlds start on 2026.4.842.
+- **Version:** `main` at `b94bcf7` (PR #91, 2026-12-28), deployed to https://charlesdr.github.io/BagelPlan/ by that commit's CI run. `World.v` is 18. Mod versions 2026.3.489, 2026.4.651, 2026.4.842 and 2026.4.858; new worlds start on 2026.4.858.
 - **Last checked:** 2026-12-28, from the code, the test suite, and CI on PR #91 and `main`. Claude's container can't open the live site, so the deploy is checked through the CI run's deploy job. Anything not checked one of these ways is marked "not verified".
 
 ## Product sections
@@ -42,7 +42,7 @@ A pass stands until something it covers changes, including a dependency.
 | Lint, typecheck, unit, property, golden, layout-score and data tests | Pass          | CI on PR #91 (`62771c1`, the tree now on `main`), 2026-12-28                                         |
 | E2E (Playwright)                                                     | Pass          | CI on PR #91, 2026-12-28                                                                             |
 | Data build and deploy                                                | Pass          | CI on `main` at `b94bcf7`, 2026-12-28                                                                |
-| In-game checks (`in-game-checks.json`)                               | Pass          | 9 checks on 2026.4.651, read in game 2026-11-05. None on 2026.3.489 or 2026.4.842                    |
+| In-game checks (`in-game-checks.json`)                               | Pass          | 9 checks on 2026.4.651, read in game 2026-11-05. None on 2026.3.489, 2026.4.842 or 2026.4.858        |
 | UI visibility sweep (§P12.5)                                         | Not run       | Last pass 2026-12-23, after PR #87. Since then PR #89 and PR #91 updated React Flow and Vite         |
 | Assumptions in §T9.3                                                 | Not verified  | None of A114, A3, A4, A6, R1, A11, A12, A2, A10, A100, R2, A34/A73, A56/A58, A107 has been confirmed |
 | Performance budgets (§T10)                                           | Pass          | `tooling/solve.test.ts` and `tooling/world.test.ts`, in CI on PR #91                                 |

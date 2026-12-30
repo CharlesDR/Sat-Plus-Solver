@@ -3,7 +3,7 @@ import { modVersions, PINNED_VERSION, readInputs, runPipeline } from './build-da
 
 describe('pnpm build:data pipeline', () => {
   test('every mod version ships, the pinned one first (A111)', () => {
-    expect(modVersions()).toEqual([PINNED_VERSION, '2026.4.651', '2026.4.842']);
+    expect(modVersions()).toEqual([PINNED_VERSION, '2026.4.651', '2026.4.842', '2026.4.858']);
   });
 
   test.each(modVersions())('%s builds cleanly, including the free-lunch check', async (version) => {
