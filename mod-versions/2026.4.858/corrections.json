@@ -1,0 +1,427 @@
+{
+  "$comment": "What game_data.json has wrong for this version (A114, A115). It copies miner modules, generators, building power and costs, unlock tiers and sink points from an older dataset. Each entry says where its value comes from. An entry that no longer changes anything fails the build.",
+  "recipes": {
+    "Dirt - Crushed Gangue (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Loam - Crushed Gangue (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Peat - Crushed Gangue (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Siterite - Iron Ingot (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Aurovite - Caterium Ingot (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Callanite - Copper Ingot (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Larrussite - Zinc Ingot (MM Smelter Module)": {
+      "amounts": {
+        "Tailings Slurry": "1/6"
+      },
+      "reason": "2026.4.842 patch notes: the Smelter Module makes half the Tailings Slurry. The dataset still has the old 1/3 per unit mined. Not yet checked in game."
+    },
+    "Turbine Generator Super HV (Slug Slime)": {
+      "amounts": {
+        "Energized Slug Slime": "-96",
+        "Spent Slug Slime": "80"
+      },
+      "reason": "2026.4.842 patch notes and mod files: 9.6 Energized Slug Slime in and 8 Spent Slug Slime out every 6 s. The dataset has 120 and 48 a minute."
+    },
+    "Tailings Slurry Filtrator": {
+      "amounts": {
+        "Tailings Slurry": "-4"
+      },
+      "reason": "Mod files (PDA_Cleaner_Slag): 4 Tailings Slurry every 6 s for the same products. The dataset has 8."
+    }
+  },
+  "parts": {
+    "Slug DNA - Blue": {
+      "sinkPoints": 20,
+      "reason": "2026.4.842 patch notes. The dataset has 0."
+    },
+    "Slug DNA - Yellow": {
+      "sinkPoints": 40,
+      "reason": "2026.4.842 patch notes. The dataset has 0."
+    },
+    "Slug DNA - Purple": {
+      "sinkPoints": 60,
+      "reason": "2026.4.842 patch notes. The dataset has 0."
+    },
+    "Zinc Plates": {
+      "shownAs": "Zinc Coil",
+      "reason": "Renamed in 2026.4.842; same item and recipe in the mod files."
+    },
+    "Small FaxIT Disk": {
+      "shownAs": "Server Blade Mk.1",
+      "reason": "Renamed in 2026.4.842; same item and recipe in the mod files."
+    },
+    "Medium FaxIT Disk": {
+      "shownAs": "Server Blade Mk.2",
+      "reason": "Renamed in 2026.4.842; same item and recipe in the mod files."
+    },
+    "Large FaxIT Disk": {
+      "shownAs": "Server Blade Mk.3",
+      "reason": "Renamed in 2026.4.842; same item and recipe in the mod files."
+    },
+    "Huge FaxIT Disk": {
+      "shownAs": "Server Blade Mk.4",
+      "reason": "Renamed in 2026.4.842; same item and recipe in the mod files."
+    }
+  },
+  "recipeTiers": [
+    {
+      "tier": "2-6",
+      "recipes": ["Power Shard Fragment"],
+      "reason": "Read from the mod files (tooling/mod-extract/fields.py). Milestone T2-6 unlocks the Filtrator. The dataset has T0."
+    },
+    {
+      "tier": "3-3",
+      "recipes": [
+        "Steam MP Stack",
+        "Flue Gas MP Stack",
+        "Solid Biomass Heater Mk.1 (Solid Biofuel)",
+        "Solid Biomass Heater Mk.1 (Solid Biofuel/Slime)",
+        "Solid Biomass Heater Mk.1 (Biomass)",
+        "Solid Biomass Heater Mk.1 (Biomass/Slime)",
+        "Solid Biomass Heater Mk.1 (Compact Biomass)",
+        "Solid Biomass Heater Mk.1 (Compact Biomass/Slime)",
+        "Solid Biomass Heater Mk.1 (Packaged Liquid Biofuel)",
+        "Solid Biomass Heater Mk.1 (Leaves)",
+        "Solid Biomass Heater Mk.1 (Leaves/Slime)",
+        "Solid Biomass Heater Mk.1 (Wood)",
+        "Solid Biomass Heater Mk.1 (Wood/Slime)",
+        "Solid Biomass Heater Mk.1 (Fabric)",
+        "Solid Biomass Heater Mk.1 (Fabric/Slime)",
+        "Solid Biomass Heater Mk.1 (Mycelia)",
+        "Solid Biomass Heater Mk.1 (Mycelia/Slime)",
+        "Solid Fuel Heater Mk.1 (Coal)",
+        "Solid Fuel Heater Mk.1 (Coal/Slime)",
+        "Solid Fuel Heater Mk.1 (Carbon Powder)",
+        "Solid Fuel Heater Mk.1 (Carbon Powder/Slime)",
+        "Solid Fuel Heater Mk.1 (Petroleum Coke)",
+        "Solid Fuel Heater Mk.1 (Petroleum Coke/Slime)",
+        "Solid Fuel Heater Mk.1 (Sulfur Powder)",
+        "Solid Fuel Heater Mk.1 (Sulfur Powder/Slime)"
+      ],
+      "reason": "Read from the mod files (tooling/mod-extract/fields.py). Milestone T3-3 unlocks the Mk.1 boiler, the solid heaters and the stacks. The dataset has T0 for the heaters and T2 for the stacks."
+    },
+    {
+      "tier": "4-4",
+      "recipes": [
+        "Coal - Coal Generator",
+        "Carbon Powder - Coal Generator",
+        "Petroleum Coke - Coal Generator"
+      ],
+      "reason": "Read from the mod files (tooling/mod-extract/fields.py). Milestone T4-4 unlocks the Coal-Powered Generator. The dataset has T8-3."
+    },
+    {
+      "tier": "5-1",
+      "recipes": [
+        "Solid Biomass Heater Mk.2 (Solid Biofuel)",
+        "Solid Biomass Heater Mk.2 (Solid Biofuel/Slime)",
+        "Solid Biomass Heater Mk.2 (Biomass)",
+        "Solid Biomass Heater Mk.2 (Biomass/Slime)",
+        "Solid Biomass Heater Mk.2 (Compact Biomass)",
+        "Solid Biomass Heater Mk.2 (Compact Biomass/Slime)",
+        "Solid Biomass Heater Mk.2 (Packaged Liquid Biofuel)",
+        "Solid Biomass Heater Mk.2 (Leaves)",
+        "Solid Biomass Heater Mk.2 (Leaves/Slime)",
+        "Solid Biomass Heater Mk.2 (Wood)",
+        "Solid Biomass Heater Mk.2 (Wood/Slime)",
+        "Solid Biomass Heater Mk.2 (Fabric)",
+        "Solid Biomass Heater Mk.2 (Fabric/Slime)",
+        "Solid Biomass Heater Mk.2 (Mycelia)",
+        "Solid Biomass Heater Mk.2 (Mycelia/Slime)",
+        "Solid Fuel Heater Mk.2 (Coal)",
+        "Solid Fuel Heater Mk.2 (Coal/Slime)",
+        "Solid Fuel Heater Mk.2 (Carbon Powder)",
+        "Solid Fuel Heater Mk.2 (Carbon Powder/Slime)",
+        "Solid Fuel Heater Mk.2 (Petroleum Coke)",
+        "Solid Fuel Heater Mk.2 (Petroleum Coke/Slime)",
+        "Solid Fuel Heater Mk.2 (Sulfur Powder)",
+        "Solid Fuel Heater Mk.2 (Sulfur Powder/Slime)"
+      ],
+      "reason": "Read from the mod files (tooling/mod-extract/fields.py). Milestone T5-1 unlocks the Mk.2 boiler. The dataset has T0."
+    },
+    {
+      "tier": "8-1",
+      "recipes": ["Turbine Generator Super HV (Steam)", "Turbine Generator Super HV (Slug Slime)"],
+      "reason": "Read from the mod files (tooling/mod-extract/fields.py). Milestone T8-1 unlocks the Super HV turbine, generator and platform. The dataset has T9-0."
+    }
+  ],
+  "machinePower": {
+    "Mini Water Extractor": {
+      "powerMW": 5,
+      "reason": "Read from the mod files (tooling/mod-extract/fields.py)."
+    },
+    "Water Extractor": {
+      "powerMW": 15,
+      "reason": "Read from the mod files (tooling/mod-extract/fields.py)."
+    },
+    "Resource Well Pressurizer": {
+      "powerMW": 100,
+      "reason": "Read from the mod files (tooling/mod-extract/fields.py)."
+    },
+    "Modular Miner Mk.3": {
+      "powerMW": 35,
+      "reason": "The mod files give each part its own draw: miner 5, drill heads 2.5, 15 and 30, Smelter Module 20, Crusher Module 25, Fluid Module 10 MW."
+    },
+    "Modular Miner Mk.3 (Smelter Module)": {
+      "powerMW": 55,
+      "reason": "The mod files give each part its own draw: miner 5, drill heads 2.5, 15 and 30, Smelter Module 20, Crusher Module 25, Fluid Module 10 MW."
+    },
+    "Modular Miner Mk.1 (Crusher Module)": {
+      "powerMW": 32.5,
+      "reason": "The mod files give each part its own draw: miner 5, drill heads 2.5, 15 and 30, Smelter Module 20, Crusher Module 25, Fluid Module 10 MW."
+    },
+    "Modular Miner Mk.2 (Crusher Module)": {
+      "powerMW": 45,
+      "reason": "The mod files give each part its own draw: miner 5, drill heads 2.5, 15 and 30, Smelter Module 20, Crusher Module 25, Fluid Module 10 MW."
+    },
+    "Modular Miner Mk.3 (Crusher Module)": {
+      "powerMW": 60,
+      "reason": "The mod files give each part its own draw: miner 5, drill heads 2.5, 15 and 30, Smelter Module 20, Crusher Module 25, Fluid Module 10 MW."
+    },
+    "Modular Miner Mk.3 (Fluid Module)": {
+      "powerMW": 45,
+      "reason": "The mod files give each part its own draw: miner 5, drill heads 2.5, 15 and 30, Smelter Module 20, Crusher Module 25, Fluid Module 10 MW."
+    },
+    "Ficsit Farming Platform (Harvester+Irrigation)": {
+      "powerMW": 50,
+      "reason": "As on 2026.4.651: the Irrigation Module draws 5 MW, and the dataset left it out of this total. Ficsit Farming is not in this version's mods zip."
+    },
+    "Ficsit Farming Platform (Harvester+Greenhouse+Irrigation)": {
+      "powerMW": 55,
+      "reason": "As on 2026.4.651: the Irrigation Module draws 5 MW, and the dataset left it out of this total. Ficsit Farming is not in this version's mods zip."
+    },
+    "Ficsit Farming Platform Mycelia (Harvester+Irrigation)": {
+      "powerMW": 50,
+      "reason": "As on 2026.4.651: the Irrigation Module draws 5 MW, and the dataset left it out of this total. Ficsit Farming is not in this version's mods zip."
+    },
+    "Ficsit Farming Platform Mycelia (Harvester+Greenhouse+Irrigation)": {
+      "powerMW": 55,
+      "reason": "As on 2026.4.651: the Irrigation Module draws 5 MW, and the dataset left it out of this total. Ficsit Farming is not in this version's mods zip."
+    }
+  },
+  "buildCosts": {
+    "reason": "Read from the mod files (tooling/mod-extract/fields.py).",
+    "costs": {
+      "Smelter": { "Wire": 5, "Iron Plate": 5, "Cable": 2, "Iron Rod": 2 },
+      "Sorter": { "Reinforced Iron Plate": 2, "Iron Rod": 10, "Iron Wire": 20, "Screws": 20 },
+      "Reformer": {
+        "Bronze Frame": 5,
+        "Reinforced Iron Plate": 10,
+        "Bronze Pipes": 15,
+        "Caterium Heatsink": 20
+      },
+      "Filtrator": { "Rotor": 2, "Tin Plate": 5, "Bronze Pipes": 10, "Tinned Wire": 15 },
+      "Flexible Blast Furnace": {
+        "Bronze Frame": 5,
+        "Quickwire": 50,
+        "Bronze Pipes": 20,
+        "Cable": 25
+      },
+      "Algal Mass Extractor Mk.1": {
+        "Rotor": 2,
+        "Bronze Pipes": 10,
+        "Copper Sheet": 15,
+        "Screws": 15
+      },
+      "Air Collector": {
+        "Rotor": 5,
+        "Modular Frame": 10,
+        "Tin Plate": 20,
+        "Brass Pipes": 20,
+        "Cable": 10
+      },
+      "Space Elevator": {
+        "Bronze Frame": 25,
+        "Modular Frame": 75,
+        "Tin Plate": 200,
+        "Concrete": 500,
+        "Screws": 500
+      },
+      "Biomass Burner": { "Iron Plate": 5, "Iron Rod": 10, "Cable": 10, "Copper Busbars": 4 },
+      "Assembler": { "Rotor": 2, "Reinforced Iron Plate": 5, "Cable": 10, "Screws": 15 },
+      "Water Extractor": { "Motor": 5, "Brass Pipes": 20, "Cable": 15, "Steel Bolt": 20 },
+      "Foundry": { "Wire": 10, "Reinforced Iron Plate": 5, "Cable": 10, "Concrete": 15 },
+      "Refinery": {
+        "Motor": 5,
+        "Encased Industrial Beam": 10,
+        "Steel Pipe": 20,
+        "Brass Plates": 20,
+        "Steel Bolt": 25
+      },
+      "Oil Extractor": {
+        "Modular Frame": 10,
+        "Motor": 10,
+        "Steel Pipe": 20,
+        "Brass Plates": 25,
+        "Steel Bolt": 50
+      },
+      "Crusher": { "Iron Wire": 5, "Cable": 5, "Screws": 10, "Concrete": 10 },
+      "Blender": { "Heavy Modular Frame": 5, "Computer": 10, "Motor": 15, "Magnetic Core": 50 },
+      "Modular Miner Diamond Mining Head": {
+        "Portable Miner": 10,
+        "Turbo Motor": 5,
+        "Aluminum Casing": 40,
+        "Diamonds": 20,
+        "Steel Bolt": 20
+      },
+      "Modular Miner Smelter Module": {
+        "Bronze Frame": 4,
+        "Reinforced Iron Plate": 5,
+        "Quickwire": 100,
+        "Cable": 50
+      },
+      "Modular Miner Crusher Module": {
+        "Bronze Frame": 10,
+        "Diamonds": 25,
+        "Portable Miner": 5,
+        "Cable": 100
+      },
+      "Modular Power Flue Gas Stack": {
+        "Bronze Pipes": 6,
+        "Iron Plate": 10,
+        "Screws": 10,
+        "Iron Sheet": 5
+      },
+      "Modular Power Steam Stack": {
+        "Bronze Pipes": 5,
+        "Iron Plate": 15,
+        "Screws": 20,
+        "Iron Sheet": 10
+      },
+      "Modular Power Solid Biomass Heater": {
+        "Reinforced Iron Plate": 2,
+        "Tin Plate": 5,
+        "Wire": 20,
+        "Cable": 10
+      },
+      "Modular Power Boiler Mk.1": { "Copper Sheet": 10, "Iron Plate": 20, "Screws": 20 },
+      "Modular Power Boiler Mk.2": {
+        "Heavy Modular Frame": 1,
+        "Brass Pipes": 10,
+        "Iron Sheet": 15,
+        "Steel Bolt": 20
+      },
+      "Modular Power Solid Fuel Heater": {
+        "Modular Frame": 2,
+        "Brass Plates": 10,
+        "Wire": 50,
+        "Cable": 20
+      },
+      "Modular Power Solution Heater": {
+        "Heavy Modular Frame": 5,
+        "Copper Rod": 15,
+        "Brass Pipes": 20,
+        "Iron Sheet": 50,
+        "Steel Bolt": 50
+      },
+      "Modular Power Turbine Mk.1": {
+        "Iron Rod": 10,
+        "Fan Blades": 10,
+        "Brass Pipes": 20,
+        "Modular Frame": 5
+      },
+      "Modular Power MV Generator": {
+        "Modular Frame": 2,
+        "Rotor": 10,
+        "Tinned Wire": 25,
+        "Cable": 20
+      },
+      "Modular Power Turbine Mk.2": {
+        "Steel Beam": 10,
+        "Fan Blades": 20,
+        "Magnetic Core": 20,
+        "Heavy Modular Frame": 5
+      },
+      "Modular Power HV Generator": {
+        "Heavy Modular Frame": 5,
+        "EP Control Rod": 15,
+        "Motor": 25,
+        "Quickwire": 100
+      },
+      "Modular Power Super HV Turbine": {
+        "TITAN Frame": 10,
+        "Supercomputer": 20,
+        "Titanium Pipe": 75,
+        "Quickwire": 150
+      },
+      "Modular Power Super HV Generator": {
+        "TITAN Frame": 10,
+        "Radio Control Unit": 20,
+        "Turbo Motor": 25,
+        "EP Control Rod": 75
+      },
+      "Modular Power Super Conductor Platform": {
+        "TITAN Frame": 5,
+        "Titanium Pipe": 25,
+        "Quickwire": 50,
+        "Alclad Aluminum Plate": 50
+      },
+      "Fuel-Powered Generator": {
+        "Heavy Modular Frame": 5,
+        "Motor": 25,
+        "Magnetic Core": 50,
+        "Quickwire": 100,
+        "Steel Bolt": 100
+      },
+      "Particle Accelerator": {
+        "Supercomputer": 20,
+        "Fused Modular Frame": 25,
+        "Titanium Pipe": 25,
+        "Cooling System": 75,
+        "EP Control Rod": 100
+      },
+      "Converter": {
+        "Fused Modular Frame": 10,
+        "Cooling System": 50,
+        "Crystal Oscillator": 50,
+        "SAM Fluctuator": 100
+      },
+      "Quantum Encoder": {
+        "TITAN Frame": 25,
+        "Turbo Motor": 40,
+        "Photon Pair Converter": 40,
+        "Radio Control Unit": 40,
+        "Supercomputer": 50,
+        "Titanium Pipe": 50,
+        "EP Control Rod": 75,
+        "Cooling System": 75,
+        "Time Crystal": 200,
+        "Ficsite Trigon": 200
+      },
+      "Alien Power Augmenter": {
+        "Somersloop": 10,
+        "SAM Fluctuator": 100,
+        "Motor": 50,
+        "Computer": 20,
+        "Caterium Heatsink": 50
+      }
+    }
+  }
+}
