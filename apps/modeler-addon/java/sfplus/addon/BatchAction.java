@@ -34,7 +34,7 @@ import javax.swing.Timer;
  */
 final class BatchAction {
     static final String BATCH_TOOLTIP = "BagelSolve: Add batch of parts adds one machine for each part you tick";
-    static final String CLEANUP_TOOLTIP = "BagelSolve: Clean up layout arranges this outpost's machines (and tidies its Splurgers)";
+    static final String CLEANUP_TOOLTIP = "BagelSolve: Clean up layout arranges this outpost's machines, tidies its Splurgers and gathers leftovers on the right";
     static final Color WARN = new Color(0xe8, 0xb3, 0x4a);
 
     private BatchAction() {}
@@ -149,7 +149,8 @@ final class BatchAction {
         Map<?, ?> spl = answer.get("splurgers") instanceof Map<?, ?> m ? m : Map.of();
         int removed = num(spl.get("removed"));
         int addedHubs = num(spl.get("added"));
-        boolean touched = removed > 0 || addedHubs > 0;
+        int gathered = num(spl.get("gathered"));
+        boolean touched = removed > 0 || addedHubs > 0 || gathered > 0;
         if (!moved.isEmpty() && touched && !Boolean.FALSE.equals(req.get("splurgers"))) {
             // A Splurger change moved a number: the layout alone, Splurgers as they were.
             Bridge.undo();
@@ -168,6 +169,7 @@ final class BatchAction {
         List<String> lines = new ArrayList<>();
         if (ctx.splurgerNote != null) lines.add(ctx.splurgerNote);
         if (removed > 0) lines.add("Took out " + removed + " Splurger" + (removed == 1 ? "" : "s") + " that only passed a belt on or split it.");
+        if (gathered > 0) lines.add("Gathered " + gathered + " leftover part" + (gathered == 1 ? "" : "s") + " into Splurgers on the right, one per part.");
         if (addedHubs > 0) lines.add("Added " + addedHubs + " Splurger" + (addedHubs == 1 ? "" : "s") + " where one draws fewer lines than linking every machine to every other.");
         if (!lines.isEmpty()) {
             boolean batch = "batch".equals(req.get("mode"));
