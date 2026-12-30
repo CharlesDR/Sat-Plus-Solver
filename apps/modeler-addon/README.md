@@ -13,7 +13,7 @@ buttons under the output-port column of the open outpost:
   fewer lines. Each part left unused goes through a Splurger of its own, and those Splurgers sit
   together on the right, beside the output ports. Machine counts don't change.
 
-Shortcuts: Ctrl+Shift+S (solve), O (gear), B (batch), L (clean up). In the pop-ups, Enter presses the
+Shortcuts: Alt+S (solve), Alt+O (gear), Alt+B (batch), Alt+L (clean up). In the pop-ups, Enter presses the
 main button and Esc closes them. In the batch search, Enter ticks the best match and empties the box.
 
 After every change, the add-on reads Modeler's own numbers back. It undoes the change if anything

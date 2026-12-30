@@ -24,8 +24,8 @@ import javax.swing.SwingUtilities;
  * port column at top right.
  */
 public final class Agent {
-    static final String TOOLTIP = "BagelSolve: Optimal Solve fills in this outpost's unmet demands with your last settings and plan (Ctrl+Shift+S)";
-    static final String GEAR_TOOLTIP = "BagelSolve: Optimal Solve with all its settings and plans (Ctrl+Shift+O)";
+    static final String TOOLTIP = "BagelSolve: Optimal Solve fills in this outpost's unmet demands with your last settings and plan (Alt+S)";
+    static final String GEAR_TOOLTIP = "BagelSolve: Optimal Solve with all its settings and plans (Alt+O)";
 
     private Agent() {}
 
@@ -46,10 +46,14 @@ public final class Agent {
         }
     }
 
-    /** Ctrl+Shift+S solve, O all settings, B batch, L clean up; not while typing in a text box. */
+    /**
+     * Alt+S solve, O all settings, B batch, L clean up; not while typing in a text box. Alt alone, so
+     * AltGr (Ctrl+Alt) still types; Modeler binds only Ctrl, Cmd, Shift, Delete and Esc keys.
+     */
     private static boolean shortcut(java.awt.event.KeyEvent e) {
-        int mods = java.awt.event.InputEvent.CTRL_DOWN_MASK | java.awt.event.InputEvent.SHIFT_DOWN_MASK;
-        if (e.getID() != java.awt.event.KeyEvent.KEY_PRESSED || (e.getModifiersEx() & (mods | java.awt.event.InputEvent.ALT_DOWN_MASK)) != mods) return false;
+        int any = java.awt.event.InputEvent.CTRL_DOWN_MASK | java.awt.event.InputEvent.SHIFT_DOWN_MASK
+                | java.awt.event.InputEvent.ALT_DOWN_MASK | java.awt.event.InputEvent.META_DOWN_MASK;
+        if (e.getID() != java.awt.event.KeyEvent.KEY_PRESSED || (e.getModifiersEx() & any) != java.awt.event.InputEvent.ALT_DOWN_MASK) return false;
         if (e.getComponent() instanceof javax.swing.text.JTextComponent) return false;
         Runnable action = switch (e.getKeyCode()) {
             case java.awt.event.KeyEvent.VK_S -> SolveAction::quick;
