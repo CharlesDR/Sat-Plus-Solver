@@ -77,9 +77,11 @@ interface Response {
   lines: string[];
   /** `analyze`: there is something to plan. `solve`: there are plans to pick from. */
   ready: boolean;
+  /** `analyze`: what the outpost needs and has, one labelled row each. */
+  facts?: Fact[];
   /** `solve`: the plans' table, one row of cells per plan, and each plan's details. */
   columns?: string[];
-  plans?: { name: string; cells: string[]; lines: string[] }[];
+  plans?: { name: string; cells: string[]; details: Details }[];
   /** `solve`: parts the plans want more of than their input ports bring today, with no answer yet. */
   shortfalls?: { item: string; name: string; today: number; more: number }[];
   /** `solve`: parts that come in through ports nothing feeds yet, which may bring more without asking. */
@@ -104,6 +106,20 @@ interface Response {
   /** `analyze`: the raw resources a plan can be told not to mine. */
   raws?: { id: string; name: string }[];
   error?: string;
+}
+
+/** A labelled row about the outpost; {@code all} lists everything when {@code text} is cut short. */
+interface Fact {
+  label: string;
+  text: string;
+  all?: string[];
+}
+
+/** A plan's details: headline numbers, short lists of name and value, then notes. */
+interface Details {
+  chips: { value: string; label: string }[];
+  cards: { title: string; unit: string; rows: { name: string; value: string }[] }[];
+  notes: string[];
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -280,23 +296,26 @@ async function main(argv: string[]): Promise<Response> {
           : []),
       ],
     };
-  const lines = [
-    params.machines === 'keep'
-      ? 'Your machines keep their counts. Numbers are for the whole outpost after the plan; raws are what your miners must bring.'
-      : 'Your machines may change; your outputs stay the same. Numbers are for the whole outpost after the plan; raws are what your miners must bring.',
-    `Changes are against ${base.profile.name}.${made.some((m) => m.also.length) ? ' Plans that came out the same share a row.' : ''}`,
-  ];
+  const lines: string[] = [];
+  if (made.some((m) => m.also.length)) lines.push('Plans that came out the same share a row.');
   if (unavailable.length) lines.push(`Not possible here: ${unavailable.join(', ')}.`);
   return {
     ok: true,
     title: network.title,
     ready: true,
     lines,
-    columns: ['Plan', 'Power used', 'Machines', 'Raws', 'Build', 'Biggest raw changes'],
+    columns: ['Plan', 'Power', 'Machines', 'Raws', 'Build', 'Top raw changes'],
     plans: made.map((m) => ({
       name: m.profile.name,
       cells: cells(m, base, name),
-      lines: summary(m.planned, m.written, params, name, (id) => machineName.get(id) ?? id, names),
+      details: details(
+        m.planned,
+        m.written,
+        params,
+        name,
+        (id) => machineName.get(id) ?? id,
+        names,
+      ),
     })),
   };
 }
@@ -366,8 +385,8 @@ function cells(m: Card, base: Card, name: (id: string) => string): string[] {
     .map((item) => ({ item, d: (a.raws.get(item) ?? 0) - (b.raws.get(item) ?? 0) }))
     .filter((c) => Math.abs(c.d) >= 0.5)
     .sort((x, y) => Math.abs(y.d) - Math.abs(x.d) || (x.item < y.item ? -1 : 1))
-    .slice(0, 3)
-    .map((c) => `${c.d > 0 ? '+' : '−'}${whole(Math.abs(c.d))} ${name(c.item)}`);
+    .slice(0, 2)
+    .map((c) => `${name(c.item)} ${c.d > 0 ? '+' : '−'}${whole(Math.abs(c.d))}`);
   const w = m.written;
   const alternates = w.groups.filter((g) => g.recipe.alternate).length;
   const leftovers = w.sunk.length + w.leftovers.length;
@@ -378,8 +397,8 @@ function cells(m: Card, base: Card, name: (id: string) => string): string[] {
     a.rawTotal < 0.5
       ? 'none'
       : `${whole(a.rawTotal)}/min${pct(a.rawTotal, b.rawTotal)}, ${plural(a.raws.size, 'kind')}`,
-    `${plural(w.groups.length, 'new recipe')}, ${w.changed.length} changed${leftovers ? `, ${plural(leftovers, 'leftover')}` : ''}${alternates ? `, ${plural(alternates, 'alt')}` : ''}`,
-    isBase ? 'baseline' : changes.length ? changes.join(', ') : 'same raws',
+    `${w.groups.length} new, ${w.changed.length} changed${leftovers ? `, ${plural(leftovers, 'leftover')}` : ''}${alternates ? `, ${plural(alternates, 'alt')}` : ''}`,
+    isBase ? '–' : changes.length ? changes.join(', ') : 'same raws',
   ];
 }
 
@@ -473,10 +492,9 @@ function analyze(
   names: Names,
   name: (id: string) => string,
 ): Response {
-  const lines: string[] = [];
-  const byNode = new Map<string, string[]>();
+  const needs = new Map<string, number>();
   const open = new Map<string, number>();
-  let needs = 0;
+  let count = 0;
   for (const j of network.junctions) {
     // An open input: a connector something takes from, with nothing that links in, makes or brings its part.
     if (j.makers.length || j.ins.length || !j.item) continue;
@@ -488,170 +506,80 @@ function analyze(
       t.kind === 'machine' ? network.machines.find((m) => m.node === t.node) : undefined;
     const amount = t.kind === 'machine' ? t.rate * (machine?.count ?? 0) : (t.rate ?? 0);
     if (amount <= EPS) continue;
-    needs++;
-    if (names.raw.has(j.item)) {
-      open.set(j.item, (open.get(j.item) ?? 0) + amount);
-      continue;
-    }
-    const node = (t as { node?: number }).node;
-    const where =
-      t.kind === 'outPort'
-        ? `${j.part} output port`
-        : (machine?.name ?? network.fixed.find((f) => f.node === node)?.name ?? String(node));
-    const list = byNode.get(where) ?? [];
-    list.push(`${name(j.item)} ${rate(amount)}`);
-    byNode.set(where, list);
+    count++;
+    const into = names.raw.has(j.item) ? open : needs;
+    into.set(j.item, (into.get(j.item) ?? 0) + amount);
   }
-  const nodes = [...byNode];
-  nodes
-    .slice(0, 6)
-    .forEach(([where, what], k) =>
-      lines.push(`${k === 0 ? 'Needs: ' : '    '}${what.join(', ')} (${where})`),
-    );
-  if (nodes.length > 6) lines.push(`    and ${nodes.length - 6} more machines`);
-  if (open.size)
-    wrap(
-      'Raw resources needed: ',
-      [...open].map(([item, r]) => `${name(item)} ${rate(r)}`),
-    ).forEach((l) => lines.push(l));
-  const spare: string[] = [];
+  const spare = new Map<string, number>();
   const countOf = new Map(network.machines.map((m) => [m.node, m.count ?? 0]));
   for (const j of network.junctions) {
     if (j.takers.length || j.outs.length || !j.item) continue;
     const m = j.makers.find((x) => x.kind === 'machine' && x.k > 0);
     const flow = m?.kind === 'machine' ? m.rate * (countOf.get(m.node) ?? 0) : 0;
-    if (flow > EPS) spare.push(`${name(j.item)} ${rate(flow)}`);
+    if (flow > EPS) spare.set(j.item, (spare.get(j.item) ?? 0) + flow);
   }
   const ports = network.junctions.reduce(
     (n, j) => n + j.makers.filter((m) => m.kind === 'port').length,
     0,
   );
-  const parts = [];
-  if (spare.length)
-    parts.push(
-      `spare ${spare.slice(0, 6).join(', ')}${spare.length > 6 ? ` and ${spare.length - 6} more` : ''}`,
-    );
+  const facts: Fact[] = [];
+  const add = (label: string, rates: Map<string, number>) => {
+    if (!rates.size) return;
+    const all = [...rates]
+      .sort((a, b) => b[1] - a[1] || (name(a[0]) < name(b[0]) ? -1 : 1))
+      .map(([item, r]) => `${name(item)} ${num(r)}`);
+    facts.push({ label, text: shortList(all, 3), ...(all.length > 3 ? { all } : {}) });
+  };
+  add('Needs', needs);
+  add('Raws', open);
+  add('Spare', spare);
   if (ports)
-    parts.push(
-      `${ports} input port${ports > 1 ? 's' : ''} bring what ${ports > 1 ? 'they do' : 'it does'} today`,
-    );
-  if (parts.length) wrap('Can use: ', parts.join('; ').split(', ')).forEach((l) => lines.push(l));
+    facts.push({
+      label: 'Ports',
+      text: `${ports} input port${ports > 1 ? 's' : ''}, used as they are`,
+    });
   const mine = network.machines.length;
   if (mine)
-    lines.push(
-      `Your machines: ${mine}${params.machines === 'scale' ? '; generators and miners keep their counts' : ''}`,
-    );
-  for (const s of network.skipped.slice(0, 4)) lines.push(`Skipped: ${s}`);
-  const ready = mine > 0 || needs > 0;
-  if (!ready) lines.unshift('Nothing to plan: there are no machines or open inputs here.');
-  return { ok: true, title: network.title, ready, lines };
+    facts.push({
+      label: 'Machines',
+      text: `${mine}${params.machines === 'scale' ? ' (generators and miners stay as is)' : ''}`,
+    });
+  if (network.skipped.length)
+    facts.push({
+      label: 'Skipped',
+      text: shortList(network.skipped, 2),
+      ...(network.skipped.length > 2 ? { all: network.skipped } : {}),
+    });
+  const ready = mine > 0 || count > 0;
+  const lines = ready ? [] : ['Nothing to plan here: no machines or open inputs.'];
+  return { ok: true, title: network.title, ready, lines, facts };
 }
 
-function summary(
+/** "a, b, c + 4 more". */
+function shortList(items: readonly string[], n: number): string {
+  return items.slice(0, n).join(', ') + (items.length > n ? ` + ${items.length - n} more` : '');
+}
+
+function details(
   planned: Planned,
   w: Written,
   params: Params,
   name: (id: string) => string,
   machine: (id: string) => string,
   names: Names,
-): string[] {
-  const lines: string[] = [];
+): Details {
   const machines = w.groups.reduce((s, g) => s + g.usage.machines, 0);
-  const listLines = (head: string, items: string[], tail = '') =>
-    wrap(head, items, tail).forEach((l) => lines.push(l));
-  const extras = [
-    w.splurgers ? `${w.splurgers} Splurger${w.splurgers > 1 ? 's' : ''}` : '',
-    w.sinks ? `${w.sinks} AWESOME Sink${w.sinks > 1 ? 's' : ''}` : '',
-  ].filter(Boolean);
-  lines.push(
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const chips: Details['chips'] = [
     w.groups.length
-      ? `Adds ${num(machines)} machines (${w.groups.length} recipe${w.groups.length === 1 ? '' : 's'})${extras.length ? ` and ${extras.join(' and ')}` : ''}`
-      : `Adds no machines${extras.length ? `, only ${extras.join(' and ')}` : ''}`,
-  );
-  const shown = [...w.groups].sort((a, b) => b.usage.machines - a.usage.machines).slice(0, 8);
-  for (const g of shown)
-    lines.push(
-      `    ${num(g.usage.machines)} × ${names.recipeName.get(g.recipe.id) ?? g.usage.name} (${machine(g.usage.machine)})`,
-    );
-  if (w.groups.length > shown.length)
-    lines.push(`    and ${w.groups.length - shown.length} more recipes`);
-  if (w.changed.length) {
-    const machineOf = new Map(planned.prepared.network.machines.map((m) => [m.node, m]));
-    const order = [...w.changed].sort(
-      (a, b) => Math.abs(b.to - (b.from ?? 0)) - Math.abs(a.to - (a.from ?? 0)) || a.i - b.i,
-    );
-    const items = order.slice(0, 10).map((c) => {
-      const m = machineOf.get(c.i)!;
-      const to = c.to <= EPS ? 'stops (0)' : `to ${num(c.to)}`;
-      return `${c.name} (${machine(m.recipe.machine)}) ${c.from === undefined ? '?' : num(c.from)} ${to}`;
-    });
-    const stops = w.changed.filter((c) => c.to <= EPS).length;
-    listLines(
-      `Changes ${w.changed.length} of your machines${stops ? ` (${stops} stop${stops > 1 ? '' : 's'}; they stay in place at 0)` : ''}: `,
-      items,
-      w.changed.length > 10 ? ` and ${w.changed.length - 10} more` : '',
-    );
-  } else if (params.machines === 'scale' && planned.prepared.variable.size)
-    lines.push('Your machines keep their counts');
-  const fills =
-    w.needs === 0
-      ? ''
-      : w.filled === w.needs
-        ? `Fills all ${w.needs} open input${w.needs === 1 ? '' : 's'}`
-        : `Fills ${w.filled} of ${w.needs} open inputs`;
-  lines.push(fills ? `${fills}; your outputs stay the same` : 'Your outputs stay the same');
-  if (w.uses.length)
-    listLines(
-      'Uses spare: ',
-      w.uses.map(
-        (u) => `${name(u.item)} ${rate(u.rate)}${u.partial ? ' (part)' : ''} (${u.label})`,
-      ),
-    );
-  if (w.imports.length)
-    listLines(
-      'New input ports: ',
-      w.imports.map((i) => `${name(i.item)} +${rate(i.rate)}`),
-    );
-  if (planned.portImports.length)
-    listLines(
-      'More through existing ports: ',
-      planned.portImports.map((p) => `${p.part} +${rate(p.rate)}`),
-    );
-  const made = Object.entries(params.shortfall)
-    .filter(
-      ([item, r]) =>
-        r === 'make' &&
-        planned.prepared.shapes.some((s) => s.junction.item === item && s.fed.length),
-    )
-    .map(([item]) => name(item));
-  if (made.length) listLines('Makes here instead of importing more: ', made.sort());
-  if (planned.forced.length)
-    listLines("Provided parts used because the plan can't make them: ", planned.forced.map(name));
-  if (w.open.length)
-    listLines(
-      'Open inputs for your miners: ',
-      w.open.map((o) => `${name(o.item)} ${rate(o.rate)}${o.port ? ' (new input port)' : ''}`),
-    );
-  if (w.leftOpen.length)
-    listLines(
-      'Left open (nothing here can make it): ',
-      w.leftOpen.map((o) => `${name(o.item)} ${rate(o.rate)}`),
-    );
-  if (w.sunk.length)
-    listLines(
-      'To the AWESOME Sink: ',
-      w.sunk.map((s) => `${name(s.item)} ${rate(s.rate)}`),
-    );
-  if (w.leftovers.length)
-    listLines(
-      'Leftovers, left unlinked: ',
-      w.leftovers.map((s) => `${name(s.item)} ${rate(s.rate)}`),
-    );
-  if (planned.leftOut.size)
-    listLines(
-      'Not used (a spare fluid is only used whole): ',
-      [...planned.leftOut].map((id) => planned.prepared.network.junctions[id]!.part),
-    );
+      ? { value: `+${num(machines)}`, label: `machines, ${plural(w.groups.length, 'recipe')}` }
+      : { value: '0', label: 'new machines' },
+  ];
+  if (params.machines === 'scale' && planned.prepared.variable.size)
+    chips.push({ value: String(w.changed.length), label: 'of yours changed' });
+  if (w.needs) chips.push({ value: `${w.filled} / ${w.needs}`, label: 'inputs filled' });
+  if (w.splurgers || w.sinks)
+    chips.push({ value: `${w.splurgers} + ${w.sinks}`, label: 'Splurgers + Sinks' });
   let before = 0;
   let after = 0;
   for (const m of planned.prepared.network.machines) {
@@ -659,14 +587,90 @@ function summary(
     after += m.recipe.powerMW * (planned.counts.get(m.node) ?? m.count ?? 0);
   }
   for (const g of w.groups) after += g.usage.powerMW;
-  const mw = (p: number) =>
-    p >= 0 ? `uses ${num(p)} MW` : `makes ${num(-p)} MW more than it uses`;
-  lines.push(
-    `Power: the outpost ${mw(after)} (today ${mw(before).replace(' more than it uses', ' net')})`,
+  const whole = (p: number) => Math.round(p).toLocaleString('en-US');
+  const mw = (p: number) => (p >= 0 ? `${whole(p)} MW` : `makes ${whole(-p)} MW`);
+  chips.push({ value: mw(after), label: `now ${mw(before)}` });
+
+  const cards: Details['cards'] = [];
+  const card = (title: string, unit: string, rows: { name: string; value: string }[]) => {
+    if (rows.length) cards.push({ title, unit, rows });
+  };
+  const byRate = <T extends { rate: number }>(xs: readonly T[]) =>
+    [...xs].sort((a, b) => b.rate - a.rate);
+  card(
+    'New machines',
+    'count',
+    [...w.groups]
+      .sort((a, b) => b.usage.machines - a.usage.machines)
+      .map((g) => ({
+        name: `${names.recipeName.get(g.recipe.id) ?? g.usage.name} (${machine(g.usage.machine)})`,
+        value: num(g.usage.machines),
+      })),
   );
+  const machineOf = new Map(planned.prepared.network.machines.map((m) => [m.node, m]));
+  card(
+    'Your machines',
+    'count',
+    [...w.changed]
+      .sort((a, b) => Math.abs(b.to - (b.from ?? 0)) - Math.abs(a.to - (a.from ?? 0)) || a.i - b.i)
+      .map((c) => ({
+        name: `${c.name} (${machine(machineOf.get(c.i)!.recipe.machine)})`,
+        value: `${c.from === undefined ? '?' : num(c.from)} → ${c.to <= EPS ? '0' : num(c.to)}`,
+      })),
+  );
+  card('New input ports', '/min', [
+    ...byRate(w.imports).map((i) => ({ name: name(i.item), value: num(i.rate) })),
+    ...byRate(planned.portImports).map((p) => ({
+      name: `${p.part} (existing port)`,
+      value: `+${num(p.rate)}`,
+    })),
+  ]);
+  card(
+    'Raws for your miners',
+    '/min',
+    byRate(w.open).map((o) => ({
+      name: `${name(o.item)}${o.port ? ' (new port)' : ''}`,
+      value: num(o.rate),
+    })),
+  );
+  card(
+    'Spare used',
+    '/min',
+    byRate(w.uses).map((u) => ({
+      name: `${name(u.item)} (${u.label})${u.partial ? ', part' : ''}`,
+      value: num(u.rate),
+    })),
+  );
+  card('Sinked / left unlinked', '/min', [
+    ...byRate(w.sunk).map((s) => ({ name: `${name(s.item)} → Sink`, value: num(s.rate) })),
+    ...byRate(w.leftovers).map((s) => ({ name: `${name(s.item)}, unlinked`, value: num(s.rate) })),
+  ]);
+  card(
+    'Left open (nothing here makes it)',
+    '/min',
+    byRate(w.leftOpen).map((o) => ({ name: name(o.item), value: num(o.rate) })),
+  );
+
+  const notes: string[] = [];
+  const made = Object.entries(params.shortfall)
+    .filter(
+      ([item, r]) =>
+        r === 'make' &&
+        planned.prepared.shapes.some((s) => s.junction.item === item && s.fed.length),
+    )
+    .map(([item]) => name(item));
+  if (made.length) notes.push(`Made here instead of imported: ${made.sort().join(', ')}`);
+  if (planned.forced.length)
+    notes.push(`Provided parts used (can't be made here): ${planned.forced.map(name).join(', ')}`);
+  if (planned.leftOut.size)
+    notes.push(
+      `Spare not used (fluids only whole): ${[...planned.leftOut]
+        .map((id) => planned.prepared.network.junctions[id]!.part)
+        .join(', ')}`,
+    );
   for (const d of planned.result.diagnostics)
-    if (d.severity === 'warning') lines.push(`Note: ${d.message}`);
-  return lines;
+    if (d.severity === 'warning') notes.push(`Note: ${d.message}`);
+  return { chips, cards, notes };
 }
 
 function failure(planned: Planned, name: (id: string) => string): string[] {

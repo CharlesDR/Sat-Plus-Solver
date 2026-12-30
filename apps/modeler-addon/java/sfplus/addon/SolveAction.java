@@ -64,81 +64,28 @@ final class SolveAction {
                 quickRun(ctx, List.of());
                 return;
             }
-            background("Reading " + ctx.title + "...", () -> Driver.run(ctx.request("analyze"), ctx.dir), answer -> {
-                ctx.analysis = answer;
-                showParams(ctx);
-            });
+            calculate(ctx, List.of());
         } catch (Exception e) {
             ErrorReport.show("Could not read the open outpost", e);
         }
     }
 
-    private static void showParams(Context ctx) {
-        List<SolveDialog.Choice> tiers = new ArrayList<>();
-        tiers.add(new SolveDialog.Choice("", "All tiers"));
-        for (Object o : list(ctx.analysis.get("tiers")))
-            if (o instanceof Map<?, ?> m) tiers.add(new SolveDialog.Choice(str(m.get("value")), str(m.get("label"))));
-        List<SolveDialog.Alt> alts = new ArrayList<>();
-        for (Object o : list(ctx.analysis.get("alternates")))
-            if (o instanceof Map<?, ?> m) alts.add(new SolveDialog.Alt(str(m.get("id")), str(m.get("name")), str(m.get("machine"))));
-        List<SolveDialog.Alt> raws = new ArrayList<>();
-        for (Object o : list(ctx.analysis.get("raws")))
-            if (o instanceof Map<?, ?> m) raws.add(new SolveDialog.Alt(str(m.get("id")), str(m.get("name")), ""));
-        boolean ready = Boolean.TRUE.equals(ctx.analysis.get("ready"));
-        Bridge.showPopup(SolveDialog.build(ctx.title, strings(ctx.analysis.get("lines")), ctx.params, tiers, alts, raws, ready,
-            () -> {
-                ctx.params.save();
-                ctx.fixedPorts.clear();
-                ctx.replans = 0;
-                Bridge.closePopup();
-                calculate(ctx, List.of());
-            },
-            () -> showParams(ctx)));
-    }
-
-    /** Solves every plan profile and shows the table of plans; {@code note} goes above it. */
+    /**
+     * Reads the outpost (once), solves every plan and opens the window;
+     * {@code note} says why, when a plan is made again.
+     */
     private static void calculate(Context ctx, List<String> note) {
-        background("Calculating the plans...", () -> Driver.run(ctx.request("solve"), ctx.dir), answer -> {
-            List<String> lines = new ArrayList<>(note);
-            lines.addAll(strings(answer.get("lines")));
-            Runnable back = () -> {
-                Bridge.closePopup();
-                showParams(ctx);
-            };
-            List<SolveDialog.Short> shorts = new ArrayList<>();
-            for (Object o : list(answer.get("shortfalls")))
-                if (o instanceof Map<?, ?> m)
-                    shorts.add(new SolveDialog.Short(str(m.get("item")), str(m.get("name")), number(m.get("today")), number(m.get("more"))));
-            if (!shorts.isEmpty()) {
-                // Some fed input ports can't bring what the plans want: ask where the extra comes from, then solve again.
-                Bridge.showPopup(SolveDialog.imports("Optimal Solve: " + ctx.title + ", imports", shorts,
-                    strings(answer.get("openPorts")), ctx.params,
-                    () -> {
-                        ctx.params.save();
-                        Bridge.closePopup();
-                        calculate(ctx, note);
-                    },
-                    back));
+        ctx.quick = false;
+        background("Optimal Solve: working out the plans for " + ctx.title + "...", () -> {
+            if (ctx.analysis == null) ctx.analysis = Driver.run(ctx.request("analyze"), ctx.dir);
+            if (!Boolean.TRUE.equals(ctx.analysis.get("ready"))) return ctx.analysis;
+            return Driver.run(ctx.request("solve"), ctx.dir);
+        }, answer -> {
+            if (!Boolean.TRUE.equals(ctx.analysis.get("ready"))) {
+                message("Optimal Solve: " + ctx.title, strings(ctx.analysis.get("lines")));
                 return;
             }
-            if (!Boolean.TRUE.equals(answer.get("ready"))) {
-                Bridge.showPopup(SolveDialog.lines("Optimal Solve: " + ctx.title, lines,
-                    SolveDialog.button("Back", back), SolveDialog.button("Close", Bridge::closePopup)));
-                return;
-            }
-            List<SolveDialog.Plan> plans = new ArrayList<>();
-            for (Object o : list(answer.get("plans")))
-                if (o instanceof Map<?, ?> m) plans.add(new SolveDialog.Plan(str(m.get("name")), strings(m.get("cells")), strings(m.get("lines"))));
-            Runnable[] table = {null};
-            table[0] = () -> Bridge.showPopup(SolveDialog.plans(
-                "Optimal Solve: " + ctx.title + ", " + plans.size() + " plan" + (plans.size() == 1 ? "" : "s"),
-                lines, strings(answer.get("columns")), plans,
-                plan -> {
-                    Bridge.closePopup();
-                    details(ctx, plan, table[0]);
-                },
-                back));
-            table[0].run();
+            SolveWindow.show(ctx, answer, note);
         });
     }
 
@@ -178,24 +125,7 @@ final class SolveAction {
         });
     }
 
-    /** One plan's details, with Apply. */
-    private static void details(Context ctx, SolveDialog.Plan plan, Runnable table) {
-        Bridge.showPopup(SolveDialog.details("Optimal Solve: " + ctx.title + ", " + plan.name(), plan.lines(), ctx.params,
-            SolveDialog.primaryButton("Apply", () -> {
-                ctx.params.plan = plan.name();
-                ctx.params.save();
-                Bridge.closePopup();
-                background("Laying out " + ctx.title + "...", () -> Driver.run(ctx.request("write", plan.name()), ctx.dir),
-                    answer -> apply(ctx, answer));
-            }),
-            SolveDialog.button("Back", () -> {
-                Bridge.closePopup();
-                table.run();
-            }),
-            SolveDialog.button("Close", Bridge::closePopup)));
-    }
-
-    private static void apply(Context ctx, Map<String, Object> answer) {
+    static void apply(Context ctx, Map<String, Object> answer) {
         File plan = new File(str(answer.get("save")));
         if (!Bridge.importFrom(plan)) {
             message("Not applied", List.of("Modeler did not load the plan. Nothing was changed."));
@@ -310,12 +240,12 @@ final class SolveAction {
 
     // ---------------------------------------------------------------- helpers
 
-    private static void message(String title, List<String> lines) {
+    static void message(String title, List<String> lines) {
         Bridge.showPopup(SolveDialog.lines(title, lines, SolveDialog.primaryButton("Close", Bridge::closePopup)));
     }
 
     /** Shows a short "working" pop-up while {@code work} runs off the Swing thread. */
-    private static void background(String text, Callable<Map<String, Object>> work, Consumer<Map<String, Object>> then) {
+    static void background(String text, Callable<Map<String, Object>> work, Consumer<Map<String, Object>> then) {
         JPanel p = Bridge.panel();
         p.add(Bridge.label(text));
         Bridge.showPopup(p);
@@ -336,17 +266,17 @@ final class SolveAction {
         }.execute();
     }
 
-    private static List<Object> list(Object o) {
+    static List<Object> list(Object o) {
         return o instanceof List<?> l ? new ArrayList<>(l) : List.of();
     }
 
-    private static List<String> strings(Object o) {
+    static List<String> strings(Object o) {
         List<String> out = new ArrayList<>();
         for (Object x : list(o)) out.add(str(x));
         return out;
     }
 
-    private static String str(Object o) { return o == null ? "" : o.toString(); }
+    static String str(Object o) { return o == null ? "" : o.toString(); }
 
     private static int num(Object o) {
         if (o instanceof Json.Num n) return n.intValue();
@@ -354,7 +284,7 @@ final class SolveAction {
         return -1;
     }
 
-    private static double number(Object o) {
+    static double number(Object o) {
         if (o instanceof Json.Num n) return n.doubleValue();
         if (o instanceof Number n) return n.doubleValue();
         return Double.NaN;
