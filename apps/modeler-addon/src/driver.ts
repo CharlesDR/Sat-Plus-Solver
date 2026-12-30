@@ -32,7 +32,7 @@ import {
 import { layoutOutpost, type Connectors } from './layout';
 import { writePlan, type Written } from './write';
 import { addBatch, batchPicks, chooseParts, type BatchPicks } from './batch';
-import { gatherLeftovers, tidySplurgers } from './cleanup';
+import { gatherLeftovers, leftoverSplurgers, tidySplurgers } from './cleanup';
 
 interface Request {
   mode: 'analyze' | 'solve' | 'write' | 'picks' | 'batch' | 'cleanup';
@@ -372,7 +372,7 @@ async function tidy(req: Request, save: Save, names: Names): Promise<Response> {
   await layoutOutpost(out, o, {
     ...connectorsOf(out, live, names, req.window),
     mode: 'all',
-    last: new Set(gathered.map(map)),
+    last: new Set(req.splurgers === false ? [] : leftoverSplurgers(out, o)),
   });
   if (!req.out) throw new Error('No output path for the new save.');
   writeFileSync(req.out, JSON.stringify(out));

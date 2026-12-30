@@ -234,3 +234,19 @@ export function gatherLeftovers(
   }
   return added;
 }
+
+/** Splurgers inside the Outpost whose output nothing takes: the leftovers, which the layout keeps in the last column. */
+export function leftoverSplurgers(save: Save, o: number): number[] {
+  const taken = new Set<number>();
+  for (const n of save.Data)
+    for (const { list } of listsOf(n))
+      for (const r of list) {
+        const from = head(r)[0];
+        if (typeof from === 'number') taken.add(from);
+      }
+  const out: number[] = [];
+  save.Data.forEach((n, i) => {
+    if (n.Parent === o && n.Name === SPLURGER && !taken.has(i)) out.push(i);
+  });
+  return out;
+}

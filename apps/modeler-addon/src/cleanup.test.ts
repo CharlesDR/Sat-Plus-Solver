@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { gatherLeftovers, SPLURGER } from './cleanup';
+import { gatherLeftovers, leftoverSplurgers, SPLURGER } from './cleanup';
 import type { Conn, Live, Save } from './outpost';
 
 const conn = (part: string, links: number, rate = '10'): Conn => ({
@@ -66,4 +66,6 @@ test('leftovers: one Splurger per part, from linked machines only', () => {
     n.i === 4 ? n : { ...n, out: n.out.map((c) => ({ ...c, links: 1 })) },
   );
   expect(gatherLeftovers(save, 0, { nodes: linked }, (name) => name !== 'Outpost')).toEqual([]);
+  // The layout keeps them in the last column on every clean-up, also when nothing new was gathered.
+  expect(leftoverSplurgers(save, 0)).toEqual([5, 6]);
 });
