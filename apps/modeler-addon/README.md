@@ -9,7 +9,8 @@ buttons under the output-port column of the open outpost:
   part, on the recipe whose chain uses the fewest scarcity-weighted raws (all upstream recipes
   limited to the part's Tier). The groups and tiers are in `src/batch-groups.json`.
 - **Clean up layout** lays the outpost out again and removes or adds Splurgers where that draws
-  fewer lines. Machine counts don't change.
+  fewer lines. Each part left unused goes through a Splurger of its own, and those Splurgers sit
+  together on the right, beside the output ports. Machine counts don't change.
 
 After every change, the add-on reads Modeler's own numbers back. It undoes the change if anything
 that should have stayed the same has moved.
@@ -42,13 +43,13 @@ Needs JDK 21 and, from the repo root, `pnpm install` and `pnpm build:data`. Then
 
 ```sh
 pnpm build:java                           # dist/app/optimal-solver.jar
-pnpm bundle 2026.4.842 2026.4.651         # dist/app/optimal-solve/ (driver.mjs, highs.wasm, models/)
-pnpm game-data 2026.4.842 2026.4.651      # dist/game_data/versions/<version>/game_data.json
+pnpm bundle 2026.4.858 2026.4.842 2026.4.651   # dist/app/optimal-solve/ (driver.mjs, highs.wasm, models/)
+pnpm game-data 2026.4.858 2026.4.842 2026.4.651 # dist/game_data/versions/<version>/game_data.json
 pnpm typecheck
 ```
 
 `pnpm bundle` also works out the batch pop-up's recipe picks for every Tier
-(`models/<version>/batch.json`). That takes about 12 minutes for two versions. The result is
+(`models/<version>/batch.json`). That takes about 18 minutes for three versions. The result is
 cached by a hash of the recipe data, `src/batch.ts` and `src/batch-groups.json`.
 
 ## Install into a Modeler folder

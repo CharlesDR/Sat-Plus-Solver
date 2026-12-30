@@ -32,7 +32,7 @@ import {
 import { layoutOutpost, type Connectors } from './layout';
 import { writePlan, type Written } from './write';
 import { addBatch, batchPicks, chooseParts, type BatchPicks } from './batch';
-import { tidySplurgers } from './cleanup';
+import { gatherLeftovers, leftoverSplurgers, tidySplurgers } from './cleanup';
 
 interface Request {
   mode: 'analyze' | 'solve' | 'write' | 'picks' | 'batch' | 'cleanup';
@@ -95,7 +95,7 @@ interface Response {
   /** `batch`: the machines added, by index in the new save. */
   added?: number[];
   /** `batch`, `cleanup`: Splurgers taken out and added. */
-  splurgers?: { removed: number; added: number };
+  splurgers?: { removed: number; added: number; gathered: number };
   /** `analyze`: the pop-up's choices for this recipe data. */
   tiers?: { value: string; label: string }[];
   alternates?: { id: string; name: string; machine: string }[];
@@ -357,6 +357,11 @@ async function tidy(req: Request, save: Save, names: Names): Promise<Response> {
     const parts = chooseParts(picks, { ...req, items: req.items ?? [] });
     added = addBatch(out, req.outpost, parts);
   }
+  // Leftovers (MA-5): each part left on an open output goes through a Splurger in the right-hand column.
+  const gathered =
+    req.splurgers === false
+      ? []
+      : gatherLeftovers(out, req.outpost, req.live, (name) => names.recipe.has(name));
   const t = req.splurgers === false ? { removed: 0, added: 0 } : tidySplurgers(out, req.outpost);
   const map = (i: number) => (t.renumber ? t.renumber[i]! : i);
   const o = map(req.outpost);
@@ -364,7 +369,11 @@ async function tidy(req: Request, save: Save, names: Names): Promise<Response> {
   const live: Live = {
     nodes: req.live.nodes.flatMap((n) => (map(n.i) < 0 ? [] : [{ ...n, i: map(n.i) }])),
   };
-  await layoutOutpost(out, o, { ...connectorsOf(out, live, names, req.window), mode: 'all' });
+  await layoutOutpost(out, o, {
+    ...connectorsOf(out, live, names, req.window),
+    mode: 'all',
+    last: new Set(req.splurgers === false ? [] : leftoverSplurgers(out, o)),
+  });
   if (!req.out) throw new Error('No output path for the new save.');
   writeFileSync(req.out, JSON.stringify(out));
   return {
@@ -375,7 +384,7 @@ async function tidy(req: Request, save: Save, names: Names): Promise<Response> {
     nodes: out.Data.length,
     ...(t.renumber ? { renumber: t.renumber } : {}),
     added: added.map(map),
-    splurgers: { removed: t.removed, added: t.added },
+    splurgers: { removed: t.removed, added: t.added, gathered: gathered.length },
   };
 }
 

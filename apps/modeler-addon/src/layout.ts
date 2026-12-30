@@ -38,6 +38,8 @@ export interface LayoutOptions {
   mode?: 'all' | 'beside';
   /** The nodes the plan added. */
   fresh?: ReadonlySet<number>;
+  /** Nodes that go in the last column, with the output ports (the leftover Splurgers). */
+  last?: ReadonlySet<number>;
 }
 
 /** A line inside the Outpost: from output `fromSlot` of `from` (input port `fromSlot` when from = -1) into input `toSlot` of `to` (output port `toSlot` when to = -1). */
@@ -302,7 +304,13 @@ export async function layoutOutpost(
     const byY = (a: number, b: number) =>
       data[a]!.Y - data[b]!.Y || data[a]!.X - data[b]!.X || a - b;
     for (const i of [...moving].sort(byY))
-      addNode(`n${i}`, opt.connectors(i), size.get(i)!.w, size.get(i)!.h);
+      addNode(
+        `n${i}`,
+        opt.connectors(i),
+        size.get(i)!.w,
+        size.get(i)!.h,
+        opt.last?.has(i) ? 'LAST' : undefined,
+      );
     const edges: ElkExtendedEdge[] = used.map((u, n) => ({
       id: `e${n}`,
       sources: [portId(u.src, 'out', u.srcSlot)],
@@ -311,7 +319,12 @@ export async function layoutOutpost(
     const layout = (extra: Record<string, string>) =>
       elk.layout({
         id: 'root',
-        layoutOptions: { ...ELK_OPTIONS, ...extra },
+        layoutOptions: {
+          ...ELK_OPTIONS,
+          // ELK lays out unlinked groups of machines apart, each with its own last column; the leftovers need one shared column.
+          ...(opt.last?.size ? { 'elk.separateConnectedComponents': 'false' } : {}),
+          ...extra,
+        },
         children: structuredClone(children),
         edges: structuredClone(edges),
       });
