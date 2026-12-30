@@ -1,5 +1,6 @@
 import { buildAlternateUnlocks, type AlternateUnlocksResult } from './alternates';
 import { buildAreas, type AreasResult } from './areas';
+import { applyBuildingUnlocks, type BuildingUnlocksResult } from './buildingUnlocks';
 import { MW_PART, PURITIES, type Ctx, type DraftRecipe } from './context';
 import { correctGameData, showNames } from './corrections';
 import { buildExtraction, type ExtractionResult } from './extraction';
@@ -32,6 +33,7 @@ import {
 import {
   AlternateUnlocksConfig,
   AreasConfig,
+  BuildingUnlocksConfig,
   CorrectionsConfig,
   InGameChecksConfig,
   MinerModelConfig,
@@ -56,6 +58,8 @@ export interface BuildInputs {
   areas: string;
   /** data/alternate-unlocks.json (A82). */
   alternateUnlocks: string;
+  /** data/building-unlocks.json (MV-9). */
+  buildingUnlocks: string;
   /** data/scarcity-usage.json (A85). */
   scarcityUsage: string;
 }
@@ -81,6 +85,8 @@ export interface BuildDetails {
   areas?: AreasResult;
   /** Alternate unlocks (A82). */
   unlocks?: AlternateUnlocksResult;
+  /** When each building can be placed, and the recipe tiers it raised (MV-9). */
+  buildings?: BuildingUnlocksResult;
   /** O2 likely-usage factors (A85), with their reasons. */
   scarcityUsage?: ScarcityUsageConfig;
 }
@@ -128,6 +134,9 @@ export function buildModel(inputs: BuildInputs): BuildResult {
   const rawUnlocks = AlternateUnlocksConfig.safeParse(
     stripComments(parseJson(issues, inputs.alternateUnlocks, 'data/alternate-unlocks.json')),
   );
+  const rawBuildings = BuildingUnlocksConfig.safeParse(
+    stripComments(parseJson(issues, inputs.buildingUnlocks, 'data/building-unlocks.json')),
+  );
   const rawUsage = ScarcityUsageConfig.safeParse(
     stripComments(parseJson(issues, inputs.scarcityUsage, 'data/scarcity-usage.json')),
   );
@@ -138,6 +147,7 @@ export function buildModel(inputs: BuildInputs): BuildResult {
   if (!rawOverrides.success) schemaErrors(issues, 'data/overrides.json', rawOverrides.error);
   if (!rawAreas.success) schemaErrors(issues, 'data/areas.json', rawAreas.error);
   if (!rawUnlocks.success) schemaErrors(issues, 'data/alternate-unlocks.json', rawUnlocks.error);
+  if (!rawBuildings.success) schemaErrors(issues, 'data/building-unlocks.json', rawBuildings.error);
   if (!rawUsage.success) schemaErrors(issues, 'data/scarcity-usage.json', rawUsage.error);
   const nodeRows = parseNodesCsv(inputs.nodesCsv, issues);
   if (
@@ -148,6 +158,7 @@ export function buildModel(inputs: BuildInputs): BuildResult {
     !rawOverrides.success ||
     !rawAreas.success ||
     !rawUnlocks.success ||
+    !rawBuildings.success ||
     !rawUsage.success
   )
     return { issues: issues.list };
@@ -396,6 +407,17 @@ export function buildModel(inputs: BuildInputs): BuildResult {
   if (beltCapacities.length === 0)
     issues.warn('belts.missing', 'No belt capacities found in MultiMachines');
 
+  // ---- Building unlocks (MV-9): no recipe before its building. ----
+  const buildings = applyBuildingUnlocks(
+    rawBuildings.data,
+    ctx.machines,
+    [...machinesUsed.values()],
+    items,
+    recipes,
+    new Set(nodes.map((n) => n.resource)),
+    issues,
+  );
+
   // ---- Areas (A62): where each item's recipes are drawn. ----
   const areas = buildAreas(rawAreas.data, items, recipes, issues);
   if (areas) {
@@ -443,6 +465,7 @@ export function buildModel(inputs: BuildInputs): BuildResult {
     maxFluidRate,
     ...(areas ? { areas } : {}),
     unlocks,
+    buildings,
     scarcityUsage: rawUsage.data,
   };
   if (issues.errors.length > 0) return { issues: issues.list, details };

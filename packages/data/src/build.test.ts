@@ -13,6 +13,7 @@ const inputs: BuildInputs = {
   overrides: read('data/overrides.json'),
   areas: read('data/areas.json'),
   alternateUnlocks: read('data/alternate-unlocks.json'),
+  buildingUnlocks: read('data/building-unlocks.json'),
   scarcityUsage: read('data/scarcity-usage.json'),
 };
 
@@ -356,6 +357,43 @@ describe('invalid inputs fail the build with a clear message', () => {
       { alternateUnlocks: text },
       'unlocks.unknownPart',
       /unknown part "Unobtainium Ingot"/,
+    );
+  });
+
+  test('building unlocks that name nothing or change nothing (MV-9)', () => {
+    const base = () =>
+      JSON.parse(inputs.buildingUnlocks) as {
+        tiers: Record<string, { tier: string; reason: string }>;
+        research: Record<string, string[]>;
+        machines: Record<string, (string | string[])[]>;
+      };
+    let b = base();
+    b.tiers['Assembler'] = { tier: '1-6', reason: 'test' };
+    expectError(
+      { buildingUnlocks: JSON.stringify(b) },
+      'buildings.redundant',
+      /"Assembler" is already tier 1/,
+    );
+    b = base();
+    b.machines['Unobtainium Press'] = ['Basic Farming'];
+    expectError(
+      { buildingUnlocks: JSON.stringify(b) },
+      'buildings.unknownMachine',
+      /"Unobtainium Press"/,
+    );
+    b = base();
+    b.research['Basic Farming'] = ['Unobtainium Ingot'];
+    expectError(
+      { buildingUnlocks: JSON.stringify(b) },
+      'buildings.unknownPart',
+      /"Unobtainium Ingot"/,
+    );
+    b = base();
+    b.research['Spare Research'] = ['Screws'];
+    expectError(
+      { buildingUnlocks: JSON.stringify(b) },
+      'buildings.unusedResearch',
+      /"Spare Research"/,
     );
   });
 
