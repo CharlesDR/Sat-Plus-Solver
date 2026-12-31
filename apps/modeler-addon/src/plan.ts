@@ -28,6 +28,7 @@ import {
   producible,
   type LpBackend,
   type ObjectiveId,
+  type Solver,
   type SolveRequest,
   type SolveResult,
 } from '@sps/solver';
@@ -113,6 +114,45 @@ export function profilesFor(params: Params, name: (id: string) => string): Profi
   return out;
 }
 
+/** The plans whose miner fluid costs are bundled: every profile, with alternates off and all, at the defaults. */
+export function bundledProfiles(): { params: Params; profile: Profile }[] {
+  return (['off', 'all'] as const).flatMap((alternates) => {
+    const params: Params = { ...DEFAULT_PARAMS, alternates };
+    return profilesFor(params, (id) => id).map((profile) => ({ params, profile }));
+  });
+}
+
+/**
+ * A plan's settings as a request with no targets: the web app's defaults
+ * (factorySolveRequest) with the pop-up's alternates and Max tier and the
+ * profile's objectives and tolerance, Modeler's heaters left out. What
+ * depends only on these is the same for every Outpost (`Prepared.costs`).
+ */
+export function settingsRequest(
+  model: Pick<Model, 'recipes' | 'nodes' | 'scarcityUsage'>,
+  version: string,
+  params: Params,
+  profile: Profile,
+): SolveRequest {
+  const world = createWorld('', version);
+  const f = world.factories[0]!;
+  const toggles: Record<string, boolean> = {};
+  // Modeler's heaters burn fuel into Energized Slug Slime; ours make Steam (A17). Leave them out.
+  for (const r of model.recipes) if (r.heater) toggles[r.id] = false;
+  if (params.alternates === 'chosen') for (const id of params.chosenAlternates) toggles[id] = true;
+  f.request = {
+    targets: [],
+    objectives: profile.objectives,
+    alternates: params.alternates === 'all' || profile.allAlternates === true,
+    recipes: toggles,
+    maxTier: params.maxTier === '' ? null : params.maxTier,
+  };
+  return {
+    ...factorySolveRequest(world, model, f.id),
+    ...(profile.tolerance !== undefined ? { tolerance: profile.tolerance } : {}),
+  };
+}
+
 /** Item id of a junction; recipe ids of an existing machine, a link (and its reverse), a tap and an injection. */
 export const junctionItem = (j: number) => `oa:j${j}`;
 export const machineRecipe = (node: number) => `oa:m${node}`;
@@ -185,7 +225,14 @@ export interface Shape {
 export interface Prepared {
   network: Network;
   model: Model;
-  solver: ReturnType<typeof createSolver>;
+  solver: Solver;
+  /**
+   * A solver on the game's recipes alone, for what doesn't depend on the
+   * Outpost: the cost of each miner fluid supplied from outside, per plan
+   * profile and settings. The driver seeds it from the bundled table and
+   * its own saved costs.
+   */
+  costs: Solver;
   shapes: Shape[];
   /** Existing machines the plan may change (node indices). */
   variable: Set<number>;
@@ -376,12 +423,18 @@ export function prepare(
     network,
     model: augmented,
     solver: createSolver(augmented, snapped(backend)),
+    costs: costSolver(model, backend),
     shapes,
     variable,
     fixedPorts,
     netOf,
     unmakeable,
   };
+}
+
+/** `Prepared.costs`: the solver on the game's recipes alone, as the bundled costs are made too. */
+export function costSolver(model: Model, backend: LpBackend): Solver {
+  return createSolver(model, snapped(backend));
 }
 
 /**
@@ -548,22 +601,10 @@ export async function plan(
   const noFeed = new Set<number>();
   let lastOnly: number[] = [];
 
+  const base = settingsRequest(prep.model, version, params, profile);
+  // Miner fluid costs depend only on the settings, not on the Outpost: worked out once for every round.
+  const supplyCosts = await prep.costs.supplyCosts(base);
   const request = (): SolveRequest => {
-    const world = createWorld('', version);
-    const f = world.factories[0]!;
-    const toggles: Record<string, boolean> = {};
-    // Modeler's heaters burn fuel into Energized Slug Slime; ours make Steam (A17). Leave them out.
-    for (const r of prep.model.recipes) if (r.heater) toggles[r.id] = false;
-    if (params.alternates === 'chosen')
-      for (const id of params.chosenAlternates) toggles[id] = true;
-    f.request = {
-      targets: [],
-      objectives: profile.objectives,
-      alternates: params.alternates === 'all' || profile.allAlternates === true,
-      recipes: toggles,
-      maxTier: params.maxTier === '' ? null : params.maxTier,
-    };
-    const base = factorySolveRequest(world, prep.model, f.id);
     const imports: { item: string; cap: number }[] = [];
     const extra = new Set<string>();
     const exclude = new Set(base.recipes?.exclude ?? []);
@@ -607,8 +648,8 @@ export async function plan(
         cost: extra.has(i.item) ? cost : {},
         resourceTypes: [],
       })),
-      ...(profile.tolerance !== undefined ? { tolerance: profile.tolerance } : {}),
       ...(Object.keys(limits).length ? { resourceLimits: limits } : {}),
+      supplyCosts,
     };
   };
 
