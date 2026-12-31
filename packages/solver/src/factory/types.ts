@@ -158,9 +158,10 @@ export interface SolveRequest {
    */
   minerFluidSupply?: MinerFluidSupply;
   /**
-   * With `minerFluidSupply: 'outside'`: the cost per m³ of supplied fluids, as
-   * `Solver.supplyCosts` gives them, used as they are instead of a standalone
-   * plan. A fluid not listed is costed as usual.
+   * With `minerFluidSupply: 'outside'`: the cost per m³ of every fluid that
+   * may be supplied, as `Solver.supplyCosts` gives them, used as they are
+   * instead of standalone plans. A fluid not listed is not supplied, so the
+   * miner routes that need it are left out.
    */
   supplyCosts?: readonly ImportCost[];
 }
