@@ -27,11 +27,12 @@ final class TopBarButton {
         AbstractButton menu = firstButton(bar);
         javax.swing.Icon like = menu != null ? menu.getIcon() : null;
         java.awt.Color fg = Bridge.label(" ").getForeground();
+        JButton gear = button(bar, Agent.gearIcon(like, fg), Agent.GEAR_TOOLTIP, SolveAction::open);
         List<JButton> buttons = List.of(
-            button(bar, Agent.icon(like, fg), Agent.TOOLTIP, SolveAction::open),
+            button(bar, Agent.icon(like, fg), Agent.TOOLTIP, SolveAction::quick),
             button(bar, Agent.batchIcon(like, fg), BatchAction.BATCH_TOOLTIP, BatchAction::openBatch),
             button(bar, Agent.tidyIcon(like, fg), BatchAction.CLEANUP_TOOLTIP, BatchAction::openCleanup));
-        bar.setLayout(new Wrapped(bar.getLayout(), buttons));
+        bar.setLayout(new Wrapped(bar.getLayout(), buttons, gear));
     }
 
     private static JButton button(JPanel bar, javax.swing.Icon icon, String tooltip, Runnable action) {
@@ -76,7 +77,8 @@ final class TopBarButton {
     }
 
     /** Modeler's top-bar layout, then the add-on's buttons stacked under the right-hand port column. */
-    private record Wrapped(LayoutManager inner, List<JButton> buttons) implements LayoutManager {
+    /** The gear sits left of the first button, half its size. */
+    private record Wrapped(LayoutManager inner, List<JButton> buttons, JButton gear) implements LayoutManager {
         @Override public void layoutContainer(Container c) {
             inner.layoutContainer(c);
             Component under = portColumn(c, true);
@@ -92,6 +94,10 @@ final class TopBarButton {
             for (JButton b : buttons) {
                 y += gap;
                 b.setBounds(r.x + r.width - d.width, y, d.width, d.height);
+                if (b == buttons.get(0)) {
+                    int g = Math.max(18, d.height * 2 / 3);
+                    gear.setBounds(r.x + r.width - d.width - gap - g, y + (d.height - g) / 2, g, g);
+                }
                 y += d.height;
             }
         }

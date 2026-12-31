@@ -24,12 +24,14 @@ import javax.swing.SwingUtilities;
  * port column at top right.
  */
 public final class Agent {
-    static final String TOOLTIP = "BagelSolve: Optimal Solve fills in this outpost's unmet demands";
+    static final String TOOLTIP = "BagelSolve: Optimal Solve fills in this outpost's unmet demands with your last settings and plan (Alt+S)";
+    static final String GEAR_TOOLTIP = "BagelSolve: Optimal Solve with all its settings and plans (Alt+O)";
 
     private Agent() {}
 
     public static void premain(String args, Instrumentation inst) {
         Toolkit.getDefaultToolkit().addAWTEventListener(Agent::onEvent, AWTEvent.CONTAINER_EVENT_MASK);
+        java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(Agent::shortcut);
     }
 
     private static void onEvent(AWTEvent event) {
@@ -42,6 +44,45 @@ public final class Agent {
             // Never break Modeler's own screen; say what went wrong instead.
             SwingUtilities.invokeLater(() -> ErrorReport.show("Could not add the BagelSolve buttons", e));
         }
+    }
+
+    /**
+     * Alt+S solve, O all settings, B batch, L clean up; not while typing in a text box. Alt alone, so
+     * AltGr (Ctrl+Alt) still types; Modeler binds only Ctrl, Cmd, Shift, Delete and Esc keys.
+     */
+    private static boolean shortcut(java.awt.event.KeyEvent e) {
+        int any = java.awt.event.InputEvent.CTRL_DOWN_MASK | java.awt.event.InputEvent.SHIFT_DOWN_MASK
+                | java.awt.event.InputEvent.ALT_DOWN_MASK | java.awt.event.InputEvent.META_DOWN_MASK;
+        if (e.getID() != java.awt.event.KeyEvent.KEY_PRESSED || (e.getModifiersEx() & any) != java.awt.event.InputEvent.ALT_DOWN_MASK) return false;
+        if (e.getComponent() instanceof javax.swing.text.JTextComponent) return false;
+        Runnable action = switch (e.getKeyCode()) {
+            case java.awt.event.KeyEvent.VK_S -> SolveAction::quick;
+            case java.awt.event.KeyEvent.VK_O -> SolveAction::open;
+            case java.awt.event.KeyEvent.VK_B -> BatchAction::openBatch;
+            case java.awt.event.KeyEvent.VK_L -> BatchAction::openCleanup;
+            default -> null;
+        };
+        if (action == null || Bridge.mainFrame() == null) return false;
+        e.consume();
+        SwingUtilities.invokeLater(action);
+        return true;
+    }
+
+    /** A small gear: Optimal Solve's settings. */
+    static Icon gearIcon(Icon like, Color fg) {
+        int side = Math.max(14, (like != null ? Math.min(like.getIconWidth(), like.getIconHeight()) : 16) * 3 / 4);
+        return glyph(side, side, fg, (g, s) -> {
+            float c = s / 2f;
+            float r = s * 0.27f;
+            g.setStroke(new BasicStroke(s * 0.15f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
+            for (int k = 0; k < 6; k++) {
+                double a = Math.PI * k / 3;
+                g.draw(new java.awt.geom.Line2D.Double(c + Math.cos(a) * r, c + Math.sin(a) * r,
+                    c + Math.cos(a) * s * 0.47, c + Math.sin(a) * s * 0.47));
+            }
+            g.setStroke(new BasicStroke(s * 0.13f));
+            g.draw(new java.awt.geom.Ellipse2D.Float(c - r, c - r, 2 * r, 2 * r));
+        });
     }
 
     /** Two plus signs side by side: Add batch of parts. */
@@ -79,8 +120,10 @@ public final class Agent {
     }
 
     private static Icon glyph(Icon like, Color fg, java.util.function.BiConsumer<Graphics2D, Float> draw) {
-        int w = like != null ? like.getIconWidth() : 16;
-        int h = like != null ? like.getIconHeight() : 16;
+        return glyph(like != null ? like.getIconWidth() : 16, like != null ? like.getIconHeight() : 16, fg, draw);
+    }
+
+    private static Icon glyph(int w, int h, Color fg, java.util.function.BiConsumer<Graphics2D, Float> draw) {
         BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = img.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);

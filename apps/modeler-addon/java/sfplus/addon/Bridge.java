@@ -1,17 +1,24 @@
 package sfplus.addon;
 
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Frame;
+import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
 import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import javax.swing.AbstractAction;
 import javax.swing.Icon;
+import javax.swing.InputMap;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.KeyStroke;
 
 /**
  * Everything the add-on knows about Modeler's internals, in one place.
@@ -126,7 +133,43 @@ final class Bridge {
 
     /** Shows a panel in Modeler's own centred pop-up style. */
     static void showPopup(Component panel) {
+        if (panel instanceof JComponent j) keys(j);
         invoke(popups(), "a", new Class<?>[] {Component.class, boolean.class}, panel, false);
+    }
+
+    /** Marks the button Enter presses in its pop-up. */
+    static JButton primary(JButton b) {
+        b.putClientProperty(PRIMARY, Boolean.TRUE);
+        return b;
+    }
+
+    private static final String PRIMARY = "bagelsolve.primary";
+
+    /** Esc closes the pop-up; Enter presses its primary button. A text box keeps Enter for itself. */
+    private static void keys(JComponent p) {
+        InputMap in = p.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        in.put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "bagelsolve.close");
+        in.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "bagelsolve.primary");
+        p.getActionMap().put("bagelsolve.close", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent e) { if (p.isShowing()) closePopup(); }
+        });
+        p.getActionMap().put("bagelsolve.primary", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent e) {
+                JButton b = primaryIn(p);
+                if (p.isShowing() && b != null && b.isEnabled() && b.isShowing()) b.doClick();
+            }
+        });
+    }
+
+    private static JButton primaryIn(Container c) {
+        for (Component k : c.getComponents()) {
+            if (k instanceof JButton b && Boolean.TRUE.equals(b.getClientProperty(PRIMARY))) return b;
+            if (k instanceof Container kc) {
+                JButton b = primaryIn(kc);
+                if (b != null) return b;
+            }
+        }
+        return null;
     }
 
     /** Closes the top-most Modeler pop-up. */

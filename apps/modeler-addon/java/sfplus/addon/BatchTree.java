@@ -155,7 +155,7 @@ final class BatchTree {
         status = Bridge.label(" ");
         warning = Bridge.label(" ");
         warning.setForeground(BatchAction.WARN);
-        add = Bridge.button("Add");
+        add = Bridge.primary(Bridge.button("Add"));
     }
 
     /**
@@ -219,6 +219,23 @@ final class BatchTree {
             @Override public void insertUpdate(DocumentEvent e) { apply(); }
             @Override public void removeUpdate(DocumentEvent e) { apply(); }
             @Override public void changedUpdate(DocumentEvent e) { apply(); }
+        });
+        // Enter ticks the part that best matches and empties the box for the next one; Add still adds them all.
+        search.addActionListener(e -> {
+            String q = c.search;
+            if (q.isEmpty()) return;
+            List<Part> found = shown();
+            Part best = found.stream().filter(x -> x.name().toLowerCase(Locale.ROOT).equals(q)).findFirst()
+                .orElse(found.stream().filter(x -> x.name().toLowerCase(Locale.ROOT).startsWith(q)).findFirst()
+                .orElse(found.isEmpty() ? null : found.get(0)));
+            if (best == null) return;
+            c.ticked.add(best.id());
+            search.setText("");
+            status.setText("Ticked " + best.name() + " (T" + best.tier() + "). " + status.getText());
+        });
+        p.addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && p.isShowing())
+                javax.swing.SwingUtilities.invokeLater(search::requestFocusInWindow);
         });
         tools.add(search);
         p.add(Bridge.label(" "));
