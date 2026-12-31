@@ -1,5 +1,6 @@
 {
-  "$comment": "When each building can be placed (MV-9), so the max tier never offers a recipe before its building. A recipe whose building comes in a later major tier takes the building's tier (whole tiers only, as Max tier picks them). A building unlocks at its game_data.json tier, unless it is listed here. \"tiers\" corrects a building whose whole tier is wrong in the dataset. \"machines\" lists the buildings that MAM research unlocks: each entry is the research it needs, all of them, and an entry that is a list needs any one of them. A research unlocks at the earliest tier all of its costs can be made, by standard recipes, with each recipe after its building and inputs. A crop paid into research can be grown on a plain plot and picked by hand (\"handPicked\"): it counts from the plot's research and its own inputs, not from the harvester platform. Read from the 2026.4.858 mod files (schematics dump, 2026-12-29); every version's dataset has the same building tiers. data/generated/<version>/report.md lists each building's unlock tier.",
+  "$comment": "When each building can be placed and when MAM research unlocks recipes (MV-9, MA-6), so the max tier never offers a recipe before it can be made. A building unlocks at its game_data.json tier, unless it is listed here. \"tiers\" corrects a building whose whole tier is wrong in the dataset. \"machines\" lists the buildings that MAM research unlocks: each entry is the research it needs, all of them, and an entry that is a list needs any one of them. A recipe whose building comes in a later major tier takes the building's tier (whole tiers only, as Max tier picks them). \"recipes\" names the research that unlocks each recipe (a list: any one of them); a recipe whose research is done before its own tier comes earlier, once its building is placed and each input can be made. A research can be done once the MAM is built (\"mam\"), each part it costs can be made (by standard recipes, each after its building and inputs) and the research before it in its tree (\"after\") is done. A raw counts once it can be mined (miner, module and any fluid the miner takes), not when picked up by hand (Charles, 2026-12-31). In a slug breeding loop (\"breeding\" machines) the slug or its egg is a starter. A crop paid into research can be grown on a plain plot and picked by hand (\"handPicked\"): it counts from the plot's research and its own inputs, not from the harvester platform. Costs that are not dataset parts (things found in the world, coupons) are left out. \"research\" and \"recipes\" are written by tooling/mod-extract/research.py from the schematics dump (2026.4.858); the buildings' research costs are hand-written and kept. data/generated/<version>/report.md lists each building's unlock tier and each recipe research brings earlier.",
+  "mam": "1-2",
   "tiers": {
     "Sorter": {
       "tier": "1-5",
@@ -7,14 +8,404 @@
     }
   },
   "research": {
-    "Basic Farming": ["Screws", "Reinforced Iron Plate"],
-    "Plot Modules": ["Potato", "Wheat", "Carrot", "Bronze Frame", "Glass"],
-    "Loam Crops": ["Apple Seed", "Mycelia Seed", "Cotton Seed"],
-    "Composter": ["Apple", "Cotton", "Rotor"],
-    "Slug Slime Processing": ["Blue Slug", "Yellow Slug"],
-    "Seed Extractor": ["Copper Sheet", "Reinforced Iron Plate"],
-    "Slug Hatchery": ["Reinforced Iron Plate", "Bronze Frame", "Zinc Plates"],
-    "Slug Breeding": ["Dirt", "Modular Frame", "Brass Pipes"]
+    "A.I. Limiter": {
+      "costs": ["Tinned Wire", "Quickwire"],
+      "after": ["Quickwire"]
+    },
+    "Alien DNA": {
+      "costs": ["Alien Protein"],
+      "after": ["Hatcher Research", "Hog Research", "Spitter Research", "Stinger Research"]
+    },
+    "AlienPowerMatrix": {
+      "costs": ["SAM Fluctuator", "Quantum Oscillator", "Power Shard", "Cooling System"]
+    },
+    "Alternate Recipe Research: Phase 0": {
+      "costs": ["Smart Plating"]
+    },
+    "Alternate Recipe Research: Phase 1": {
+      "costs": ["Versatile Framework"],
+      "after": ["Alternate Recipe Research: Phase 0"]
+    },
+    "Alternate Recipe Research: Phase 2": {
+      "costs": ["Modular Engine"],
+      "after": ["Alternate Recipe Research: Phase 1"]
+    },
+    "Alternate Recipe Research: Phase 3": {
+      "costs": ["Assembly Director System"],
+      "after": ["Alternate Recipe Research: Phase 2"]
+    },
+    "Alternate Recipe Research: Phase 4": {
+      "costs": ["Magnetic Field Generator"],
+      "after": ["Alternate Recipe Research: Phase 3"]
+    },
+    "Alternate Recipe Research: Phase 5": {
+      "costs": ["TITAN Frame"],
+      "after": ["Alternate Recipe Research: Phase 4"]
+    },
+    "Alternate Recipe: Compact Biomass": {
+      "costs": ["Solid Biofuel"],
+      "after": ["Alternate Recipe Research: Phase 1"]
+    },
+    "Alternate Recipe: Gravity Cell": {
+      "costs": ["Nuclear Pasta", "Dark Matter Crystal"],
+      "after": ["Alternate Recipe Research: Phase 5"]
+    },
+    "Alternate Recipe: Holographic Kerr Crystal": {
+      "costs": ["Kerr Crystal", "Solar Cell"],
+      "after": ["Alternate Recipe Research: Phase 1"]
+    },
+    "Alternate Recipe: Plastic Smart Plating": {
+      "costs": ["Plastic", "Rotor"],
+      "after": ["Alternate Recipe Research: Phase 2"]
+    },
+    "Alternate Recipe: Proto-Ficsonium": {
+      "costs": ["Nuclear Pasta", "Dark Matter Crystal"],
+      "after": ["Alternate Recipe Research: Phase 5"]
+    },
+    "Alternate Recipe: SAM Regulator": {
+      "costs": ["Reanimated SAM"],
+      "after": ["Alternate Recipe Research: Phase 5"]
+    },
+    "Alternate Recipe: Solid Brass Ingot": {
+      "costs": ["Copper Ingot", "Zinc Ingot"],
+      "after": ["Alternate Recipe Research: Phase 1"]
+    },
+    "Alternate Recipes: Acid-Base Recycling": {
+      "costs": ["Kyalite Residue"],
+      "after": ["Alternate Recipe Research: Phase 3"]
+    },
+    "Alternate Recipes: Aluminum Alloy Parts": {
+      "costs": ["Brass Ingot", "Bronze Ingot", "Aluminum Ingot"],
+      "after": ["Alternate Recipe Research: Phase 3"]
+    },
+    "Alternate Recipes: Automated Portable Miner": {
+      "costs": ["Rotor"],
+      "after": ["Alternate Recipe Research: Phase 0"]
+    },
+    "Alternate Recipes: Bolted Modular Frame": {
+      "costs": ["Reinforced Iron Plate"],
+      "after": ["Alternate Recipe Research: Phase 0"]
+    },
+    "Alternate Recipes: Brass Heatsink": {
+      "costs": ["Brass Plates"],
+      "after": ["Alternate Recipe Research: Phase 0"]
+    },
+    "Alternate Recipes: Brazing": {
+      "costs": ["Copper Sheet", "Brass Ingot"],
+      "after": ["Alternate Recipe Research: Phase 2"]
+    },
+    "Alternate Recipes: Cast Iron Parts": {
+      "costs": ["Iron Ingot"],
+      "after": ["Alternate Recipe Research: Phase 0"]
+    },
+    "Alternate Recipes: Cast Tin Parts": {
+      "costs": ["Tin Ingot"],
+      "after": ["Alternate Recipe Research: Phase 0"]
+    },
+    "Alternate Recipes: Caterium Electronics": {
+      "costs": ["Plastic", "Quickwire"],
+      "after": ["Alternate Recipe Research: Phase 2"]
+    },
+    "Alternate Recipes: Combustion Engines": {
+      "costs": ["Packaged Fuel", "Packaged Turbofuel", "Packaged Ionized Fuel"],
+      "after": ["Alternate Recipe Research: Phase 4"]
+    },
+    "Alternate Recipes: Compacted Iron Plate": {
+      "costs": ["Iron Plate"],
+      "after": ["Alternate Recipe Research: Phase 0"]
+    },
+    "Alternate Recipes: Coolants": {
+      "costs": ["Packaged Flue Gas", "Copper Sheet"],
+      "after": ["Alternate Recipe Research: Phase 3"]
+    },
+    "Alternate Recipes: Crude Oil Distillation": {
+      "costs": ["Steel Ingot"],
+      "after": ["Alternate Recipe Research: Phase 2"]
+    },
+    "Alternate Recipes: Cryogenic Parts": {
+      "costs": ["Packaged Coolant", "Empty Cryo Tank"],
+      "after": ["Alternate Recipe Research: Phase 3"]
+    },
+    "Alternate Recipes: Dark Matter Crystallization": {
+      "costs": ["Dark Matter Crystal"],
+      "after": ["Alternate Recipe Research: Phase 5"]
+    },
+    "Alternate Recipes: Diamonds": {
+      "costs": ["Carbon Powder", "Black Powder"],
+      "after": ["Alternate Recipe Research: Phase 4"]
+    },
+    "Alternate Recipes: Electromagnetic Components": {
+      "costs": ["Bar Magnet", "Magnetic Core", "Quickwire"],
+      "after": ["Alternate Recipe Research: Phase 2"]
+    },
+    "Alternate Recipes: Fused Alloy Wires": {
+      "costs": ["Wire", "Quickwire"],
+      "after": ["Alternate Recipe Research: Phase 2"]
+    },
+    "Alternate Recipes: Part Welding": {
+      "costs": ["Packaged Fuel", "Packaged Ethylene Gas"],
+      "after": ["Alternate Recipe Research: Phase 3"]
+    },
+    "Alternate Recipes: Plutonium Fuel Production": {
+      "costs": ["Encased Plutonium Cell"],
+      "after": ["Alternate Recipe Research: Phase 4"]
+    },
+    "Alternate Recipes: Pure Steel Parts": {
+      "costs": ["Steel Ingot"],
+      "after": ["Alternate Recipe Research: Phase 1"]
+    },
+    "Alternate Recipes: Quantum Electronics": {
+      "costs": ["Ficsite Trigon"],
+      "after": ["Alternate Recipe Research: Phase 5"]
+    },
+    "Alternate Recipes: Quartz Electronics": {
+      "costs": ["Computer", "Quartz Crystal"],
+      "after": ["Alternate Recipe Research: Phase 3"]
+    },
+    "Alternate Recipes: Steel Components": {
+      "costs": ["Concrete", "Steel Pipe"],
+      "after": ["Alternate Recipe Research: Phase 1"]
+    },
+    "Alternate Recipes: Time Crystal Synthesis": {
+      "costs": ["Diamonds", "Quartz Crystal"],
+      "after": ["Alternate Recipe Research: Phase 5"]
+    },
+    "Alternate Recipes: Titanium Parts": {
+      "costs": ["Titanium Pipe", "Titanium Plates"],
+      "after": ["Alternate Recipe Research: Phase 4"]
+    },
+    "Alternate Recipes: Titanium Superconductors": {
+      "costs": ["Titanium Pipe", "Cobalt Plates"],
+      "after": ["Alternate Recipe Research: Phase 4"]
+    },
+    "Alternate Recipes: Uranium Fuel Production": {
+      "costs": ["Encased Uranium Cell"],
+      "after": ["Alternate Recipe Research: Phase 4"]
+    },
+    "Alternative Power: Ionized Rocketfuel": {
+      "costs": ["Packaged Rocket Fuel", "Power Shard Fragment"],
+      "after": ["Smokeless Powder"]
+    },
+    "Alternative Power: Turbofuel": {
+      "costs": ["Sulfur Powder", "Plastic"]
+    },
+    "Aurovite Ore": {
+      "costs": ["Aurovite Ore"]
+    },
+    "Aurovite Sorting": {
+      "costs": ["AI Limiter", "Quickwire"],
+      "after": ["A.I. Limiter"]
+    },
+    "Basic Farming": {
+      "costs": ["Screws", "Reinforced Iron Plate"],
+      "after": ["Seed Extractor"]
+    },
+    "Black Powder": {
+      "costs": ["Sulfur", "Coal"],
+      "after": ["Modular Miner: Fluid Module"]
+    },
+    "Bread": {
+      "costs": ["Wheat", "Banana"],
+      "after": ["Plot Modules"]
+    },
+    "Caterium Ingots": {
+      "costs": ["Crushed Aurovite"],
+      "after": ["Aurovite Ore"]
+    },
+    "Cluster Nobelisk": {
+      "costs": ["Nobelisk", "Smokeless Powder", "Circuit Board"],
+      "after": ["Smokeless Powder"]
+    },
+    "Common Dirt Crops": {
+      "costs": ["Wheat Seed", "Carrot Seed", "Potato Seed", "Corn Seed"],
+      "after": ["Basic Farming"]
+    },
+    "Composter": {
+      "costs": ["Apple", "Cotton", "Rotor"],
+      "after": ["Plot Modules"]
+    },
+    "Crystal Oscillator": {
+      "costs": ["Quartz Crystal", "Glass", "Tinned Sheet"],
+      "after": ["Crystal Synthesis"]
+    },
+    "Crystal Synthesis": {
+      "costs": ["Coal", "Salt", "Sand"],
+      "after": ["Quartz Sorting"]
+    },
+    "DNA Research (Power Slugs 2-0)": {
+      "costs": ["Slug DNA - Yellow"]
+    },
+    "DNA Research (Power Slugs 3-0)": {
+      "costs": ["Slug DNA - Blue"]
+    },
+    "DNA Research (Power Slugs 4-0)": {
+      "costs": ["Slug DNA - Purple"]
+    },
+    "Dirt": {
+      "costs": []
+    },
+    "Doggo Love": {
+      "costs": ["Mycelia", "Yosse Berry"],
+      "after": ["Peat Crops"]
+    },
+    "Early Access: Matter Conversion": {
+      "costs": ["SAM Fluctuator", "Crystal Oscillator", "Cooling System", "Fused Modular Frame"]
+    },
+    "Filter": {
+      "costs": ["Fabric"],
+      "after": ["Mycelia"]
+    },
+    "Hatcher Research": {
+      "costs": []
+    },
+    "High-Speed Connector": {
+      "costs": ["Circuit Board", "Quickwire", "Cobalt Plates"],
+      "after": ["Aurovite Sorting"]
+    },
+    "Hog Research": {
+      "costs": []
+    },
+    "Kerr Crystal Optics": {
+      "costs": ["Kerr Crystal", "Tinned Sheet", "Glass"]
+    },
+    "Kyalite": {
+      "costs": ["Kyalite"]
+    },
+    "Loam": {
+      "costs": []
+    },
+    "Loam Crops": {
+      "costs": ["Apple Seed", "Mycelia Seed", "Cotton Seed"],
+      "after": ["Basic Farming"]
+    },
+    "Material Resonance Screening": {
+      "costs": ["Reinforced Iron Plate", "Crystal Oscillator"],
+      "after": ["Crystal Oscillator"]
+    },
+    "Miner Module: Crusher": {
+      "costs": ["Diamonds", "Steel Rod"],
+      "after": ["Crystal Synthesis"]
+    },
+    "Modular Miner: Fluid Module": {
+      "costs": ["Sulfur"],
+      "after": ["Sulfur Scanning"]
+    },
+    "Mycelia": {
+      "costs": ["Mycelia"]
+    },
+    "Natural Fabric": {
+      "costs": ["Cotton", "Mycelia"],
+      "after": ["Loam Crops"]
+    },
+    "Nobelisk Detonator": {
+      "costs": ["Black Powder", "Bronze Plates", "Cable"],
+      "after": ["Black Powder"]
+    },
+    "None (Kyalite 5-5)": {
+      "costs": ["Reinforced Iron Plate", "Crystal Oscillator"],
+      "after": ["Material Resonance Screening"]
+    },
+    "Optical Computation": {
+      "costs": ["Diamonds", "Data Cable", "Poled Kerr Crystal", "Caterium Heatsink"],
+      "after": ["Kerr Crystal Optics"]
+    },
+    "Peat": {
+      "costs": []
+    },
+    "Peat Crops": {
+      "costs": ["Yosse Seed", "Banana Seed", "Pumpkin Seed"],
+      "after": ["Basic Farming"]
+    },
+    "Plot Modules": {
+      "costs": ["Potato", "Wheat", "Carrot", "Bronze Frame", "Glass"],
+      "after": ["Common Dirt Crops", "Doggo Love", "Natural Fabric"]
+    },
+    "Quartz Sorting": {
+      "costs": ["Kyalite", "Salt", "Sand"],
+      "after": ["Salt & Silica"]
+    },
+    "Quickwire": {
+      "costs": ["Caterium Ingot"],
+      "after": ["Caterium Ingots"]
+    },
+    "Reanimated SAM": {
+      "costs": ["SAM"]
+    },
+    "Rifle": {
+      "costs": ["Smokeless Powder", "Brass Pipes", "Rubber"],
+      "after": ["Smokeless Powder"]
+    },
+    "SAM Fluctuator": {
+      "costs": ["Reanimated SAM", "Bronze Frame", "Caterium Heatsink"],
+      "after": ["Reanimated SAM"]
+    },
+    "Salt & Silica": {
+      "costs": ["Kyalite"],
+      "after": ["Kyalite"]
+    },
+    "Salty Slag": {
+      "costs": ["Salt", "Magnesium Granules"]
+    },
+    "Seed Extractor": {
+      "costs": ["Copper Sheet", "Reinforced Iron Plate"],
+      "after": ["Dirt", "Loam", "Peat"]
+    },
+    "Shatter Rebar": {
+      "costs": ["Quartz Crystal", "Iron Rebar"],
+      "after": ["Miner Module: Crusher"]
+    },
+    "Slug Breeding": {
+      "costs": ["Dirt", "Modular Frame", "Brass Pipes"],
+      "after": ["Slug Hatchery"]
+    },
+    "Slug Hatchery": {
+      "costs": ["Reinforced Iron Plate", "Bronze Frame", "Zinc Plates"],
+      "after": [
+        "DNA Research (Power Slugs 2-0)",
+        "DNA Research (Power Slugs 3-0)",
+        "DNA Research (Power Slugs 4-0)"
+      ]
+    },
+    "Slug Hatching Tier 2": {
+      "costs": ["Bronze Frame", "Glass", "White Slug"],
+      "after": ["Slug Breeding"]
+    },
+    "Slug Hatching Tier 3": {
+      "costs": ["Bronze Frame", "Fabric", "Lime Slug"],
+      "after": ["Slug Hatching Tier 2"]
+    },
+    "Slug Slime Processing": {
+      "costs": ["Blue Slug", "Yellow Slug"],
+      "after": ["Slug Breeding"]
+    },
+    "Smokeless Powder": {
+      "costs": ["Black Powder", "Plastic"],
+      "after": ["Nobelisk Detonator"]
+    },
+    "Spitter Research": {
+      "costs": []
+    },
+    "Stinger Research": {
+      "costs": []
+    },
+    "Sulfur Scanning": {
+      "costs": ["Sulfur"]
+    },
+    "Supercomputer": {
+      "costs": ["Computer", "High-Speed Connector", "AI Limiter", "Plastic"],
+      "after": ["High-Speed Connector"]
+    },
+    "Synthetic Power Shards": {
+      "costs": ["Power Shard", "Dark Matter Crystal"]
+    },
+    "Universal Paint - Ore Repaiting": {
+      "costs": ["Power Shard", "Packaged Universal Paint"],
+      "after": ["Slug Hatching Tier 3"]
+    },
+    "Universal Paint Production": {
+      "costs": ["Orange Slug", "Reanimated SAM"],
+      "after": ["Slug Hatching Tier 3"]
+    }
   },
   "machines": {
     "Cooking Hub": ["Basic Farming"],
@@ -30,7 +421,8 @@
       "Plot Modules",
       "Loam Crops"
     ],
-    "Ficsit Farming Platform Tree (Harvester)": ["Basic Farming", "Plot Modules", "Loam Crops"]
+    "Ficsit Farming Platform Tree (Harvester)": ["Basic Farming", "Plot Modules", "Loam Crops"],
+    "Converter": ["Early Access: Matter Conversion"]
   },
   "handPicked": {
     "plot": "Basic Farming",
@@ -41,5 +433,174 @@
       "Ficsit Farming Platform Mycelia (Harvester+Irrigation)",
       "Ficsit Farming Platform Tree (Harvester)"
     ]
-  }
+  },
+  "recipes": {
+    "AI Limiter": "A.I. Limiter",
+    "Adaptive Command Unit": "Alternate Recipes: Quartz Electronics",
+    "Alclad Bronze Plate": "Alternate Recipes: Aluminum Alloy Parts",
+    "Alien DNA Capsule": "Alien DNA",
+    "Alien Power Matrix": "AlienPowerMatrix",
+    "Alternator": "Alternate Recipes: Electromagnetic Components",
+    "Aluminum Brass Casing": "Alternate Recipes: Aluminum Alloy Parts",
+    "Aluminum Fluid Tank": "Alternate Recipes: Aluminum Alloy Parts",
+    "Aluminum Rod": "Alternate Recipes: Aluminum Alloy Parts",
+    "Apple": "Loam Crops",
+    "Automated Portable Miner": "Alternate Recipes: Automated Portable Miner",
+    "Banana": "Peat Crops",
+    "Black Powder": "Black Powder",
+    "Blue Slug Slime": "Slug Slime Processing",
+    "Brass Heatsink": "Alternate Recipes: Brass Heatsink",
+    "Brazed Busbar": "Alternate Recipes: Brazing",
+    "Brazing Rod": "Alternate Recipes: Brazing",
+    "Brazing Wire": "Alternate Recipes: Brazing",
+    "Bread": "Bread",
+    "Carrot": "Common Dirt Crops",
+    "Cast Iron Screw": "Alternate Recipes: Cast Iron Parts",
+    "Cast Iron Wire": "Alternate Recipes: Cast Iron Parts",
+    "Cast Tin Plate": "Alternate Recipes: Cast Tin Parts",
+    "Caterium Circuit Board": "Alternate Recipes: Caterium Electronics",
+    "Caterium Computer": "Alternate Recipes: Caterium Electronics",
+    "Caterium Heatsink": "Aurovite Sorting",
+    "Caterium Ingot": "Aurovite Sorting",
+    "Caterium Plate": "A.I. Limiter",
+    "Cluster Nobelisk": "Cluster Nobelisk",
+    "Compact Biomass": "Alternate Recipe: Compact Biomass",
+    "Compacted Iron Plate": "Alternate Recipes: Compacted Iron Plate",
+    "Compost: Carrot": "Composter",
+    "Concentrated Slug Slime": "Slug Slime Processing",
+    "Cooling Device": "Alternate Recipes: Cryogenic Parts",
+    "Corn": "Common Dirt Crops",
+    "Cotton": "Loam Crops",
+    "Cotton Fabric": "Natural Fabric",
+    "Crushed Aurovite": "Aurovite Ore",
+    "Crushed Caterium": "Aurovite Sorting",
+    "Crushed Silica": "Salt & Silica",
+    "Crystal Oscillator": "Crystal Oscillator",
+    "Crystal Resonator": "Alternate Recipes: Quartz Electronics",
+    "Dark Matter Condensate": "Alternate Recipes: Dark Matter Crystallization",
+    "Dark Matter Trap": "Alternate Recipes: Dark Matter Crystallization",
+    "Dark-Kerr Crystal": "Alternate Recipes: Dark Matter Crystallization",
+    "Data Cable": "Kerr Crystal Optics",
+    "Desalted Crude Oil": "Alternate Recipes: Crude Oil Distillation",
+    "Detonation Diamonds": "Alternate Recipes: Diamonds",
+    "Diamond Simulant": "Alternate Recipes: Time Crystal Synthesis",
+    "Diluted White Slug Slime": "Slug Hatching Tier 2",
+    "Distilled Oil Residue": "Alternate Recipes: Crude Oil Distillation",
+    "EMF Generator": "Alternate Recipes: Titanium Superconductors",
+    "Electric Motor": "Alternate Recipes: Electromagnetic Components",
+    "Electronic Control Rod": "Alternate Recipes: Electromagnetic Components",
+    "Encased Industrial Pipe": "Alternate Recipes: Steel Components",
+    "Encoded Crystal Computer": "Alternate Recipes: Quantum Electronics",
+    "Fabric": ["Natural Fabric", "Mycelia"],
+    "Fastened Frame": "Alternate Recipes: Bolted Modular Frame",
+    "Fertile Uranium": "Alternate Recipes: Uranium Fuel Production",
+    "Flexible Framework": "Alternate Recipes: Titanium Parts",
+    "Flint Glass": "Crystal Oscillator",
+    "Forged Steel Bolt": "Alternate Recipes: Pure Steel Parts",
+    "Fused Alloy Quickwire": "Alternate Recipes: Fused Alloy Wires",
+    "Fused Wire": "Alternate Recipes: Fused Alloy Wires",
+    "Fusion Welded Frame": "Alternate Recipes: Part Welding",
+    "Gas Filter": "Filter",
+    "Gravity Cell": "Alternate Recipe: Gravity Cell",
+    "Heat Exchanger": "Alternate Recipes: Cryogenic Parts",
+    "Heavy Welded Frame": "Alternate Recipes: Part Welding",
+    "High Pressure Diamonds": "Crystal Synthesis",
+    "High-Speed Connector": "High-Speed Connector",
+    "Holographic Kerr Crystal": "Alternate Recipe: Holographic Kerr Crystal",
+    "Hydro Diamonds": "Alternate Recipes: Diamonds",
+    "Impure Caterium Ingot": "Caterium Ingots",
+    "Instant Titanium Plate": "Alternate Recipes: Titanium Parts",
+    "Insulated Cryo Tank": "Alternate Recipes: Cryogenic Parts",
+    "Integrated Silicon Circuit": "Alternate Recipes: Quantum Electronics",
+    "Ionized Fuel": "Alternative Power: Ionized Rocketfuel",
+    "MOX Uranium Cells": "Alternate Recipes: Plutonium Fuel Production",
+    "Modular Steel Frame": "Alternate Recipes: Steel Components",
+    "Modular Turbo Engine": "Alternate Recipes: Combustion Engines",
+    "Modular Welded Frame": "Alternate Recipes: Part Welding",
+    "Monochrome Crushed Bauxite": "Universal Paint - Ore Repaiting",
+    "Monochrome Crushed Caterium": "Universal Paint - Ore Repaiting",
+    "Monochrome Crushed Copper": "Universal Paint - Ore Repaiting",
+    "Monochrome Crushed Iron": "Universal Paint - Ore Repaiting",
+    "Monochrome Crushed Lead": "Universal Paint - Ore Repaiting",
+    "Monochrome Crushed Magnesium": "Universal Paint - Ore Repaiting",
+    "Monochrome Crushed Zinc": "Universal Paint - Ore Repaiting",
+    "Mycelia": "Loam Crops",
+    "Nickel-Aluminum Coil": "Alternate Recipes: Aluminum Alloy Parts",
+    "Nickel-Aluminum Ingot": "Alternate Recipes: Aluminum Alloy Parts",
+    "Nitrate Coolant": "Alternate Recipes: Coolants",
+    "Nobelisk": "Nobelisk Detonator",
+    "OC Supercomputer": "Alternate Recipes: Quartz Electronics",
+    "Photon Pair Converter": "Optical Computation",
+    "Photonic Processor": "Optical Computation",
+    "Photovoltaic Cell": "Alternate Recipes: Quantum Electronics",
+    "Pink Slug Concentrate": "Slug Hatching Tier 3",
+    "Plastic Smart Plating": "Alternate Recipe: Plastic Smart Plating",
+    "Plutonium Fuel Unit": "Alternate Recipes: Plutonium Fuel Production",
+    "Polarization Frame": "Kerr Crystal Optics",
+    "Poled Kerr Crystal": "Kerr Crystal Optics",
+    "Potato": "Common Dirt Crops",
+    "Power Fragment (1)": "Slug Hatching Tier 2",
+    "Power Fragment (2)": "Slug Hatching Tier 2",
+    "Power Fragment (3)": "Slug Hatching Tier 2",
+    "Proto-Ficsonium": "Alternate Recipe: Proto-Ficsonium",
+    "Pulse Nobelisk": "None (Kyalite 5-5)",
+    "Pumpkin": "Peat Crops",
+    "Pure Coolant Oil": "Alternate Recipes: Coolants",
+    "Pure Steel Beam": "Alternate Recipes: Pure Steel Parts",
+    "Pure Steel Pipe": "Alternate Recipes: Pure Steel Parts",
+    "Pure Time Crystal": "Alternate Recipes: Time Crystal Synthesis",
+    "Pure Tin Wire": "Alternate Recipes: Cast Tin Parts",
+    "Purple Slug Slime": "Slug Slime Processing",
+    "Quartz Crystal": "Quartz Sorting",
+    "Quickwire": "Quickwire",
+    "RF Connection Unit": "Alternate Recipes: Quantum Electronics",
+    "Radio Control System": "Alternate Recipes: Quartz Electronics",
+    "Reanimated SAM": "Reanimated SAM",
+    "Recycled Caustic Soda": "Alternate Recipes: Acid-Base Recycling",
+    "Recycled Muriatic Acid": "Alternate Recipes: Acid-Base Recycling",
+    "Red Slug Concentrate": "Slug Hatching Tier 3",
+    "Resonance Crystal": "Alternate Recipes: Time Crystal Synthesis",
+    "Rifle Ammo": "Rifle",
+    "Rolled Tin Sheet": "Alternate Recipes: Cast Tin Parts",
+    "SAM Fluctuator": "SAM Fluctuator",
+    "SAM Regulator": "Alternate Recipe: SAM Regulator",
+    "Salt (Kyalite)": "Salt & Silica",
+    "Salty Slag": "Salty Slag",
+    "Shatter Rebar": "Shatter Rebar",
+    "Silicon High-speed Interface": "Alternate Recipes: Quantum Electronics",
+    "Simple Power Shard": "Slug Hatching Tier 2",
+    "Smokeless Powder": "Smokeless Powder",
+    "Solid Brass Ingot": "Alternate Recipe: Solid Brass Ingot",
+    "Sour Ionized Fuel": "Alternative Power: Ionized Rocketfuel",
+    "Spent Lime Slime": "Slug Hatching Tier 3",
+    "Spent Orange Slime": "Universal Paint Production",
+    "Sulfur Powder": "Black Powder",
+    "Super-state Computer": "Alternate Recipes: Quantum Electronics",
+    "Supercomputer": "Supercomputer",
+    "Sweet Meal": "Slug Hatching Tier 2",
+    "Synthetic Fabric": ["Natural Fabric", "Mycelia"],
+    "Synthetic Power Shard": "Synthetic Power Shards",
+    "Synthetic Protein": "Slug Hatching Tier 3",
+    "Synthetic Quartz Crystal": "Crystal Synthesis",
+    "TITAN Rocket System": "Alternate Recipes: Combustion Engines",
+    "Tempered Steel Rod": "Alternate Recipes: Steel Components",
+    "Titanium Stator": "Alternate Recipes: Titanium Superconductors",
+    "Transformer Core": "Alternate Recipes: Electromagnetic Components",
+    "Turbofuel": "Alternative Power: Turbofuel",
+    "Turbofuel Engine": "Alternate Recipes: Combustion Engines",
+    "Universal Paint": "Universal Paint Production",
+    "Universal Paint (Copper Slug)": "Universal Paint Production",
+    "Universal Paint (Golden Slug)": "Universal Paint Production",
+    "Universal Paint (Iron Slug)": "Universal Paint Production",
+    "Universal Paint (Orange Slug)": "Universal Paint Production",
+    "Uranium Fuel Unit": "Alternate Recipes: Uranium Fuel Production",
+    "Water-cooled Radiator": "Alternate Recipes: Cryogenic Parts",
+    "Welded Bronze Frame": "Alternate Recipes: Part Welding",
+    "Welded Iron Plate": "Alternate Recipes: Part Welding",
+    "Wheat": "Common Dirt Crops",
+    "White Slug Concentrate": "Slug Slime Processing",
+    "Yellow Slug Slime": "Slug Slime Processing",
+    "Yosse Berry": "Peat Crops"
+  },
+  "breeding": ["Slug Hatchery", "Slug Terrarium"]
 }

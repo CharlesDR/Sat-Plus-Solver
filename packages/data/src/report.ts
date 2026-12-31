@@ -396,6 +396,13 @@ export function renderReport(result: BuildResult, extra: ReportSection[] = []): 
           ['Recipe', 'Own tier', 'Tier'],
           b.raised.map((r) => [r.recipe, r.from, r.to]),
         ),
+        '',
+        `${b.lowered.length} recipe tier(s) brought earlier by research (research done, building placed, inputs made):`,
+        '',
+        table(
+          ['Recipe', 'Own tier', 'Tier', 'Research'],
+          b.lowered.map((r) => [r.recipe, r.from, r.to, r.research]),
+        ),
       );
     }
     if (details.scarcityUsage && model) {

@@ -414,7 +414,6 @@ export function buildModel(inputs: BuildInputs): BuildResult {
     [...machinesUsed.values()],
     items,
     recipes,
-    new Set(nodes.map((n) => n.resource)),
     issues,
   );
 
