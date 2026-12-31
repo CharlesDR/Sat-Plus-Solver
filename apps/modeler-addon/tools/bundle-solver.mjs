@@ -5,7 +5,7 @@
 // The result is app\\optimal-solve in a Modeler folder: dist/app/optimal-solve here.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,13 +37,20 @@ copyFileSync(join(dirname(highs), 'highs.wasm'), join(out, 'highs.wasm'));
 // driver.mjs bundles ELK (EPL-2.0): its licence ships beside it.
 const elk = createRequire(join(here, '..', 'package.json')).resolve('elkjs/package.json');
 copyFileSync(join(dirname(elk), 'LICENSE.md'), join(out, 'ELK-LICENSE.md'));
-// The batch pop-up's table depends only on the recipe data, the group list and the scoring code: kept while they are unchanged.
-const keyOf = (v) =>
-  createHash('sha256')
+// The batch pop-up's table depends only on the recipe data, the group list and the scoring code (batch.ts and the
+// solver it scores with): kept while they are unchanged.
+const solverSrc = join(repo, 'packages', 'solver', 'src');
+const solverFiles = readdirSync(solverSrc, { recursive: true })
+  .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
+  .sort();
+const keyOf = (v) => {
+  const h = createHash('sha256')
     .update(readFileSync(join(repo, 'data', 'generated', v, 'model.json')))
     .update(readFileSync(join(here, '..', 'src', 'batch.ts')))
-    .update(readFileSync(join(here, '..', 'src', 'batch-groups.json')))
-    .digest('hex');
+    .update(readFileSync(join(here, '..', 'src', 'batch-groups.json')));
+  for (const f of solverFiles) h.update(f).update(readFileSync(join(solverSrc, f)));
+  return h.digest('hex');
+};
 const cached = new Map();
 for (const v of versions) {
   try {
