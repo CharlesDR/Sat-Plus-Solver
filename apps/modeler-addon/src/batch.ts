@@ -37,6 +37,8 @@ import { namesOf, type Save } from './outpost';
 export interface BatchGroups {
   tiers: { tier: number; groups: { name: string; parts: string[] }[] }[];
   intermediates: string[];
+  /** Parts a recipe makes that are left out on purpose, with why (checked in tooling/buildingTiers.test.ts). */
+  leftOut: { why: string; parts: string[] }[];
 }
 
 export const GROUPS: BatchGroups = groupList;

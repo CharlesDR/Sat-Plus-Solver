@@ -12,7 +12,10 @@ import { modVersions, readInputs } from './build-data';
 
 const groups = JSON.parse(
   readFileSync(new URL('../apps/modeler-addon/src/batch-groups.json', import.meta.url), 'utf8'),
-) as { tiers: { tier: number; groups: { name: string; parts: string[] }[] }[] };
+) as {
+  tiers: { tier: number; groups: { name: string; parts: string[] }[] }[];
+  leftOut: { why: string; parts: string[] }[];
+};
 
 const major = (tier: string) => Number(tier.split('-')[0]);
 
@@ -33,9 +36,9 @@ describe.each(modVersions())('%s: building unlocks (MV-9)', (version) => {
     expect(major(tierOf('Tin Plate'))).toBe(1);
     expect(tierOf('Crushed Caterium')).toBe('1-5'); // Sorter, corrected
     expect(major(tierOf('Bread'))).toBe(1); // Cooking Hub: Basic Farming costs Reinforced Iron Plate
-    expect(tierOf('Potato')).toBe('2-1'); // the Harvester Module's research costs crops grown from seeds
-    expect(tierOf('Mycelia')).toBe('2-1');
-    expect(tierOf('Dirt Seed Extractor')).toBe('2-1');
+    expect(tierOf('Potato')).toBe('2-0'); // the Harvester Module's research costs Bronze Frame
+    expect(tierOf('Mycelia')).toBe('2-0');
+    expect(tierOf('Dirt Seed Extractor')).toBe('1-2'); // its research costs Copper Sheet (Hub Upgrade 6)
     expect(major(tierOf('Lime Slug (Breeding)'))).toBe(2); // Slug Hatchery: Bronze Frame, Zinc Plates
     expect(tierOf('Lime Egg (Terrarium)')).toBe('3-1'); // Slug Terrarium: Brass Pipes
     expect(
@@ -46,16 +49,20 @@ describe.each(modVersions())('%s: building unlocks (MV-9)', (version) => {
     ).toBe('tier');
   });
 
+  test('research brings a recipe earlier, once its building, inputs and mined raws are there', () => {
+    expect(tierOf('Reanimated SAM')).toBe('1-2'); // the MAM; SAM is mined from the start
+    expect(major(tierOf('SAM Fluctuator'))).toBe(4); // research at 2-0, the Manufacturer in tier 4
+    expect(tierOf('Shatter Rebar')).toBe('3-4'); // after the research before it in its tree
+    expect(tierOf('Poled Kerr Crystal')).toBe('5-0'); // Kerr Crystal is mined with the Fluid Module and slug slime
+    expect(tierOf('Black Powder')).toBe('3-0'); // its research needs Sulfur, not there before tier 4
+    expect(tierOf('Distilled Silica')).toBe('7-5'); // a milestone, kept as the dataset has it
+  });
+
   test('the add-on lists no part before the rule can make it', () => {
-    // As the add-on's list does, a part picked up by hand (a node's ore, a plant, remains) is there from the start.
-    const nodes = new Set(model.nodes.map((n) => n.resource));
-    const made = new Set(
-      model.recipes
-        .filter((r) => r.kind !== 'extraction')
-        .flatMap((r) => r.outputs.map((o) => o.item)),
-    );
+    // A part no recipe makes (a plant, remains) is picked up from the start; a raw waits for its miner.
+    const made = new Set(model.recipes.flatMap((r) => r.outputs.map((o) => o.item)));
     const byHand = model.items
-      .filter((i) => i.form === 'solid' && (nodes.has(i.id) || !made.has(i.id)))
+      .filter((i) => i.form === 'solid' && !made.has(i.id))
       .map((i) => i.id);
     const standard = model.recipes.filter((r) => !r.alternate);
     const first = new Map<string, number>();
@@ -73,5 +80,20 @@ describe.each(modVersions())('%s: building unlocks (MV-9)', (version) => {
       ),
     );
     expect(early).toEqual([]);
+  });
+
+  test('the add-on lists every part a recipe makes as its main output, or leaves it out by a rule', () => {
+    // A part whose recipes all unlock after the part's own item tier was once dropped without a word.
+    const listed = new Set(groups.tiers.flatMap((t) => t.groups.flatMap((g) => g.parts)));
+    const leftOut = new Set(groups.leftOut.flatMap((l) => l.parts));
+    const main = new Set(
+      model.recipes
+        .filter((r) => r.kind === 'production' && !r.heater && r.source === 'dataset')
+        .map((r) => r.outputs[0]!.item),
+    );
+    expect([...main].filter((p) => !listed.has(p) && !leftOut.has(p)).sort()).toEqual([]);
+    expect([...listed].filter((p) => leftOut.has(p))).toEqual([]);
+    const all = groups.tiers.flatMap((t) => t.groups.flatMap((g) => g.parts));
+    expect(all.filter((p, i) => all.indexOf(p) !== i)).toEqual([]); // each part once
   });
 });
