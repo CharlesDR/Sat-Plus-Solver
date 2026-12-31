@@ -16,7 +16,7 @@ import { filterRecipes } from './recipes';
 import { extractionOf } from './resources';
 import { byId, isConversionGenerator, objectiveCosts, type Problem, recipeVar } from './rows';
 import { solveStack } from './stages';
-import type { ObjectiveId, SolveRequest, SolveResult } from './types';
+import type { ImportCost, ObjectiveId, SolveRequest, SolveResult } from './types';
 import type { Model, Recipe } from '@sps/data';
 
 /** Clamps a tolerance input to [MIN_TOLERANCE, MAX_TOLERANCE] (for UI controls); NaN gives the default. */
@@ -49,6 +49,14 @@ export interface Solver {
    * identical input gives identical output, whatever the cache holds.
    */
   solve(request: SolveRequest, options?: LpOptions): Promise<SolveResult>;
+  /**
+   * The cost per m³ of every fluid the request's miner routes may take from
+   * outside (A69), from standalone plans under its stack, recipes and
+   * weights. Its targets don't matter, so a caller can work these out once
+   * per set of settings and pass them as `supplyCosts`. Fluids no plan can
+   * make are left out. Cached with the embodied costs.
+   */
+  supplyCosts(request: SolveRequest, options?: LpOptions): Promise<ImportCost[]>;
   /** The embodied-cost cache (A90), oldest first, as plain data the app keeps across reloads. */
   costEntries(): CostCacheEntry[];
   /** Adds cost entries saved by `costEntries` for the same model data (A90); entries already cached win. */
@@ -73,6 +81,17 @@ export function createSolver(model: Model, backend: LpBackend): Solver {
     model,
     backend,
     solve: ctx.solve,
+    async supplyCosts(request, options = {}) {
+      const stack = objectiveStack(request);
+      const enabled = minerRoutes(ctx, request);
+      const out: ImportCost[] = [];
+      const imports = [...new Set((request.imports ?? []).map((i) => i.item))].sort();
+      for (const fluid of suppliable(enabled, imports)) {
+        const c = await supplyCost(ctx, request, stack, fluid, options);
+        if ('cost' in c) out.push(c);
+      }
+      return out;
+    },
     costEntries: () => [...ctx.costs],
     seedCosts(entries) {
       for (const [key, cost] of entries) if (!ctx.costs.has(key)) ctx.costs.set(key, cost);
@@ -127,23 +146,9 @@ async function solveFactory(
   }
 
   // Recipe filter, then reachability (§T4.5) and pruning.
-  const filtered = filterRecipes(ctx.recipes, request.recipes);
-  const { disabled } = filtered;
-  // Miner fluid modules (A69): leave out the ones not allowed, and with the
-  // fluid supplied from outside, route it through a supply item of its own.
+  const { disabled } = filterRecipes(ctx.recipes, request.recipes);
   const outside = request.minerFluidSupply === 'outside';
-  let enabled = filterMinerRoutes(filtered.enabled, request.minerFluids ?? 'any').map((r) =>
-    outside && r.route?.fluid
-      ? {
-          ...r,
-          inputs: r.inputs.map((f) =>
-            f.item === r.route!.fluid ? { ...f, item: minerSupplyItem(f.item) } : f,
-          ),
-        }
-      : r,
-  );
-  const fluidsOf = (rs: readonly Recipe[]) =>
-    [...new Set(rs.flatMap((r) => (r.route?.fluid ? [r.route.fluid] : [])))].sort();
+  let enabled = minerRoutes(ctx, request);
   const sourcesOf = (fluids: readonly string[]) =>
     [...importCaps.keys(), ...fluids.map(minerSupplyItem)].sort();
   // Each supplied fluid the plan may use is costed at a standalone plan's
@@ -153,19 +158,13 @@ async function solveFactory(
   const supply: Problem['supply'] = new Map();
   if (outside) {
     const all = fluidsOf(enabled);
-    const plain = reachableFor(enabled, sourcesOf([]), []).have;
+    const plain = suppliable(enabled, sourcesOf([]));
     const used = fluidsOf(
       prune(enabled, reachableFor(enabled, sourcesOf(all), wanted).have, wanted),
-    ).filter((f) => plain.has(f));
+    ).filter((f) => plain.includes(f));
     for (const fluid of used) {
-      const c = await embodiedCost(
-        ctx,
-        { ...request, minerFluidSupply: 'local' },
-        stack,
-        fluid,
-        MINER_SUPPLY_COST_RATE,
-        options,
-      );
+      const given = request.supplyCosts?.find((c) => c.item === fluid);
+      const c = given ?? (await supplyCost(ctx, request, stack, fluid, options));
       if ('cost' in c) supply.set(minerSupplyItem(fluid), { fluid, cost: c.cost });
     }
     enabled = enabled.filter((r) => !r.route?.fluid || supply.has(minerSupplyItem(r.route.fluid)));
@@ -297,6 +296,57 @@ async function solveFactory(
   if (!request.costImports || !importCaps.size)
     return solveStack(problem, backend, options, itemName, []);
   return solveCosted(ctx, problem, request, options);
+}
+
+/**
+ * The recipes a request enables, with the miner fluid modules it allows
+ * (A69); with the fluid supplied from outside, each route takes it as a
+ * supply item of its own.
+ */
+function minerRoutes(ctx: SolverContext, request: SolveRequest): Recipe[] {
+  const outside = request.minerFluidSupply === 'outside';
+  return filterMinerRoutes(
+    filterRecipes(ctx.recipes, request.recipes).enabled,
+    request.minerFluids ?? 'any',
+  ).map((r) =>
+    outside && r.route?.fluid
+      ? {
+          ...r,
+          inputs: r.inputs.map((f) =>
+            f.item === r.route!.fluid ? { ...f, item: minerSupplyItem(f.item) } : f,
+          ),
+        }
+      : r,
+  );
+}
+
+/** The fluids miner routes take, sorted. */
+function fluidsOf(rs: readonly Recipe[]): string[] {
+  return [...new Set(rs.flatMap((r) => (r.route?.fluid ? [r.route.fluid] : [])))].sort();
+}
+
+/** The miner fluids `enabled` can make from `sources` without supplies of their own, sorted. */
+function suppliable(enabled: readonly Recipe[], sources: readonly string[]): string[] {
+  const plain = reachableFor(enabled, sources, []).have;
+  return fluidsOf(enabled).filter((f) => plain.has(f));
+}
+
+/** A supplied fluid's cost per m³: a standalone plan that makes it here (A69). */
+function supplyCost(
+  ctx: SolverContext,
+  request: SolveRequest,
+  stack: ObjectiveId[],
+  fluid: string,
+  options: LpOptions,
+) {
+  return embodiedCost(
+    ctx,
+    { ...request, minerFluidSupply: 'local' },
+    stack,
+    fluid,
+    MINER_SUPPLY_COST_RATE,
+    options,
+  );
 }
 export {
   DUMPABLE_FLUIDS,
