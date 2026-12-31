@@ -137,7 +137,7 @@ A miner's node share is its output ÷ the same route's at the best drill (¼ at 
 
 A factory chooses which optional fluid modules its Modular Miners may use: any (the solver's default), Water only, or none. With none, an ore with no plain route keeps Water if its data allows it, and otherwise its own fluids (Kerr Crystal and Uranium allow no Water). Water only likewise keeps an ore's own fluids only where it has neither a plain nor a Water route.
 
-The miners' fluid is made in the factory (local, the default) or supplied from outside. Supplied from outside, each m³ costs what making 60 m³/min of that fluid on its own costs, like a costed import; a fluid with no such plan is not offered and its routes are dropped. The plan shows the supply as an import of the fluid. World defaults carry both settings, with overrides per factory, and a new world supplies from outside. "Miner support" in the world view makes the factory that supplies it (§P12.3).
+The miners' fluid is made in the factory (local, the default) or supplied from outside. Supplied from outside, each m³ costs what making 60 m³/min of that fluid on its own costs, like a costed import; a fluid with no such plan is not offered and its routes are dropped. A fluid only a breeding loop makes, such as Slug Slime, is offered only when a wanted item can't be made without it (Kerr Crystal before the Converter), as loops join a plan made in the factory (§P4.1). The plan shows the supply as an import of the fluid. World defaults carry both settings, with overrides per factory, and a new world supplies from outside. "Miner support" in the world view makes the factory that supplies it (§P12.3).
 
 ## P4 Factory plans
 
