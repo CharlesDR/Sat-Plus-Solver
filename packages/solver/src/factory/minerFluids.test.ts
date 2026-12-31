@@ -2,7 +2,7 @@ import type { Model, Recipe } from '@sps/data';
 import { describe, expect, test } from 'vitest';
 import { createHighsBackend } from '../lp/highs';
 import { filterMinerRoutes, minerFluidOptions } from './minerFluids';
-import { solve } from './solve';
+import { createSolver, solve } from './solve';
 import type { SolveRequest } from './types';
 
 /**
@@ -122,6 +122,37 @@ describe('miner fluids (A69)', () => {
     const flow = r.items.find((f) => f.item === 'slime')!;
     expect(flow.produced).toBeCloseTo(10, 9);
     expect(flow.imported).toBeCloseTo(r.minerSupply?.[0]?.rate ?? 0, 9);
+  });
+
+  test('supply costs worked out once give the same plan, with no standalone solves', async () => {
+    const settings: SolveRequest = {
+      targets: [],
+      objectives: ['resources'],
+      minerFluidSupply: 'outside',
+    };
+    const costs = await createSolver(model, backend).supplyCosts(settings);
+    expect(costs.map((c) => c.item)).toEqual(['slime', 'water']);
+    const plain = await solve(model, { ...ore, minerFluidSupply: 'outside' }, backend);
+    const given = createSolver(model, backend);
+    const r = await given.solve({ ...ore, minerFluidSupply: 'outside', supplyCosts: costs });
+    expect(r).toEqual(plain);
+    expect(given.costEntries()).toEqual([]);
+  });
+
+  test('a fluid the given costs leave out is costed as usual', async () => {
+    const costs = await createSolver(model, backend).supplyCosts({
+      targets: [],
+      objectives: ['resources'],
+      minerFluidSupply: 'outside',
+    });
+    const plain = await solve(model, { ...ore, minerFluidSupply: 'outside' }, backend);
+    const partial = costs.filter((c) => c.item !== 'slime');
+    const r = await solve(
+      model,
+      { ...ore, minerFluidSupply: 'outside', supplyCosts: partial },
+      backend,
+    );
+    expect(r).toEqual(plain);
   });
 
   test('an unknown setting is rejected', async () => {

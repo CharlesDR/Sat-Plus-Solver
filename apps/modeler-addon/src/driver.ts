@@ -8,9 +8,12 @@
  * - `write`: the picked plan again, written into a copy of the save and laid out, for the
  *   add-on to import as one undoable step.
  * - `picks`: the batch pop-up's table for a recipe-data version (run when the add-on is built).
+ * - `costs`: the miner fluid costs of every plan profile at the default settings, for a
+ *   recipe-data version (run when the add-on is built; `supply-costs.json` beside its model).
  * - `batch`: one full machine per part of a tier added to the open Outpost, then cleaned up.
  * - `cleanup`: the open Outpost laid out again, with pass-through Splurgers taken out and hubs added.
  */
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,11 +22,14 @@ import { compareTiers, createHighsBackend } from '@sps/solver';
 import { readNetwork, type Network } from './network';
 import { EPS, namesOf, type Live, type Names, type Save } from './outpost';
 import {
+  bundledProfiles,
+  costSolver,
   DEFAULT_PARAMS,
   isPseudo,
   plan,
   prepare,
   profilesFor,
+  settingsRequest,
   type Params,
   type Planned,
   type Prepared,
@@ -32,10 +38,11 @@ import {
 import { layoutOutpost, type Connectors } from './layout';
 import { writePlan, type Written } from './write';
 import { addBatch, batchPicks, chooseParts, type BatchPicks } from './batch';
+import { openCache, toJson, fromJson } from './cache';
 import { gatherLeftovers, leftoverSplurgers, tidySplurgers } from './cleanup';
 
 interface Request {
-  mode: 'analyze' | 'solve' | 'write' | 'picks' | 'batch' | 'cleanup';
+  mode: 'analyze' | 'solve' | 'write' | 'picks' | 'costs' | 'batch' | 'cleanup';
   version: string;
   /** model.json for the version. */
   model: string;
@@ -123,6 +130,10 @@ interface Details {
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
+/** The miner fluid costs bundled beside a version's model.json (`costs`). */
+const SUPPLY_COSTS = 'supply-costs.json';
+/** Saves what the run learned for the next one, once the answer is ready. */
+let saveCache: (() => void) | undefined;
 
 async function main(argv: string[]): Promise<Response> {
   const [requestPath] = argv;
@@ -136,6 +147,16 @@ async function main(argv: string[]): Promise<Response> {
       createHighsBackend({ locateFile: (f: string) => join(here, f) }),
     );
     writeFileSync(req.picks!, JSON.stringify(picks));
+    return { ok: true, ready: true, lines: [] };
+  }
+  if (req.mode === 'costs') {
+    const costs = costSolver(
+      model,
+      createHighsBackend({ locateFile: (f: string) => join(here, f) }),
+    );
+    for (const { params, profile } of bundledProfiles())
+      await costs.supplyCosts(settingsRequest(model, req.version, params, profile));
+    writeFileSync(req.out!, toJson(costs.costEntries()));
     return { ok: true, ready: true, lines: [] };
   }
   const save = JSON.parse(readFileSync(req.save, 'utf8')) as Save;
@@ -153,6 +174,16 @@ async function main(argv: string[]): Promise<Response> {
 
   const backend = createHighsBackend({ locateFile: (f: string) => join(here, f) });
   const prep = prepare(model, network, params, backend, new Set(req.fixedPorts ?? []));
+  const cache = openCache(join(here, 'cache'), buildHash());
+  const dataHash = model.meta.dataHash;
+  prep.costs.seedCosts(cache.costs(dataHash));
+  try {
+    prep.costs.seedCosts(fromJson(readFileSync(join(dirname(req.model), SUPPLY_COSTS), 'utf8')));
+  } catch {
+    // No bundled costs for this version: they are worked out and saved.
+  }
+  prep.solver = cache.remember(prep.solver, toJson(prep.model));
+  saveCache = () => cache.saveCosts(dataHash, prep.costs.costEntries());
   const machineName = new Map(model.machines.map((m) => [m.id, m.name]));
   const profiles = profilesFor(params, name);
 
@@ -753,13 +784,26 @@ function options(model: Model, names: Names): Pick<Response, 'tiers' | 'alternat
   };
 }
 
+/** A hash of this driver's code: saved results from another build are not used. */
+function buildHash(): string {
+  try {
+    return createHash('sha256')
+      .update(readFileSync(fileURLToPath(import.meta.url)))
+      .digest('hex');
+  } catch {
+    return 'unknown';
+  }
+}
+
 const [requestPath, responsePath] = process.argv.slice(2);
 main([requestPath ?? ''])
   .then((res) => {
+    saveCache?.();
     if (responsePath) writeFileSync(responsePath, JSON.stringify(res));
     else process.stdout.write(JSON.stringify(res));
   })
   .catch((e: unknown) => {
+    saveCache?.();
     const res: Response = {
       ok: false,
       ready: false,
