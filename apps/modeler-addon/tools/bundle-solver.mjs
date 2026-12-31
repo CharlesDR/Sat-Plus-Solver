@@ -1,5 +1,6 @@
 // Bundles src/driver.ts with Sat-Plus-Solver's packages into <out>/driver.mjs, with highs.wasm and
-// each version's model.json and batch.json (the batch pop-up's table) beside it. Run `pnpm build:data`
+// each version's model.json, batch.json (the batch pop-up's table) and supply-costs.json (each plan
+// profile's miner fluid costs, made by this build's driver every time) beside it. Run `pnpm build:data`
 // first. Usage (from apps/modeler-addon): pnpm bundle <version>..., e.g. pnpm bundle 2026.4.842 2026.4.651.
 // The result is app\\optimal-solve in a Modeler folder: dist/app/optimal-solve here.
 import { execFile } from 'node:child_process';
@@ -54,40 +55,48 @@ for (const v of versions) {
 }
 rmSync(join(out, 'models'), { recursive: true, force: true });
 const runs = [];
+/** Runs the bundled driver on one request; resolves once it has answered. */
+const drive = (dir, name, request) =>
+  new Promise((ok, fail) => {
+    const path = join(dir, `${name}-request.json`);
+    const answer = join(dir, `${name}-response.json`);
+    writeFileSync(path, JSON.stringify(request));
+    execFile(
+      process.execPath,
+      [join(out, 'driver.mjs'), path, answer],
+      { maxBuffer: 1 << 26 },
+      (e) => {
+        rmSync(path);
+        rmSync(answer, { force: true });
+        if (e) fail(e);
+        else ok();
+      },
+    );
+  });
 for (const v of versions) {
   const dir = join(out, 'models', v);
   mkdirSync(dir, { recursive: true });
   copyFileSync(join(repo, 'data', 'generated', v, 'model.json'), join(dir, 'model.json'));
+  const model = join(dir, 'model.json');
+  runs.push(
+    drive(dir, 'costs', {
+      mode: 'costs',
+      version: v,
+      model,
+      out: join(dir, 'supply-costs.json'),
+    }).then(() => console.log(`supply costs for ${v}`)),
+  );
   if (cached.has(v)) {
     writeFileSync(join(dir, 'batch.json'), JSON.stringify(cached.get(v)));
     continue;
   }
-  const request = join(dir, 'picks-request.json');
-  writeFileSync(
-    request,
-    JSON.stringify({
-      mode: 'picks',
-      version: v,
-      model: join(dir, 'model.json'),
-      picks: join(dir, 'batch.json'),
-    }),
-  );
   runs.push(
-    new Promise((ok, fail) =>
-      execFile(
-        process.execPath,
-        [join(out, 'driver.mjs'), request, join(dir, 'picks-response.json')],
-        { maxBuffer: 1 << 26 },
-        (e) => {
-          rmSync(request);
-          rmSync(join(dir, 'picks-response.json'), { force: true });
-          if (e) return fail(e);
-          const picks = JSON.parse(readFileSync(join(dir, 'batch.json'), 'utf8'));
-          writeFileSync(join(dir, 'batch.json'), JSON.stringify({ key: keyOf(v), ...picks }));
-          console.log(`batch picks for ${v}: ${picks.tiers.length} tiers`);
-          ok();
-        },
-      ),
+    drive(dir, 'picks', { mode: 'picks', version: v, model, picks: join(dir, 'batch.json') }).then(
+      () => {
+        const picks = JSON.parse(readFileSync(join(dir, 'batch.json'), 'utf8'));
+        writeFileSync(join(dir, 'batch.json'), JSON.stringify({ key: keyOf(v), ...picks }));
+        console.log(`batch picks for ${v}: ${picks.tiers.length} tiers`);
+      },
     ),
   );
 }
