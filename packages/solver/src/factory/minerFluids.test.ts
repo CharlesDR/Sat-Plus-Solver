@@ -139,21 +139,20 @@ describe('miner fluids (A69)', () => {
     expect(given.costEntries()).toEqual([]);
   });
 
-  test('a fluid the given costs leave out is not supplied', async () => {
+  test('a fluid the given costs leave out is costed as usual', async () => {
     const costs = await createSolver(model, backend).supplyCosts({
       targets: [],
       objectives: ['resources'],
       minerFluidSupply: 'outside',
     });
-    const without = costs.filter((c) => c.item !== 'slime');
+    const plain = await solve(model, { ...ore, minerFluidSupply: 'outside' }, backend);
+    const partial = costs.filter((c) => c.item !== 'slime');
     const r = await solve(
       model,
-      { ...ore, minerFluidSupply: 'outside', supplyCosts: without },
+      { ...ore, minerFluidSupply: 'outside', supplyCosts: partial },
       backend,
     );
-    expect(r.status).toBe('ok');
-    expect(r.minerSupply ?? []).toEqual([]);
-    expect(ids(r.recipes as never)).toEqual(['mine:ore:normal:raw:dry']);
+    expect(r).toEqual(plain);
   });
 
   test('an unknown setting is rejected', async () => {

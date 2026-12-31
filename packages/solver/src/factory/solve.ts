@@ -52,10 +52,9 @@ export interface Solver {
   /**
    * The cost per m³ of every fluid the request's miner routes may take from
    * outside (A69), from standalone plans under its stack, recipes and
-   * weights, on this solver's recipes. Its targets don't matter, so a caller
-   * can work these out once per set of settings and pass them as
-   * `supplyCosts`. Fluids no plan can make are left out. Cached with the
-   * embodied costs.
+   * weights. Its targets don't matter, so a caller can work these out once
+   * per set of settings and pass them as `supplyCosts`. Fluids no plan can
+   * make are left out. Cached with the embodied costs.
    */
   supplyCosts(request: SolveRequest, options?: LpOptions): Promise<ImportCost[]>;
   /** The embodied-cost cache (A90), oldest first, as plain data the app keeps across reloads. */
@@ -164,10 +163,8 @@ async function solveFactory(
       prune(enabled, reachableFor(enabled, sourcesOf(all), wanted).have, wanted),
     ).filter((f) => plain.includes(f));
     for (const fluid of used) {
-      const c = request.supplyCosts
-        ? request.supplyCosts.find((g) => g.item === fluid)
-        : await supplyCost(ctx, request, stack, fluid, options);
-      if (!c) continue;
+      const given = request.supplyCosts?.find((c) => c.item === fluid);
+      const c = given ?? (await supplyCost(ctx, request, stack, fluid, options));
       if ('cost' in c) supply.set(minerSupplyItem(fluid), { fluid, cost: c.cost });
     }
     enabled = enabled.filter((r) => !r.route?.fluid || supply.has(minerSupplyItem(r.route.fluid)));
