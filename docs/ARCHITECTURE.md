@@ -137,7 +137,7 @@ A miner's node share is its output ÷ the same route's at the best drill (¼ at 
 
 A factory chooses which optional fluid modules its Modular Miners may use: any (the solver's default), Water only, or none. With none, an ore with no plain route keeps Water if its data allows it, and otherwise its own fluids (Kerr Crystal and Uranium allow no Water). Water only likewise keeps an ore's own fluids only where it has neither a plain nor a Water route.
 
-The miners' fluid is made in the factory (local, the default) or supplied from outside. Supplied from outside, each m³ costs what making 60 m³/min of that fluid on its own costs, like a costed import; a fluid with no such plan is not offered and its routes are dropped. The plan shows the supply as an import of the fluid. World defaults carry both settings, with overrides per factory, and a new world supplies from outside. "Miner support" in the world view makes the factory that supplies it (§P12.3).
+The miners' fluid is made in the factory (local, the default) or supplied from outside. Supplied from outside, each m³ costs what making 60 m³/min of that fluid on its own costs, like a costed import; a fluid with no such plan is not offered and its routes are dropped. A fluid only a breeding loop makes, such as Slug Slime, is offered only when a wanted item can't be made without it (Kerr Crystal before the Converter), as loops join a plan made in the factory (§P4.1). The plan shows the supply as an import of the fluid. World defaults carry both settings, with overrides per factory, and a new world supplies from outside. "Miner support" in the world view makes the factory that supplies it (§P12.3).
 
 ## P4 Factory plans
 
@@ -643,7 +643,7 @@ HiGHS compiled to WASM (`highs` npm) is the solver: an open-source LP/MILP solve
 
 **Performance.** One factory model is about 1.3k columns × 450 rows before pruning, and a few hundred after reverse-reachability pruning, which also lets self-sustaining breeding loops run from a starter. A lexicographic stage takes 10–100 ms. A world of 30 factories cold-solves in about 3 s, and a single edit re-solves only the dirty factories. The solver runs in a Web Worker, with a pool of up to 4 more (cores − 1) for factories that don't wait on each other (§T5.2).
 
-The backend passes HiGHS the model as column and row arrays (`toLpArrays`), in a fixed order that a test pins, because tied plans depend on it. `createSolver(model, backend)` keeps the per-model indexes and the embodied import costs between solves. Miner fluid supply costs (§P3) depend only on the settings, not on the targets, so `Solver.supplyCosts(request)` gives them for a set of settings and a request may pass them as `supplyCosts`; a fluid not passed is costed as usual.
+The backend passes HiGHS the model as column and row arrays (`toLpArrays`), in a fixed order that a test pins, because tied plans depend on it. `createSolver(model, backend)` keeps the per-model indexes and the embodied import costs between solves. Miner fluid supply costs (§P3) depend only on the settings, not on the targets, so `Solver.supplyCosts(request)` gives them for a set of settings and a request may pass them as `supplyCosts`; a fluid not passed, such as one only a breeding loop makes, is costed as usual.
 
 The `LpBackend` interface (`solve(model, options) → {status, x, duals, objective}`) is injected, so tests run in Node against the same code.
 

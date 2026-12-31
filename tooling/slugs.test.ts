@@ -48,6 +48,24 @@ describe('slug production on the SF+ model (S2, A74)', () => {
     expect(r.minerSupply?.map((m) => m.item) ?? []).not.toContain('slug-slime');
   });
 
+  test.each(['7-9', '8-9'])(
+    'Kerr Crystal mines with slime supplied from outside at %s, before the Converter',
+    async (maxTier) => {
+      const r = await solve(
+        model,
+        {
+          targets: [{ item: 'kerr-crystal', rate: 10 }],
+          recipes: { maxTier },
+          minerFluidSupply: 'outside',
+        },
+        backend,
+      );
+      expect(r.status).toBe('ok');
+      expect(r.recipes.some((x) => x.id.startsWith('mine:kerr-crystal:'))).toBe(true);
+      expect(r.minerSupply?.some((m) => /slug-slime/.test(m.item))).toBe(true);
+    },
+  );
+
   test('the plan notes its starter, with no count', async () => {
     const r = await solve(
       model,
