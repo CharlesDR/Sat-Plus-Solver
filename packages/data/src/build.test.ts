@@ -97,7 +97,7 @@ describe('real dataset', () => {
     expect(recipe('rotor').tier).toBe('1-3');
     expect(recipe('thermal-propulsion-rocket').tier).toBe('8-2');
     expect(recipe('enriched-uranium').tier).toBe('8-1');
-    expect(recipe('ai-limiter').tier).toBe('2-6');
+    expect(recipe('distilled-silica').tier).toBe('7-5'); // dataset tier kept (Charles, A83)
   });
 
   test('generated miner routes match every dataset Modular Miner row at zero boosters', () => {
@@ -364,8 +364,9 @@ describe('invalid inputs fail the build with a clear message', () => {
     const base = () =>
       JSON.parse(inputs.buildingUnlocks) as {
         tiers: Record<string, { tier: string; reason: string }>;
-        research: Record<string, string[]>;
+        research: Record<string, { costs: string[]; after?: string[] }>;
         machines: Record<string, (string | string[])[]>;
+        recipes: Record<string, string | string[]>;
       };
     let b = base();
     b.tiers['Assembler'] = { tier: '1-6', reason: 'test' };
@@ -382,18 +383,32 @@ describe('invalid inputs fail the build with a clear message', () => {
       /"Unobtainium Press"/,
     );
     b = base();
-    b.research['Basic Farming'] = ['Unobtainium Ingot'];
+    b.research['Basic Farming'] = { costs: ['Unobtainium Ingot'] };
     expectError(
       { buildingUnlocks: JSON.stringify(b) },
       'buildings.unknownPart',
       /"Unobtainium Ingot"/,
     );
     b = base();
-    b.research['Spare Research'] = ['Screws'];
+    b.research['Spare Research'] = { costs: ['Screws'] };
     expectError(
       { buildingUnlocks: JSON.stringify(b) },
       'buildings.unusedResearch',
       /"Spare Research"/,
+    );
+    b = base();
+    b.recipes['Unobtainium Plate'] = 'Basic Farming';
+    expectError(
+      { buildingUnlocks: JSON.stringify(b) },
+      'buildings.unknownRecipe',
+      /"Unobtainium Plate"/,
+    );
+    b = base();
+    b.research['Basic Farming'] = { costs: ['Screws'], after: ['Lost Research'] };
+    expectError(
+      { buildingUnlocks: JSON.stringify(b) },
+      'buildings.unknownResearch',
+      /"Lost Research"/,
     );
   });
 

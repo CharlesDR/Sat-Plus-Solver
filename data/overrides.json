@@ -133,6 +133,10 @@
       "tier": "9-4",
       "reason": "SF+ wiki: unlocked by milestone T9-M4 \"Stellar Genesis\"; dataset says T9-M1 (Charles 2026-10-13)."
     },
+    "Copper Sheet": {
+      "tier": "0-6",
+      "reason": "Mod files: unlocked by milestone 0-6 \"Hub Upgrade 6\"; dataset says 2-1 (Charles 2026-12-31)."
+    },
     "Crushed Copper": {
       "tier": "2-1",
       "reason": "SF+ wiki: unlocked by milestone T2-M1 \"Advanced Sorting\"; dataset says T0-M0 (Charles 2026-10-13)."
@@ -221,6 +225,54 @@
       "tier": "9-4",
       "reason": "SF+ wiki: unlocked by milestone T9-M4 \"Stellar Genesis\"; dataset says T9-M3 (Charles 2026-10-13)."
     },
+    "Packaged Air": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Packaged Energized Slug Slime": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Packaged Ethylene Gas": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Packaged Flue Gas": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Packaged Hydrogen": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Packaged Natural Gas": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Packaged Slug Slime": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Packaged Sour Gas": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Packaged Spent Slug Slime": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Packaged Steam": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Packaged Toxic Air": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Packaged Universal Paint": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
     "Plutonium Fuel Rod": {
       "tier": "8-3",
       "reason": "SF+ wiki: unlocked by milestone T8-M3 \"Particle Enrichment\"; dataset says T8-M2 (Charles 2026-10-13)."
@@ -297,10 +349,6 @@
       "tier": "6-1",
       "reason": "SF+ wiki: unlocked by milestone T6-M1 \"Industrial Washing\"; dataset says T5-M2 (Charles 2026-10-13)."
     },
-    "TITAN Frame": {
-      "tier": "8-0",
-      "reason": "SF+ wiki: unlocked by milestone T8-M0 \"Titanium Refinement\"; dataset says T8-M3 (Charles 2026-10-13)."
-    },
     "Thermal Propulsion Rocket": {
       "tier": "8-2",
       "reason": "SF+ wiki: unlocked by milestone T8-M2 \"Leading-edge Production\"; dataset says T8-M3 (Charles 2026-10-13)."
@@ -325,6 +373,10 @@
       "tier": "2-0",
       "reason": "SF+ wiki: unlocked by milestone T2-M0 \"Basic Bronze Production\"; dataset says T1-M5 (Charles 2026-10-13)."
     },
+    "TITAN Frame": {
+      "tier": "8-0",
+      "reason": "SF+ wiki: unlocked by milestone T8-M0 \"Titanium Refinement\"; dataset says T8-M3 (Charles 2026-10-13)."
+    },
     "Turbo Motor": {
       "tier": "8-2",
       "reason": "SF+ wiki: unlocked by milestone T8-M2 \"Leading-edge Production\"; dataset says T8-M3 (Charles 2026-10-13)."
@@ -336,6 +388,50 @@
     "Universal Paint (Iron Slug)": {
       "tier": "9-2",
       "reason": "SF+ wiki: unlocked by milestone T9-M2 \"Peak Efficiency Production\"; dataset says T9-M3 (Charles 2026-10-13)."
+    },
+    "Unpacked Air": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Unpacked Energized Slug Slime": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Unpacked Ethylene Gas": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Unpacked Flue Gas": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Unpacked Hydrogen": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Unpacked Natural Gas": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Unpacked Slug Slime": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Unpacked Sour Gas": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Unpacked Spent Slug Slime": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Unpacked Toxic Air": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
+    },
+    "Unpacked Universal Paint": {
+      "tier": "5-3",
+      "reason": "Mod files: unlocked by milestone 5-3 \"Alternative Fluid & Pioneer Transport\"; dataset says 5-4 (Charles 2026-12-31)."
     },
     "Zinc Ingot": {
       "tier": "2-1",

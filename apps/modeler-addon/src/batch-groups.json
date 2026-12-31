@@ -1,5 +1,5 @@
 {
-  "_about": "The batch pop-up's groups (Charles's list, 2026-12-29, Batch groups by tier v3): each part's tier is the first it can be made in, from its machine's unlock and the inputs it can't avoid. Part ids as in the recipe data.",
+  "_about": "The batch pop-up's groups (Charles's list, 2026-12-29, Batch groups by tier v3; parts added and moved 2026-12-31): each part's tier is the first a recipe that makes it as its main output can be made in, from that recipe's research or milestone, its machine's unlock and the inputs it can't avoid, with raws counted once they can be mined. Each part is listed once; the solver picks its recipe. \"leftOut\" lists the parts a recipe makes that are left out on purpose, with why. Part ids as in the recipe data.",
   "tiers": [
     {
       "tier": 0,
@@ -26,7 +26,8 @@
             "copper-ingot",
             "copper-rod",
             "crushed-callanite",
-            "wire"
+            "wire",
+            "copper-sheet"
           ]
         },
         {
@@ -48,6 +49,18 @@
         {
           "name": "Alien items",
           "parts": ["alien-dna-capsule", "alien-protein"]
+        },
+        {
+          "name": "Caterium",
+          "parts": ["caterium-plate"]
+        },
+        {
+          "name": "Quartz and salt",
+          "parts": ["silica"]
+        },
+        {
+          "name": "Electronics",
+          "parts": ["caterium-ingot"]
         }
       ]
     },
@@ -56,15 +69,47 @@
       "groups": [
         {
           "name": "Glass",
-          "parts": ["glass"]
+          "parts": ["glass", "sand"]
         },
         {
           "name": "Iron and tin parts",
-          "parts": ["reinforced-iron-plate", "tin-plate"]
+          "parts": ["reinforced-iron-plate", "tin-plate", "crushed-iron"]
         },
         {
           "name": "Caterium ore",
           "parts": ["crushed-caterium"]
+        },
+        {
+          "name": "Copper and tin parts",
+          "parts": ["rotor", "smooth-belt-drive", "tinned-sheet"]
+        },
+        {
+          "name": "Dirt crops",
+          "parts": ["wheat-seed"]
+        },
+        {
+          "name": "Loam crops",
+          "parts": ["apple-seed"]
+        },
+        {
+          "name": "Peat crops",
+          "parts": ["yosse-seed"]
+        },
+        {
+          "name": "Slug meals",
+          "parts": ["basic-grain-meal"]
+        },
+        {
+          "name": "Electronics",
+          "parts": ["quickwire"]
+        },
+        {
+          "name": "Armory",
+          "parts": ["stun-rebar"]
+        },
+        {
+          "name": "Alien items",
+          "parts": ["reanimated-sam"]
         }
       ]
     },
@@ -73,7 +118,14 @@
       "groups": [
         {
           "name": "Bronze and frames",
-          "parts": ["bronze-beam", "bronze-ingot", "bronze-pipes", "bronze-plates", "modular-frame"]
+          "parts": [
+            "bronze-beam",
+            "bronze-ingot",
+            "bronze-pipes",
+            "bronze-plates",
+            "modular-frame",
+            "bronze-frame"
+          ]
         },
         {
           "name": "Zinc",
@@ -81,7 +133,7 @@
         },
         {
           "name": "Copper and tin parts",
-          "parts": ["copper-sheet", "rotor", "smooth-belt-drive", "tinned-sheet"]
+          "parts": ["crushed-copper", "tinned-wire", "solar-cell"]
         },
         {
           "name": "Space Elevator parts",
@@ -89,19 +141,19 @@
         },
         {
           "name": "Dirt crops",
-          "parts": ["carrot", "corn", "potato", "wheat", "wheat-seed"]
+          "parts": ["carrot", "corn", "potato", "wheat"]
         },
         {
           "name": "Loam crops",
-          "parts": ["apple", "apple-seed", "cotton", "mycelia"]
+          "parts": ["apple", "cotton", "mycelia"]
         },
         {
           "name": "Peat crops",
-          "parts": ["banana", "pumpkin", "yosse-berry", "yosse-seed"]
+          "parts": ["banana", "pumpkin", "yosse-berry"]
         },
         {
           "name": "Compost and biofuel",
-          "parts": ["nutrient-mixture", "solid-biofuel"]
+          "parts": ["nutrient-mixture", "solid-biofuel", "compact-biomass"]
         },
         {
           "name": "Player food",
@@ -109,7 +161,31 @@
         },
         {
           "name": "Slug meals",
-          "parts": ["basic-grain-meal", "protein-meal", "sweet-meal", "vegetable-meal"]
+          "parts": ["protein-meal", "sweet-meal", "vegetable-meal"]
+        },
+        {
+          "name": "Other ores",
+          "parts": ["magnesium-granules", "cold-slag"]
+        },
+        {
+          "name": "Caterium",
+          "parts": ["caterium-heatsink"]
+        },
+        {
+          "name": "Quartz and salt",
+          "parts": ["quartz-crystal", "salt"]
+        },
+        {
+          "name": "Electronics",
+          "parts": ["ai-limiter"]
+        },
+        {
+          "name": "Components",
+          "parts": ["fabric"]
+        },
+        {
+          "name": "Equipment",
+          "parts": ["portable-miner"]
         }
       ]
     },
@@ -137,16 +213,8 @@
           "parts": ["molten-copper", "molten-iron", "molten-tin"]
         },
         {
-          "name": "Caterium",
-          "parts": ["caterium-heatsink", "caterium-plate"]
-        },
-        {
           "name": "Motor parts",
           "parts": ["brass-belt-drive", "fan-blades", "stator"]
-        },
-        {
-          "name": "Armory",
-          "parts": ["black-powder"]
         },
         {
           "name": "Slugs",
@@ -164,6 +232,22 @@
         {
           "name": "Power Shards",
           "parts": ["power-shard-fragment"]
+        },
+        {
+          "name": "Other ores",
+          "parts": ["crushed-tin"]
+        },
+        {
+          "name": "Biofuel and slug slime",
+          "parts": ["energized-slug-slime", "slug-slime", "spent-slug-slime"]
+        },
+        {
+          "name": "Ficsite, dark matter and crystals",
+          "parts": ["diamonds"]
+        },
+        {
+          "name": "Armory",
+          "parts": ["shatter-rebar"]
         }
       ]
     },
@@ -171,16 +255,28 @@
       "tier": 4,
       "groups": [
         {
-          "name": "Quartz and salt",
-          "parts": ["quartz-crystal", "salt", "silica"]
-        },
-        {
           "name": "Space Elevator parts",
           "parts": ["automated-wiring", "versatile-framework"]
         },
         {
           "name": "Frames and motors",
           "parts": ["encased-industrial-beam", "heavy-modular-frame", "motor"]
+        },
+        {
+          "name": "Armory",
+          "parts": ["black-powder", "nobelisk", "pulse-nobelisk", "gas-filter"]
+        },
+        {
+          "name": "Sulfur and chemicals",
+          "parts": ["sour-gas", "sulfur-powder"]
+        },
+        {
+          "name": "Electronics",
+          "parts": ["crystal-oscillator"]
+        },
+        {
+          "name": "Alien items",
+          "parts": ["sam-fluctuator"]
         }
       ]
     },
@@ -206,14 +302,7 @@
         },
         {
           "name": "Electronics",
-          "parts": [
-            "ai-limiter",
-            "battery",
-            "caterium-ingot",
-            "circuit-board",
-            "computer",
-            "quickwire"
-          ]
+          "parts": ["battery", "circuit-board", "computer"]
         },
         {
           "name": "Lead and solder",
@@ -228,22 +317,15 @@
         },
         {
           "name": "Sulfur and chemicals",
-          "parts": ["hydrogen", "sour-gas", "sulfur-powder", "sulfuric-acid", "toxic-air"]
+          "parts": ["hydrogen", "sulfuric-acid", "toxic-air"]
         },
         {
           "name": "Biofuel and slug slime",
-          "parts": ["energized-slug-slime", "liquid-biofuel", "slug-slime", "spent-slug-slime"]
+          "parts": ["liquid-biofuel"]
         },
         {
           "name": "Armory",
-          "parts": [
-            "cluster-nobelisk",
-            "gas-nobelisk",
-            "nobelisk",
-            "rifle-ammo",
-            "smokeless-powder",
-            "stun-rebar"
-          ]
+          "parts": ["cluster-nobelisk", "gas-nobelisk", "rifle-ammo", "smokeless-powder"]
         },
         {
           "name": "Space Elevator parts",
@@ -285,8 +367,26 @@
             "packaged-sulfuric-acid",
             "packaged-toxic-air",
             "packaged-turbofuel",
-            "packaged-water"
+            "packaged-water",
+            "packaged-universal-paint"
           ]
+        },
+        {
+          "name": "Kerr crystals and photonics",
+          "parts": [
+            "data-cable",
+            "photon-pair-converter",
+            "photonic-processor",
+            "poled-kerr-crystal"
+          ]
+        },
+        {
+          "name": "Components and paint",
+          "parts": ["polarization-frame", "universal-paint"]
+        },
+        {
+          "name": "Other ores",
+          "parts": ["crushed-gangue"]
         }
       ]
     },
@@ -332,11 +432,23 @@
         },
         {
           "name": "Components",
-          "parts": ["ep-control-rod", "fabric", "high-speed-connector"]
+          "parts": ["ep-control-rod", "high-speed-connector"]
         },
         {
           "name": "Packaged fluids",
           "parts": ["packaged-caustic-soda", "packaged-muriatic-acid", "packaged-wastewater"]
+        },
+        {
+          "name": "Other ores",
+          "parts": ["crushed-magnesium"]
+        },
+        {
+          "name": "Aluminum",
+          "parts": ["crushed-bauxite"]
+        },
+        {
+          "name": "Electronics",
+          "parts": ["supercomputer"]
         }
       ]
     },
@@ -352,7 +464,6 @@
             "aluminum-casing",
             "aluminum-coil",
             "aluminum-ingot",
-            "crushed-bauxite",
             "kyalite-residue"
           ]
         },
@@ -366,11 +477,7 @@
         },
         {
           "name": "Electronics",
-          "parts": ["crystal-oscillator", "radio-control-unit", "supercomputer"]
-        },
-        {
-          "name": "Armory",
-          "parts": ["pulse-nobelisk"]
+          "parts": ["radio-control-unit"]
         },
         {
           "name": "Space Elevator parts",
@@ -390,6 +497,10 @@
             "packaged-nitrogen-gas",
             "packaged-rocket-fuel"
           ]
+        },
+        {
+          "name": "Nuclear",
+          "parts": ["nitric-acid"]
         }
       ]
     },
@@ -405,7 +516,6 @@
           "parts": [
             "encased-plutonium-cell",
             "encased-uranium-cell",
-            "nitric-acid",
             "non-fissile-uranium",
             "plutonium-fuel-rod",
             "uranium-fuel-rod"
@@ -413,7 +523,7 @@
         },
         {
           "name": "Armory",
-          "parts": ["gas-filter", "iodine-infused-filter", "nuke-nobelisk"]
+          "parts": ["iodine-infused-filter", "nuke-nobelisk"]
         },
         {
           "name": "Space Elevator parts",
@@ -436,7 +546,6 @@
           "name": "Ficsite, dark matter and crystals",
           "parts": [
             "dark-matter-crystal",
-            "diamonds",
             "energetic-dark-matter",
             "ficsite-ingot",
             "ficsite-trigon",
@@ -445,13 +554,7 @@
         },
         {
           "name": "Kerr crystals and photonics",
-          "parts": [
-            "data-cable",
-            "kerr-crystal",
-            "photon-pair-converter",
-            "photonic-processor",
-            "poled-kerr-crystal"
-          ]
+          "parts": ["kerr-crystal"]
         },
         {
           "name": "FaxIT disks",
@@ -476,16 +579,7 @@
         },
         {
           "name": "Components and paint",
-          "parts": [
-            "alien-power-matrix",
-            "polarization-frame",
-            "pressure-conversion-cube",
-            "universal-paint"
-          ]
-        },
-        {
-          "name": "Packaged fluids",
-          "parts": ["packaged-universal-paint"]
+          "parts": ["alien-power-matrix", "pressure-conversion-cube", "singularity-cell"]
         }
       ]
     }
@@ -493,20 +587,26 @@
   "intermediates": [
     "alumina-solution",
     "apple-seed",
+    "cold-slag",
     "crushed-aurovite",
     "crushed-bauxite",
     "crushed-callanite",
     "crushed-caterium",
     "crushed-cobalt",
+    "crushed-copper",
+    "crushed-iron",
     "crushed-larrussite",
     "crushed-lead",
+    "crushed-magnesium",
     "crushed-montanion",
     "crushed-nickel",
     "crushed-siterite",
+    "crushed-tin",
     "crushed-zinc",
     "encased-plutonium-cell",
     "encased-uranium-cell",
     "kyalite-residue",
+    "magnesium-granules",
     "magnitar-billet",
     "molten-brass",
     "molten-caterium",
@@ -521,8 +621,68 @@
     "molten-tin",
     "molten-zinc",
     "pure-rutile",
+    "sand",
     "ticl-gas",
     "wheat-seed",
     "yosse-seed"
+  ],
+  "leftOut": [
+    {
+      "why": "Slug eggs: only a step towards slugs (Charles, 2026-12-29).",
+      "parts": [
+        "blue-egg",
+        "lime-egg",
+        "orange-egg",
+        "pink-egg",
+        "purple-egg",
+        "red-egg",
+        "turquise-egg",
+        "white-egg",
+        "yellow-egg"
+      ]
+    },
+    {
+      "why": "Space Elevator phases are targets, not parts.",
+      "parts": [
+        "virtual:space-elevator-phase-1",
+        "virtual:space-elevator-phase-2",
+        "virtual:space-elevator-phase-3",
+        "virtual:space-elevator-phase-4",
+        "virtual:space-elevator-phase-5"
+      ]
+    },
+    {
+      "why": "Water and gases come out of unpacking; a machine is never added to make them.",
+      "parts": ["air", "algal-mass", "flue-gas", "steam", "wastewater", "water"]
+    },
+    {
+      "why": "Ores the T9 Converter makes from other ores: a miner makes them (Charles, 2026-12-31).",
+      "parts": [
+        "aurovite-ore",
+        "callanite-ore",
+        "coal",
+        "kyalite",
+        "larrussite-ore",
+        "montanion-ore",
+        "sam",
+        "sulfur",
+        "uranium"
+      ]
+    },
+    {
+      "why": "Nothing unlocks it (Charles, 2026-12-31).",
+      "parts": ["mercer-sphere"]
+    },
+    {
+      "why": "Made by a recipe only in 2026.3.489, which the add-on does not ship.",
+      "parts": [
+        "apple-pie",
+        "banana-bread",
+        "banana-pie",
+        "corn-muffin",
+        "pumpkin-pie",
+        "yosse-muffin"
+      ]
+    }
   ]
 }

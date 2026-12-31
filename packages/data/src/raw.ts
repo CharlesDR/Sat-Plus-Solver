@@ -170,13 +170,25 @@ export const BuildingUnlocksConfig = z.object({
     z.string(),
     z.object({ tier: z.string().regex(/^\d+-\d+$/), reason: z.string().min(1) }),
   ),
-  /** MAM research: name → the parts it costs. */
-  research: z.record(z.string(), z.array(z.string().min(1)).min(1)),
+  /** When the MAM can be built: no research is done before it. */
+  mam: z.string().regex(/^\d+-\d+$/),
+  /** MAM research: name → the parts it costs and the research before it in its tree. */
+  research: z.record(
+    z.string(),
+    z.object({
+      costs: z.array(z.string().min(1)),
+      after: z.array(z.string().min(1)).min(1).optional(),
+    }),
+  ),
   /** Buildings research unlocks: each entry is needed; a list entry needs any one of its research. */
   machines: z.record(
     z.string(),
     z.array(z.union([z.string().min(1), z.array(z.string().min(1)).min(2)])).min(1),
   ),
+  /** Recipes research unlocks: the research, or a list of research where any one will do. */
+  recipes: z.record(z.string(), z.union([z.string().min(1), z.array(z.string().min(1)).min(2)])),
+  /** Machines where a slug and its egg breed each other, so either can start the loop. */
+  breeding: z.array(z.string().min(1)),
   /** Crops paid into research are grown on the `plot` research's plain plot and picked by hand. */
   handPicked: z.object({ plot: z.string().min(1), machines: z.array(z.string().min(1)) }),
 });
