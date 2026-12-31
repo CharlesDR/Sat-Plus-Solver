@@ -56,6 +56,10 @@ pnpm typecheck
 `pnpm bundle` also works out the batch pop-up's recipe picks for every Tier
 (`models/<version>/batch.json`). That takes about 18 minutes for three versions. The result is
 cached by a hash of the recipe data, `src/batch.ts` and `src/batch-groups.json`.
+It also works out each plan profile's miner fluid costs at the default settings
+(`models/<version>/supply-costs.json`, about a minute), every time. At run time the driver keeps
+other supply costs and every plan solve in `optimal-solve\cache\`; a new build clears it, and
+deleting the folder is always safe.
 
 ## Install into a Modeler folder
 

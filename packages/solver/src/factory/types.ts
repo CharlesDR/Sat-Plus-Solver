@@ -157,6 +157,12 @@ export interface SolveRequest {
    * reports it in `imports` and `minerSupply`.
    */
   minerFluidSupply?: MinerFluidSupply;
+  /**
+   * With `minerFluidSupply: 'outside'`: the cost per m³ of supplied fluids, as
+   * `Solver.supplyCosts` gives them, used as they are instead of a standalone
+   * plan. A fluid not listed is costed as usual.
+   */
+  supplyCosts?: readonly ImportCost[];
 }
 
 export type SolveStatus = 'ok' | 'unreachable' | 'infeasible' | 'unbounded' | 'error';
