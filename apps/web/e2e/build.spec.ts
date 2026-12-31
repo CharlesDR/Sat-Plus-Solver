@@ -73,11 +73,13 @@ test('Machines tab: buildings to place, materials, and what an expansion adds (T
   ).toHaveText(/^[1-9]\d*$/);
   await expect(materials.locator('thead th').last()).toHaveText('To expand');
 
-  // Left open, it is folded again after a reload. Its card's Open button: once
-  // the world solves, the build-drift diagnostic offers an "Open Factory" too.
+  // Left open, it is folded again after a reload. Opened from the build-drift
+  // diagnostic: the diagnostic list pushes the canvas down to its 320 px floor,
+  // so the world opens at its corner (UX-9) with the card's Open button below
+  // the canvas edge, where a click can miss.
   await page.reload();
   await page
-    .getByTestId('world-canvas')
+    .getByRole('region', { name: 'World diagnostics' })
     .getByRole('button', { name: 'Open Factory', exact: true })
     .click();
   await expect(machines).toBeVisible();
