@@ -17,6 +17,9 @@ buttons under the output-port column of the open outpost:
 Shortcuts: Alt+S (solve), Alt+O (gear), Alt+B (batch), Alt+L (clean up). In the pop-ups, Enter presses the
 main button and Esc closes them. In the batch search, Enter ticks the best match and empties the box.
 
+If Modeler's window opens mostly off the screens connected now (its saved position came from a PC with
+another monitor layout), the add-on moves it to the middle of the main screen.
+
 After every change, the add-on reads Modeler's own numbers back. It undoes the change if anything
 that should have stayed the same has moved.
 

@@ -437,6 +437,7 @@ BagelSolve, the Satisfactory Modeler add-on, brings the planning rules of §P2 t
 - **Only the open outpost changes.** Nested outposts are never edited, though a plan may link to their existing outputs. Chains end at raw resources, left as open inputs: the add-on never adds miners or extractors. Counts are fractional.
 - **Every change is one undoable step**, made through Modeler's own import, which also writes a backup. Afterwards the add-on reads Modeler's own numbers back, and it undoes the change if anything that should have stayed the same has moved.
 - **Recipe data.** The add-on gives Modeler the corrected recipes of one SF+ version (§P2.5), 2026.4.842 by default, with 2026.4.651 and 2026.4.858 to pick in the pop-up. Modeler reads recipes when it starts, so a switch needs a restart. Parts keep the dataset's names, so existing saves still load.
+- **Window position.** When Modeler's window opens with less than half of it on the screens connected now, which happens when settings.json comes from a PC with another monitor layout, the add-on moves it to the middle of the main screen, shrunk to fit. A window at least half on screen stays put. Modeler then saves the new position as usual (A121).
 - **Settings.** Plans use the web app's defaults (§P5). Heaters are left out, because Modeler's heater recipes burn fuel into Energized Slug Slime where ours make Steam.
 
 ## P15 Optimal Solve
