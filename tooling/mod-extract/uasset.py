@@ -30,7 +30,7 @@ class Pkg:
         ne = (s['ExportBundleOff']-s['ExportMapOff'])//72
         for i in range(ne):
             so, ss, ni, nn, outer, cls, sup, tmpl, ph, of = struct.unpack_from('<QQIIQQQQQI', d, s['ExportMapOff']+72*i)
-            self.exports.append(dict(name=self.names[ni & 0x3fffffff], size=ss, pos=s['HeaderSize']+so))
+            self.exports.append(dict(name=self.names[ni & 0x3fffffff] + ('' if nn == 0 else f'_{nn-1}'), size=ss, pos=s['HeaderSize']+so))
     def import_name(self, i):
         v = self.imports[i]; t = v >> 62
         if t == 2:
