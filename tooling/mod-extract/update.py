@@ -273,10 +273,8 @@ def edit(path, pattern, repl, count=1):
     else: note(f'`{path}` did not have the text to update for {VERSION}: update it by hand.')
 
 
-@step('point-at-version')
-def _():
-    if VERSION in open(f'{REPO}/tooling/build-data.test.ts').read(): return
-    edit('tooling/build-data.test.ts', rf"('{re.escape(PREV)}')\]\);", rf"\1, '{VERSION}']);")
+def point_at_version():
+    edit('tooling/build-data.test.ts', rf"('{re.escape(PREV)}'),?(\s*)\]\);", rf"\1, '{VERSION}',\2]);")  # prettier lays it out
     edit('apps/web/e2e/versions.spec.ts', re.escape(PREV), VERSION, count=2)
     edit('docs/ARCHITECTURE.md', rf'({re.escape(PREV)})(; tests pin)', rf'\1, {VERSION}\2')
     rows = jload(f'{W}/out/added-{VERSION}.json')
@@ -289,7 +287,13 @@ def _():
     at = max(i for i, l in enumerate(lines) if l.startswith('| 20'))
     lines.insert(at + 1, row)
     open(readme, 'w').write('\n'.join(lines) + '\n')
-    run('prettier', ['pnpm', '-s', 'exec', 'prettier', '--write', 'mod-versions/README.md', 'docs/ARCHITECTURE.md', f'mod-versions/{VERSION}/corrections.json', 'data/building-unlocks.json', 'fixtures/parts'])
+
+
+@step('point-at-version')
+def _():
+    if VERSION not in open(f'{REPO}/tooling/build-data.test.ts').read(): point_at_version()
+    run('prettier', ['pnpm', '-s', 'exec', 'prettier', '--write', 'mod-versions/README.md', 'docs/ARCHITECTURE.md', f'mod-versions/{VERSION}/corrections.json', 'data/building-unlocks.json', 'fixtures/parts',
+                     'tooling/build-data.test.ts', 'apps/web/e2e/versions.spec.ts'])
 
 
 # --- 7. checks ---
@@ -298,7 +302,10 @@ def _():
     tests = ['tooling/build-data.test.ts', 'tooling/parts-list.test.ts', 'tooling/buildingTiers.test.ts', 'apps/modeler-addon/src/batch.test.ts']
     code, out = run('vitest', ['pnpm', '-s', 'exec', 'vitest', 'run', *tests], ok=(0, 1))
     res = {'data tests': 'pass' if code == 0 else 'FAIL'}
-    if code: note(f'Data tests failed ({", ".join(tests)}): see `log/vitest.log`. A batch-list failure usually means a new part needs a group in `batch-groups.json`, which Charles chooses.')
+    if code:
+        failed = sorted({l.split(' FAIL ', 1)[1].strip() for l in out.splitlines() if ' FAIL ' in l})
+        note('Data tests failed (`log/vitest.log`): ' + '; '.join(failed) + '. A batch-list failure means a new part needs a group in'
+             ' `batch-groups.json` or a `leftOut` reason, which Charles chooses.')
     if not A.quick:
         code, _ = run('all-parts', ['pnpm', '-s', 'test:all-parts', '--mod-version', VERSION], ok=(0, 1))
         res['every part solves'] = 'pass' if code == 0 else 'FAIL'
