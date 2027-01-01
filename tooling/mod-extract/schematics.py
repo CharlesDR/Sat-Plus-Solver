@@ -9,6 +9,7 @@ import sys, datetime
 sys.path.insert(0, sys.argv[0].rsplit('/', 1)[0])
 from common import *  # noqa: F403 (the shared lookups)
 import glob as G
+from mods import patch_properties
 number = lambda op: (lambda m: m and (int(m[1]), int(m[2])))(re.match(r'Schematic_SF\+_T(\d+)_(\d+)_C$', leaf(op)))
 RAW2 = sys.argv[8]
 def opof(f, root):
@@ -117,7 +118,7 @@ def deps(v):
     out = []
     for d in v or []:
         if not isinstance(d, dict): continue
-        props = d.get('properties', d)
+        props = dict(patch_properties(d)) if 'properties' in d else d  # a YAML patch's list or map, or an export
         sch = [x for x in props.get('mSchematics') or [] if isinstance(x, str)]
         e = {k: v for k, v in props.items() if k != 'mSchematics' and not isinstance(v, dict)}
         if sch: e['schematics'] = [{'id': leaf(x), 'name': nm(x)} for x in sch]

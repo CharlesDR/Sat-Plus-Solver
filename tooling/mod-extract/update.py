@@ -177,7 +177,7 @@ def _():
 @step('folder')
 def _():
     os.makedirs(FOLDER, exist_ok=True)
-    shutil.copy(NEW_GD, FOLDER + '/game_data.json')
+    shutil.copy(f'{OUT}/dataset-{VERSION}.json', FOLDER + '/game_data.json')
     if os.path.exists(f'{REPO}/mod-versions/{BASE}/corrections.json'):
         shutil.copy(f'{REPO}/mod-versions/{BASE}/corrections.json', FOLDER + '/corrections.json')
     changes = open(f'{OUT}/changes-{VERSION}.md').read().rstrip() + '\n\n' + open(f'{OUT}/added-{VERSION}.md').read()
@@ -325,16 +325,29 @@ def section(path, title):
 
 os.makedirs(SHARE, exist_ok=True)
 for f in (f'changes-{VERSION}.md', f'added-{VERSION}.md', f'fields-{VERSION}.md', f'schematics-{VERSION}.json',
-          f'extracted-recipes.json', f'not-in-dataset-{VERSION}.json', f'game_data-{VERSION}.json'):
+          'extracted-recipes.json', f'not-in-dataset-{VERSION}.json'):
     if os.path.exists(f'{OUT}/{f}'): shutil.copy(f'{OUT}/{f}', SHARE)
+shutil.copy(FOLDER + '/game_data.json', f'{SHARE}/game_data-{VERSION}.json')
 rows = jload(f'{OUT}/added-{VERSION}.json')
 parts = jload(os.path.join(W, 'parts-list.json'))
 checks = jload(os.path.join(W, 'checks.json'))
 fixed = jload(os.path.join(W, 'corrections-added.json'))
 addon = jload(os.path.join(W, 'addon.json')) if os.path.exists(os.path.join(W, 'addon.json')) else None
 changed = section(f'{OUT}/changes-{VERSION}.md', '## Changed recipes')
+# A recipe left out the same way on the version before was seen then: only the others are news.
+sig = lambda cls, parts, batch: (cls.rsplit('.', 1)[-1], parts, batch)
+seen = set()
+for d in dict.fromkeys([os.path.dirname(SHARE), '/mnt/project-files/mod-versions']):
+    f = f'{d}/{BASE}-extract/not-in-dataset-{BASE}.json'
+    if os.path.exists(f):
+        seen = {sig(r['_class'], ', '.join(f"{p['Part']} {p['Amount']}" for p in r['Parts']), r['BatchTime']) for r in jload(f)}
+        break
 asks = [r for r in rows if r['decision'] == 'ask']
-if asks: note(f'{len(asks)} new recipes wait for a decision (below). Add a rule to `mod-versions/recipe-decisions.json` for each call, so later updates follow it.')
+fresh = [r for r in asks if sig(r['class'], r['parts'], r['batch']) not in seen] if seen else asks
+if fresh:
+    note(f'{len(fresh)} new recipes wait for a decision' + (f' ({len(asks) - len(fresh)} more were left out on {BASE} already)' if seen else '')
+         + ': ' + '; '.join(f"{r['recipe']} ({r['machine']}): {r['why']}" for r in fresh)
+         + '. Add a rule to `mod-versions/recipe-decisions.json` for each call, so later updates follow it.')
 if parts['lost']: note(f'Parts the new version can no longer make: {", ".join(parts["lost"])}. Find out why before merging (parts-list.test.ts).')
 if parts['gained']: note(f'New parts: {", ".join(parts["gained"])}. Each needs a group in BagelSolve\'s `batch-groups.json` or a `leftOut` reason; Charles picks.')
 note('In game: rates that look surprising in the changed and added recipes below, and any new recipe tier.')

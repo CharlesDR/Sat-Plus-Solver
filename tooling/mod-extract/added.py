@@ -8,11 +8,12 @@ This adds each of those that:
 - names a machine and parts the dataset has, and a name no dataset recipe has,
 - doesn't repeat a dataset recipe's machine and parts (two assets for one recipe),
 - is unlocked by a milestone (its tier) or MAM research (tier 0-0; research.py places the research).
-Everything else is listed with why it was left out. Alternates wait for a person: their unlock label (A82)
+Everything else is listed with why it was left out; one that nothing unlocks is listed apart, as unused. Alternates wait for a person: their unlock label (A82)
 and Alternate Shop offer are not read yet.
 
 usage: added.py raw mods strtables.json <dataset> out <version> <repository>
-The dataset is final.py's game_data-<version>.json, changed in place. Writes out/added-<version>.md and .json.
+The dataset is final.py's game_data-<version>.json. Writes it with the new recipes as out/dataset-<version>.json,
+and out/added-<version>.md and .json.
 """
 import sys
 sys.path.insert(0, sys.argv[0].rsplit('/', 1)[0])
@@ -66,7 +67,8 @@ def decide(r):
     if key(r) in HAVE: return 'ask', None, f'same machine and parts as the dataset recipe "{HAVE[key(r)]}"'
     if r['Name'] in RECIPE_NAMES: return 'ask', None, f'a dataset recipe already has the name "{r["Name"]}"'
     tier, how = unlock(r['_class'])
-    return ('in', tier, how) if tier else ('ask', None, how)
+    if tier: return 'in', tier, how
+    return ('unused' if how.startswith('nothing') else 'ask'), None, how
 
 
 rows, added, seen = [], [], set()
@@ -83,12 +85,12 @@ for r in NEW:
                  'parts': ', '.join(f"{p['Part']} {p['Amount']}" for p in r['Parts']), 'batch': r['BatchTime']})
 gd = json.load(open(GD))
 gd['Recipes'] += added
-json.dump(gd, open(GD, 'w'), indent=1, ensure_ascii=False)
+json.dump(gd, open(f'{OUT}/dataset-{VERSION}.json', 'w'), indent=1, ensure_ascii=False)
 json.dump(rows, open(f'{OUT}/added-{VERSION}.json', 'w'), indent=1, ensure_ascii=False)
 
 L = ['## Recipes new in the mod files\n',
      f'`tooling/mod-extract/added.py` sorts the {len(rows)} mod recipes that match no dataset recipe. Rules and standing calls: its docstring and `mod-versions/recipe-decisions.json`.\n']
-for decision, title in (('in', 'Added'), ('ask', 'Left out until someone decides'), ('out', 'Left out')):
+for decision, title in (('in', 'Added'), ('ask', 'Left out until someone decides'), ('unused', 'Left out: nothing unlocks them'), ('out', 'Left out')):
     these = [x for x in rows if x['decision'] == decision]
     if not these: continue
     L += [f'\n### {title} ({len(these)})\n', '| Recipe | Machine | Per batch | Batch (s) | ' + ('Tier | ' if decision == 'in' else '') + 'Why |',
@@ -96,4 +98,4 @@ for decision, title in (('in', 'Added'), ('ask', 'Left out until someone decides
     for x in sorted(these, key=lambda x: (x['machine'], x['recipe'] or '')):
         L.append(f"| {x['recipe']} | {x['machine']} | {x['parts']} | {x['batch']} | " + (f"{x['tier']} | " if decision == 'in' else '') + f"{x['why']} |")
 open(f'{OUT}/added-{VERSION}.md', 'w').write('\n'.join(L) + '\n')
-print('new recipes', len(rows), {d: sum(x['decision'] == d for x in rows) for d in ('in', 'ask', 'out')})
+print('new recipes', len(rows), {d: sum(x['decision'] == d for x in rows) for d in ('in', 'ask', 'unused', 'out')})
