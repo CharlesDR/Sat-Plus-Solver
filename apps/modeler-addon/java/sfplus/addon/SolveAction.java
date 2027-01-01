@@ -91,7 +91,6 @@ final class SolveAction {
 
     /** One-click solve: writes the plan last applied, made again with the settings last used. */
     private static void quickRun(Context ctx, List<String> note) {
-        ctx.note = note;
         Map<String, Object> req = ctx.request("write", ctx.params.plan);
         req.put("quick", true);
         background("Optimal Solve: the " + ctx.params.plan + " plan, with your last settings...", () -> Driver.run(req, ctx.dir), answer -> {
@@ -221,15 +220,7 @@ final class SolveAction {
                 default -> "its count is negative or over its Max";
             });
         }
-        if (problems.isEmpty()) {
-            List<String> lines = new ArrayList<>(ctx.note);
-            lines.add((ctx.quick ? "The " + ctx.params.plan + " plan, made with your last settings, is in " : "The plan is in ")
-                + ctx.title + ", and Modeler's numbers match it:");
-            lines.add("every machine runs at its planned count, your outputs stay the same, and there are no new conflicts.");
-            lines.add("Undo (Ctrl+Z) takes it back out." + (ctx.quick ? " The gear beside Optimal Solve changes the settings." : ""));
-            message("Applied", lines);
-            return;
-        }
+        if (problems.isEmpty()) return; // placed and checked: no message (Charles, 2027-01-01)
         Bridge.undo();
         List<String> lines = new ArrayList<>(List.of("Modeler's numbers didn't match the plan, so it was undone:"));
         problems.stream().limit(8).forEach(p -> lines.add("    " + p));
@@ -345,8 +336,6 @@ final class SolveAction {
         int replans;
         /** One-click solve: no pop-up unless it has to ask. */
         boolean quick;
-        /** Shown above the result: why the plan was made again. */
-        List<String> note = List.of();
         Map<String, Object> analysis;
         /** The outpost canvas in pixels, for fitting the layout. */
         Map<String, Object> window;
