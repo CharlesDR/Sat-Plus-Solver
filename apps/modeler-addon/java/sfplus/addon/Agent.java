@@ -31,6 +31,7 @@ public final class Agent {
 
     public static void premain(String args, Instrumentation inst) {
         Toolkit.getDefaultToolkit().addAWTEventListener(Agent::onEvent, AWTEvent.CONTAINER_EVENT_MASK);
+        Toolkit.getDefaultToolkit().addAWTEventListener(Agent::onWindow, AWTEvent.WINDOW_EVENT_MASK);
         java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(Agent::shortcut);
     }
 
@@ -43,6 +44,17 @@ public final class Agent {
         } catch (RuntimeException e) {
             // Never break Modeler's own screen; say what went wrong instead.
             SwingUtilities.invokeLater(() -> ErrorReport.show("Could not add the BagelSolve buttons", e));
+        }
+    }
+
+    /** When Modeler's window first opens, bring it back onto a screen if it is mostly off them. */
+    private static void onWindow(AWTEvent event) {
+        if (event.getID() != java.awt.event.WindowEvent.WINDOW_OPENED) return;
+        if (!(event.getSource() instanceof java.awt.Window w) || !w.getClass().getName().equals(Bridge.MAIN_FRAME)) return;
+        try {
+            WindowFit.apply(w);
+        } catch (RuntimeException e) {
+            e.printStackTrace(); // the window stays where Modeler put it
         }
     }
 
