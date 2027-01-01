@@ -23,6 +23,14 @@ Flags: **[U]** no unlock for this recipe was found in the mod schematics; it may
 | ---------- | ---------- | --------- | -------------------------------------------------------------- | -------------------------------------------------------------- |
 | Washed Tin | Wet Washer | 8         | Siterite Ore 60, Water 30 → Crushed Tin 45, Tailings Slurry 15 | Siterite Ore 60, Water 30 → Crushed Tin 45, Tailings Slurry 30 |
 
+## Added recipe
+
+| Recipe           | Machine    | Batch (s) | Tier | Per batch                                                        |
+| ---------------- | ---------- | --------- | ---- | ---------------------------------------------------------------- |
+| [???] Somersloop | Wet Washer | 120       | 10-1 | Somersloop 5, Mercer Sphere 4, Universal Paint 50 → Somersloop 6 |
+
+Its milestone unlocks it at 10-1. Charles confirmed it counts as a T10 recipe (2027-01-01).
+
 ## Not changed: Iodine-Infused Filter (false match)
 
 The mod files hold two Iodine-Infused Filter recipes with the same inputs (Gas Filter 4, Quickwire 8, Aluminum Casing 1 per 12 s, Manufacturer): the base-game `Recipe_FilterHazmat` patched by SF+ `filter_hazmat.cdo.yml` (1 per batch, 5/min, as the dataset has it) and SF+'s own `Recipe_Equipment_HazmatFilter` (2 per batch, 10/min). Both were in 2026.4.842 too, unchanged; in 858 the second one's product name now resolves, so the matcher picked it. The dataset keeps 5/min until Charles checks in game which one the Manufacturer offers.
