@@ -3,21 +3,14 @@
  * the Modeler add-on's batch list never offers a part before this rule can
  * make it, so the web app's max tier and the add-on agree.
  */
-import { readFileSync } from 'node:fs';
 import type { Model } from '@sps/data';
 import { buildModel } from '@sps/data/build';
-import { compareTiers, producible, recipeExclusion } from '@sps/solver';
+import { recipeExclusion } from '@sps/solver';
 import { beforeAll, describe, expect, test } from 'vitest';
+import { firstTiers, mainOutputRecipes, major, readBatchGroups } from './batch-tiers';
 import { modVersions, readInputs } from './build-data';
 
-const groups = JSON.parse(
-  readFileSync(new URL('../apps/modeler-addon/src/batch-groups.json', import.meta.url), 'utf8'),
-) as {
-  tiers: { tier: number; groups: { name: string; parts: string[] }[] }[];
-  leftOut: { why: string; parts: string[] }[];
-};
-
-const major = (tier: string) => Number(tier.split('-')[0]);
+const groups = readBatchGroups();
 
 describe.each(modVersions())('%s: building unlocks (MV-9)', (version) => {
   let model: Model;
@@ -59,19 +52,7 @@ describe.each(modVersions())('%s: building unlocks (MV-9)', (version) => {
   });
 
   test('the add-on lists no part before the rule can make it', () => {
-    // A part no recipe makes (a plant, remains) is picked up from the start; a raw waits for its miner.
-    const made = new Set(model.recipes.flatMap((r) => r.outputs.map((o) => o.item)));
-    const byHand = model.items
-      .filter((i) => i.form === 'solid' && !made.has(i.id))
-      .map((i) => i.id);
-    const standard = model.recipes.filter((r) => !r.alternate);
-    const first = new Map<string, number>();
-    for (const t of [...new Set(standard.map((r) => r.tier))].sort(compareTiers))
-      for (const item of producible(
-        standard.filter((r) => compareTiers(r.tier, t) <= 0),
-        byHand,
-      ))
-        if (!first.has(item)) first.set(item, major(t));
+    const first = firstTiers(model);
     const early = groups.tiers.flatMap(({ tier, groups: gs }) =>
       gs.flatMap((g) =>
         g.parts
@@ -86,11 +67,7 @@ describe.each(modVersions())('%s: building unlocks (MV-9)', (version) => {
     // A part whose recipes all unlock after the part's own item tier was once dropped without a word.
     const listed = new Set(groups.tiers.flatMap((t) => t.groups.flatMap((g) => g.parts)));
     const leftOut = new Set(groups.leftOut.flatMap((l) => l.parts));
-    const main = new Set(
-      model.recipes
-        .filter((r) => r.kind === 'production' && !r.heater && r.source === 'dataset')
-        .map((r) => r.outputs[0]!.item),
-    );
+    const main = new Set(mainOutputRecipes(model).keys());
     expect([...main].filter((p) => !listed.has(p) && !leftOut.has(p)).sort()).toEqual([]);
     expect([...listed].filter((p) => leftOut.has(p))).toEqual([]);
     const all = groups.tiers.flatMap((t) => t.groups.flatMap((g) => g.parts));
