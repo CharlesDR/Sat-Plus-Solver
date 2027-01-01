@@ -7,7 +7,9 @@
     "typecheck": "tsc -p tsconfig.json",
     "bundle": "node tools/bundle-solver.mjs",
     "build:java": "node tools/build-java.mjs",
-    "game-data": "tsx tools/game-data.ts"
+    "game-data": "tsx tools/game-data.ts",
+    "release": "python3 -I tools/release.py",
+    "regress": "python3 -I tools/regress.py"
   },
   "dependencies": {
     "@sps/data": "workspace:*",
