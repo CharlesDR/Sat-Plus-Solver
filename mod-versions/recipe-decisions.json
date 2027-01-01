@@ -1,0 +1,36 @@
+{
+  "$comment": "Standing calls on recipes that are in the SF+ mod files but not in a version's dataset, read by tooling/mod-extract/added.py on every mod update. Each rule matches by regular expressions on the recipe's \"name\", \"machine\" and asset \"class\" (all given must match); the first rule that matches decides. \"out\": never added. \"ask\": listed for Charles with the reason, not added. \"in\": added with the given \"tier\" (use it once a recipe has been checked). Recipes no rule matches follow added.py's own rules.",
+  "rules": [
+    {
+      "class": "^/RefinedPower/",
+      "decision": "out",
+      "why": "Refined Power recipes are disabled in SF+ (Charles, in game, 2026-11-05)."
+    },
+    {
+      "class": "^/FicsitFarming/",
+      "machine": "^Farming Platform",
+      "decision": "out",
+      "why": "Ficsit Farming's own plot recipes are not in SF+ (Charles, in game, 2026-11-05)."
+    },
+    {
+      "name": "\\(Trigon\\)$",
+      "decision": "out",
+      "why": "The Trigon repaints are not in the game (Charles, in game, 2026-11-05)."
+    },
+    {
+      "name": "Statue$|Cup$",
+      "decision": "out",
+      "why": "Statues and cups are decor and trophies, not production."
+    },
+    {
+      "name": "^Carbon Mesh$",
+      "decision": "ask",
+      "why": "MV-5: its unlock tier and Carbon Mesh's sink points are read in game first."
+    },
+    {
+      "name": "^(Toxic Air Hydrogen|Molten Aluminum|Carbon Powder)$",
+      "decision": "ask",
+      "why": "AR-6: whether it is in the game is checked in game first."
+    }
+  ]
+}
