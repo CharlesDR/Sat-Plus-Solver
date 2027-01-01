@@ -12,7 +12,7 @@ pnpm mod-update <mods zip | its split parts in order | the unzipped update folde
 
 `update.py` runs every step below, then builds BagelSolve with its batch picks and supply-cost tables, and writes `report-<version>.md` (to `/mnt/project-files/mod-versions/<version>-extract/` with the other extracts). The report opens with what a person has to decide or check: new recipes no rule covers, lost or new parts, failing checks. Then commit the changes it made on a branch and open the PR. A step that finished is skipped when the command runs again (`--work`, default `/tmp/mod-update`, keeps them); `--quick` skips the every-part solve, `--no-addon` the add-on build, `--base` reads against another version. Its `--help` lists the rest.
 
-It installs `dotnet-sdk-10.0` if missing. Device staging caps files at 400 MB. The script never reads `KModelLib` (3D models, 1.2 GB), so on the PC make a zip of the update's `*.utoc *.ucas *.pak *.yml *.uplugin` without it (about 320 MB for 2026.4.858; a Remote Control session in the Filestore can do it), or split the whole zip into byte-exact parts.
+It installs `dotnet-sdk-10.0` if missing. Device staging caps files at 400 MB. The script never reads `KModelLib` (3D models, 1.2 GB), so on the PC make a zip of the update's `*.utoc *.ucas *.pak *.yml *.uplugin` without it (about 320 MB for 2026.4.858), or split the whole zip into byte-exact parts. `make-update-zip.cmd` does the first on Windows: drop the mods zip or the unzipped update folder on it, and it writes `sfplus-<version>-update.zip` beside it, split into 380 MB `.partNN` files if it is still too big (PowerShell 5.1 or later).
 
 ## The steps
 

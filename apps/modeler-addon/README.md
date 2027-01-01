@@ -75,7 +75,23 @@ Copy `dist/app/` and `dist/game_data/` over the Modeler folder, then make these 
 - Modeler reads recipes only from a file named exactly `game_data\game_data.json`. The add-on copies
   the chosen version's file there when Modeler starts. 2026.4.842 is the default.
 
+## Release
+
+`pnpm release --notes notes.txt` builds the add-on for every shipped version, then compares `dist/` with
+the Modeler copy in the laptop zip. It writes `build-<N>/` (only the files that changed, plus
+`BagelSolve add-on.txt`: this build's notes, the Install line and the earlier notes), swaps the same
+files into the laptop zip (the one before is kept as `.previous`), and writes `build-<N>/deliver.json`,
+the list of files and their paths in the Modeler copy on the PC. `notes.txt` holds this build's
+lines, `- what changed`. The paths come from a config outside the repo
+(`/mnt/project-files/modeler-addon/release.json`); `--no-build` uses `dist/` as it is.
+
 ## Checking a change
+
+`pnpm regress --out <dir> [--against <earlier dir>]` runs the driver on every outpost of a real
+Modeler save as the add-on does (provided first, machines may scale, a port shortfall answered with a
+new input port), writes the first plan, and records the times. With `--against` it compares plans and
+written saves with that run and writes `compare.md`; an unchanged driver gives the same plans. The save
+and its live state are personal and stay outside the repo (`/mnt/project-files/modeler-addon/regression/`).
 
 Run Modeler with `-Doptimalsolve.dump=<file> -Doptimalsolve.dumpDelay=<ms>` to write its live numbers
 (counts, flags and the part and flow of every connector) to a file. Comparing two dumps shows
