@@ -1,5 +1,5 @@
 // Bundles src/driver.ts with Sat-Plus-Solver's packages into <out>/driver.mjs, with highs.wasm and
-// each version's model.json, batch.json (the batch pop-up's table) and supply-costs.json (each plan
+// install.mjs (the public release's install step, src/install.ts), each version's model.json, batch.json (the batch pop-up's table) and supply-costs.json (each plan
 // profile's miner fluid costs, made by this build's driver every time) beside it. Run `pnpm build:data`
 // first. Usage (from apps/modeler-addon): pnpm bundle <version>..., e.g. pnpm bundle 2026.4.842 2026.4.651.
 // The result is app\\optimal-solve in a Modeler folder: dist/app/optimal-solve here.
@@ -32,8 +32,20 @@ await build({
   legalComments: 'none',
   logLevel: 'warning',
 });
+await build({
+  entryPoints: [join(here, '..', 'src', 'install.ts')],
+  outfile: join(out, 'install.mjs'),
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  legalComments: 'none',
+  logLevel: 'warning',
+});
 const highs = createRequire(join(repo, 'packages', 'solver', 'package.json')).resolve('highs');
 copyFileSync(join(dirname(highs), 'highs.wasm'), join(out, 'highs.wasm'));
+// HiGHS (MIT) is bundled too.
+copyFileSync(join(dirname(highs), '..', 'LICENSE'), join(out, 'HIGHS-LICENSE.txt'));
 // driver.mjs bundles ELK (EPL-2.0): its licence ships beside it.
 const elk = createRequire(join(here, '..', 'package.json')).resolve('elkjs/package.json');
 copyFileSync(join(dirname(elk), 'LICENSE.md'), join(out, 'ELK-LICENSE.md'));

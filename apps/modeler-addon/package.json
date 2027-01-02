@@ -9,7 +9,8 @@
     "build:java": "node tools/build-java.mjs",
     "game-data": "tsx tools/game-data.ts",
     "release": "python3 -I tools/release.py",
-    "regress": "python3 -I tools/regress.py"
+    "regress": "python3 -I tools/regress.py",
+    "package": "python3 -I tools/package.py"
   },
   "dependencies": {
     "@sps/data": "workspace:*",

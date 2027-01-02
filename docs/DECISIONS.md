@@ -1,6 +1,6 @@
 # Decisions
 
-The decision log, part of the Archive: one line per decision or assumption, by id, with its date, what was decided, why where it isn't plain, and the design section in [`ARCHITECTURE.md`](ARCHITECTURE.md) that says how it works. Read it to look up an id, not for normal work. Ids are stable and never reused. The next free id is **A123**.
+The decision log, part of the Archive: one line per decision or assumption, by id, with its date, what was decided, why where it isn't plain, and the design section in [`ARCHITECTURE.md`](ARCHITECTURE.md) that says how it works. Read it to look up an id, not for normal work. Ids are stable and never reused. The next free id is **A124**.
 
 - A new decision adds a line with the next free id and names the one it replaces. Old lines stay as written, apart from their section pointers.
 - Rows up to A114 were longer. Their full text, with measurements and rejected options, is in [`archive/DECISIONS-full.md`](archive/DECISIONS-full.md). How the section numbers before A116 map to today's is in [`archive/design-layout-2026-12-28.md`](archive/design-layout-2026-12-28.md).
@@ -123,6 +123,7 @@ The decision log, part of the Archive: one line per decision or assumption, by i
 - **A120** 2026-12-31 (Charles, MA-12): a recipe that MAM research unlocks comes at the first tier its research can be done (the MAM built, its costs made, the research before it done), its building placed and every input made, for every recipe on both products; a raw counts only once it can be mined; Distilled Silica keeps its dataset tier. BagelSolve's batch list lists every part a recipe makes as its main output, once, unless left out by a named rule. §P2.3, §P16
 - **A121** 2026-12-31 (Charles): when Modeler's window opens with less than half of it on the screens connected now, BagelSolve moves it to the middle of the main screen, shrunk to fit; a window at least half on screen, at a negative position too, stays where it is. Modeler's own check leaves only a 200 px strip, which the settings file synced from a PC with a monitor on the left made unreachable on the laptop. §P14
 - **A122** 2027-01-01 (Charles): Optimal Solve shows no message once a plan is placed and Modeler's numbers match it; Undo still takes it out, and a plan that fails the check still says so. §P14
+- **A123** 2027-01-02 (Charles): BagelSolve is published as a GitHub release (beta 0.2 first) with an install script and a short readme. The release holds none of Modeler's files: each SF+ version's `game_data.json` ships as a patch on the file Modeler 1.8.0 ships, and the installer builds it from the user's own copy. §P14, §T11
 
 ## Risks
 
