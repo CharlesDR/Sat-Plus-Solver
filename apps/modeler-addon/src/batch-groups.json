@@ -582,6 +582,15 @@
           "parts": ["alien-power-matrix", "pressure-conversion-cube", "singularity-cell"]
         }
       ]
+    },
+    {
+      "tier": 10,
+      "groups": [
+        {
+          "name": "Somersloops",
+          "parts": ["somersloop"]
+        }
+      ]
     }
   ],
   "intermediates": [
@@ -668,10 +677,6 @@
         "sulfur",
         "uranium"
       ]
-    },
-    {
-      "why": "Collected in the world; the T10 Wet Washer recipe only multiplies Somersloops already collected (5 in, 6 out).",
-      "parts": ["somersloop"]
     },
     {
       "why": "Nothing unlocks it (Charles, 2026-12-31).",
