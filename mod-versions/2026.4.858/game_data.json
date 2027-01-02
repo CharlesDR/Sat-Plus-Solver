@@ -33178,6 +33178,31 @@
     }
    ],
    "Mark": "modfiles_2026.4.651"
+  },
+  {
+   "Name": "[???] Somersloop",
+   "Machine": "Wet Washer",
+   "BatchTime": "120",
+   "Tier": "10-1",
+   "Parts": [
+    {
+     "Part": "Somersloop",
+     "Amount": "-5"
+    },
+    {
+     "Part": "Mercer Sphere",
+     "Amount": "-4"
+    },
+    {
+     "Part": "Universal Paint",
+     "Amount": "-50"
+    },
+    {
+     "Part": "Somersloop",
+     "Amount": "6"
+    }
+   ],
+   "Mark": "mod-files_2026.4.858"
   }
  ]
 }
