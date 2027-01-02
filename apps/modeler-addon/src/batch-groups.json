@@ -582,6 +582,15 @@
           "parts": ["alien-power-matrix", "pressure-conversion-cube", "singularity-cell"]
         }
       ]
+    },
+    {
+      "tier": 10,
+      "groups": [
+        {
+          "name": "Somersloops",
+          "parts": ["somersloop"]
+        }
+      ]
     }
   ],
   "intermediates": [
