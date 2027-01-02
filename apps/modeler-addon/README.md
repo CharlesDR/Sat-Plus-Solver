@@ -64,7 +64,7 @@ It also works out each plan profile's miner fluid costs at the default settings
 other supply costs and every plan solve in `optimal-solve\cache\`; a new build clears it, and
 deleting the folder is always safe.
 
-## Install into a Modeler folder
+## Install into a Modeler folder (by hand, from a build)
 
 Copy `dist/app/` and `dist/game_data/` over the Modeler folder, then make these changes:
 
@@ -84,6 +84,13 @@ files into the laptop zip (the one before is kept as `.previous`), and writes `b
 the list of files and their paths in the Modeler copy on the PC. `notes.txt` holds this build's
 lines, `- what changed`. The paths come from a config outside the repo
 (`/mnt/project-files/modeler-addon/release.json`); `--no-build` uses `dist/` as it is.
+
+For the public release, `pnpm package beta-0.2 <folder with node.exe and LICENSE>` zips `dist/` as
+`dist/BagelSolve-beta-0.2.zip`, with `release/install.cmd` and `release/README.txt`. It holds no
+Modeler file: each version's `game_data.json` ships as a patch (`dist/app/optimal-solve/game-data/`)
+that `install.mjs` applies to the user's own `game_data.json`. Take `node.exe` from
+`nodejs.org/dist/<version>/win-x64/` (check it against `SHASUMS256.txt`) and its `LICENSE` from the
+same tag.
 
 ## Checking a change
 
